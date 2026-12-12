@@ -6,8 +6,9 @@ const {readFileSync} = require('node:fs');
 const vm = require('node:vm');
 const code = readFileSync(__dirname + '/../src/sound.js','utf8');
 const key = 'xmas-episodes-sound-v1';
-function environment({stored,refused=false,unavailable=false,quota=false,pending=false,delayedSuspend=false}={}) {
+function environment({stored,session,refused=false,unavailable=false,quota=false,pending=false,delayedSuspend=false}={}) {
   const window = new EventTarget(), document = new EventTarget(), data = new Map();
+  window.navigator={audioSession:session};
   if (stored!==undefined) data.set(key,stored);
   let counter=0, ctx, resolve, stop, peakScheduling=0;
   const timers = new Map(), intervals = new Map(), sounding = [], gains=[];
@@ -105,6 +106,26 @@ async function main(){
   e.storage('true'); await flush(); assert.equal(e.intervals.size,1);
   e.storage('false'); assert.equal(e.intervals.size,0);
   const m = environment({stored:'false'}); m.jazz.shake(); assert.equal(m.context,undefined);
+  m.jazz.mute(false); await flush();
+  assert.ok(m.jazz.playing); assert.equal(m.data.get(key),'true');
+  const session = {type:'auto'}, explicit = environment({session});
+  explicit.jazz.shake(); await flush(); assert.equal(session.type,'auto');
+  explicit.jazz.play(); await flush();
+  assert.ok(explicit.jazz.playing); assert.equal(session.type,'playback');
+  assert.equal(explicit.intervals.size,1);
+  explicit.hide(true); assert.equal(session.type,'auto'); assert.ok(!explicit.jazz.playing);
+  explicit.hide(false); await flush(); assert.equal(session.type,'playback');
+  explicit.jazz.leave(); assert.equal(session.type,'auto');
+  explicit.focus(); await flush(); assert.equal(session.type,'playback');
+  explicit.jazz.volume(0); assert.equal(session.type,'auto'); assert.ok(!explicit.jazz.playing);
+  explicit.jazz.play(); assert.ok(explicit.jazz.playing); assert.equal(session.type,'playback');
+  explicit.jazz.mute(true); assert.equal(session.type,'auto');
+  const restricted=environment({session:Object.freeze({type:'auto'})});
+  restricted.jazz.play(); await flush(); assert.ok(restricted.jazz.playing);
+  const old=restricted.context;
+  old.state='interrupted'; assert.ok(!restricted.jazz.playing);
+  restricted.jazz.play(); await flush(); assert.ok(restricted.jazz.playing);
+  assert.notEqual(restricted.context,old); assert.equal(restricted.intervals.size,1);
   const a = environment({stored:'bad'}); assert.equal(a.jazz.enabled,false); assert.ok(a.jazz.warning);
   const f = environment({quota:true}); f.jazz.mute(true); assert.ok(f.jazz.warning); assert.equal(f.jazz.enabled,false);
   const r = environment({refused:true}); r.jazz.shake(); await flush(); assert.ok(r.jazz.warning); assert.equal(r.intervals.size,0);

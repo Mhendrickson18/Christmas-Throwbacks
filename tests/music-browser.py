@@ -1,0 +1,241 @@
+"""Check recorded playback and actual fallback samples upstream of the device.
+Run after node build.cjs. Pass chromium or webkit as the first argument.
+Set CHROMIUM_PATH or WEBKIT_PATH to use a specific Playwright-compatible build.
+"""
+import os
+from pathlib import Path
+import sys
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+origin = "https://christmas.test/"
+engine = sys.argv[1] if len(sys.argv) > 1 else "chromium"
+assert engine in ("chromium", "webkit")
+
+# Keep the app's original connections and observe the master signal in parallel.
+monitor = """
+window.meters=[];
+const connect = AudioNode.prototype.connect;
+AudioNode.prototype.connect = function(dest, ...args) {
+  if (dest === this.context.destination) {
+    const meter = this.context.createAnalyser();
+    meter.fftSize = 4096;
+    connect.call(this, meter);
+    meters.push(meter);
+  }
+  return connect.call(this, dest, ...args);
+};
+window.hasMusic = () => {
+  const meter = meters.at(-1);
+  if (!meter || meter.context.state !== 'running') return false;
+  const data = new Float32Array(meter.fftSize);
+  meter.getFloatTimeDomainData(data);
+  return data.some(sample => Math.abs(sample) > .003);
+};
+"""
+
+
+def serve(route):
+    request_url = route.request.url
+    if not request_url.startswith(origin):
+        return route.fulfill(body="External handoff intercepted", content_type="text/html")
+    path = (root / (urlsplit(request_url).path.lstrip("/") or "index.html")).resolve()
+    if path == root / "assets/window-seat-december.mp3":
+        data = path.read_bytes()
+        region = route.request.headers.get("range")
+        if region:
+            first, last = region.removeprefix("bytes=").split("-")
+            start, end = int(first), min(int(last or len(data)-1), len(data)-1)
+            return route.fulfill(status=206, headers={
+                "Accept-Ranges": "bytes",
+                "Content-Range": f"bytes {start}-{end}/{len(data)}",
+                "Content-Type": "audio/mpeg",
+            }, body=data[start:end+1])
+    if path.is_relative_to(root) and path.is_file():
+        return route.fulfill(path=path)
+    return route.fulfill(status=404, body="")
+
+
+def synth_fallback(browser):
+    context = browser.new_context(viewport={"width": 390, "height": 844},
+                                  is_mobile=True, has_touch=True)
+    context.route("**/*", serve)
+    context.route("**/*.mp3", lambda r: r.abort())
+    context.add_init_script(monitor)
+    errors = []
+    page = context.new_page()
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(6500)
+    page.goto(origin)
+    first = page.inner_text("#episode")
+    before = page.evaluate("db.backup()")
+    assert page.evaluate("meters.length===0 && !jazz.playing")
+    page.tap("#sound")
+    page.wait_for_function("hasMusic() && jazz.playing")
+    assert "Playing" in page.inner_text("#musicState")
+    assert page.evaluate("db.backup()") == before
+    page.tap("#effects")
+    page.tap("#musicPlay")
+    page.wait_for_function("meters.length===2 && meters[0].context.state==='closed' && hasMusic()")
+    assert page.evaluate("jazz.playing && !jazz.fx")
+    print("PASS speaker starts music without a shake, restart replaces the audio graph")
+    page.tap("#musicOn")
+    page.wait_for_function("meters.at(-1).context.state==='suspended'")
+    page.reload()
+    page.tap("#sound")
+    assert page.evaluate("!jazz.enabled && meters.length===0")
+    page.tap("#musicOn")
+    page.wait_for_function("jazz.playing && hasMusic()")
+    page.locator("#volume").press("Home")
+    page.wait_for_function("!jazz.level && !jazz.playing && !hasMusic()")
+    page.tap("#musicPlay")
+    page.wait_for_function("jazz.playing && hasMusic() && jazz.level>0")
+    assert page.inner_text("#episode") == first
+    print("PASS saved mute, explicit unmute, zero volume and Play music")
+    page.tap("button[data-do=close]")
+    with page.expect_popup() as popup:
+        page.tap("#stream")
+    popup.value.close()
+    page.bring_to_front()
+    page.tap("#sound")
+    page.wait_for_function("jazz.playing && hasMusic()")
+    assert page.inner_text("#episode") == first
+    assert page.evaluate("!db.watched(db.pick.id)")
+    page.reload()
+    page.tap("#globe")
+    page.wait_for_function("jazz.playing && hasMusic()")
+    assert page.inner_text("#episode") != first
+    assert not errors, errors
+    print("PASS reopen after provider handoff, first shake still starts music")
+    context.close()
+
+
+def recording(browser, *, device=False):
+    context = browser.new_context(viewport={"width": 390, "height": 844},
+                                  is_mobile=True, has_touch=True)
+    context.route("**/*", serve)
+    context.add_init_script(monitor + """
+        window.tracks = [];
+        window.Audio = new Proxy(Audio, {construct(Target, args) {
+          const track = new Target(...args);
+          tracks.push(track);
+          return track;
+        }});
+        window.isPlaying = () => jazz.playing && tracks.length===1 &&
+          !tracks[0].paused && !tracks[0].muted && tracks[0].currentTime>.20 &&
+          tracks[0].played.length>0 && !tracks[0].error;
+    """)
+    if device:
+        # Simulate a device with no Web Audio and hardware-only media volume.
+        context.add_init_script("""
+          window.AudioContext=window.webkitAudioContext=undefined;
+          Object.defineProperty(HTMLMediaElement.prototype, 'volume',
+            {get(){return 1}, set(){}});
+        """)
+    errors, downloads = [], []
+    page = context.new_page()
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda r: downloads.append(r.url) if r.url.endswith(".mp3") else None)
+    page.set_default_timeout(12000)
+    page.goto(origin)
+    first = page.inner_text("#episode")
+    before = page.evaluate("db.backup()")
+    assert not downloads and page.evaluate("!tracks[0].src && !jazz.playing")
+    page.tap("#sound")
+    page.wait_for_function("isPlaying()")
+    assert downloads and page.evaluate("tracks[0].loop && tracks[0].duration>575 && tracks[0].duration<577")
+    assert page.evaluate("db.backup()") == before
+    assert page.locator("#musicFile").get_attribute("href") == "assets/window-seat-december.mp3"
+    assert page.locator("#deviceLevel").is_visible() == device
+    assert page.locator("#volume").is_visible() != device
+    assert page.evaluate("meters.length===0")
+    if not device:
+        page.locator("#volume").press("Home")
+        page.wait_for_function("tracks[0].muted && !jazz.playing")
+        page.tap("#musicPlay")
+        page.wait_for_function("isPlaying()")
+    page.wait_for_function("tracks[0].currentTime > 1")
+    page.tap("#musicPlay")
+    page.wait_for_function("isPlaying() && tracks[0].currentTime < 1")
+    page.tap("#musicOn")
+    page.wait_for_function("tracks[0].paused && !jazz.enabled")
+    page.reload()
+    page.tap("#sound")
+    assert page.evaluate("!tracks[0].src && !jazz.enabled")
+    page.tap("#musicOn")
+    page.wait_for_function("isPlaying()")
+    assert page.inner_text("#episode") == first
+    page.tap("button[data-do=close]")
+    with page.expect_popup() as popup:
+        page.tap("#stream")
+    page.wait_for_function("tracks[0].paused")
+    popup.value.close()
+    page.bring_to_front()
+    page.tap("#sound")
+    page.wait_for_function("isPlaying()")
+    assert page.inner_text("#episode") == first
+    assert page.evaluate("!db.watched(db.pick.id)")
+    page.reload()
+    page.tap("#globe")
+    page.wait_for_function("isPlaying()")
+    if not device:
+        page.wait_for_function("meters.length===1 && meters[0].context.state==='running'")
+    assert page.inner_text("#episode") != first
+    assert not errors, errors
+    print("PASS native playback, restart, mute, provider handoff, shake",
+          "(no Web Audio, hardware volume)" if device else "(standard)")
+    context.close()
+
+
+def blocked_media(browser):
+    context = browser.new_context()
+    context.route("**/*", serve)
+    context.add_init_script(monitor + """
+        HTMLMediaElement.prototype.play = function () { return new Promise(()=>{}); };
+    """)
+    page = context.new_page()
+    page.set_default_timeout(10000)
+    page.goto(origin)
+    page.click("#sound")
+    page.wait_for_function("jazz.starting")
+    page.wait_for_function("jazz.playing && hasMusic()")
+    assert page.evaluate("!jazz.warning && !jazz.starting")
+    print("PASS stalled recording falls back to synthesized music")
+    context.close()
+
+    context = browser.new_context()
+    context.route("**/*", serve)
+    context.add_init_script("""
+        window.AudioContext=window.webkitAudioContext=undefined;
+        const play = HTMLMediaElement.prototype.play;
+        let fail = true;
+        HTMLMediaElement.prototype.play = function () {
+          if (!fail) return play.call(this);
+          fail = false;
+          return Promise.reject(new Error('Simulated blocked media'));
+        };
+    """)
+    page = context.new_page()
+    page.set_default_timeout(10000)
+    page.goto(origin)
+    page.click("#sound")
+    page.wait_for_function("jazz.warning && !jazz.playing && !jazz.starting")
+    assert "paused" in page.inner_text("#musicState")
+    page.click("#musicPlay")
+    page.wait_for_function("jazz.playing && !jazz.warning")
+    print("PASS blocked media with no Web Audio shows paused and supports retry")
+    context.close()
+
+
+with sync_playwright() as driver:
+    browser = getattr(driver, engine).launch(executable_path=os.getenv(engine.upper() + "_PATH"))
+    print(engine, browser.version)
+    try:
+        recording(browser)
+        recording(browser, device=True)
+        synth_fallback(browser)
+        blocked_media(browser)
+    finally:
+        browser.close()

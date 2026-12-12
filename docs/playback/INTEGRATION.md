@@ -36,7 +36,7 @@ npm install --no-save --package-lock=false jsdom@26.1.0 @napi-rs/canvas@0.1.100
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install playwright
-python -m playwright install chromium
+python -m playwright install chromium webkit
 mkdir -p proof
 node tools/pages.cjs --check
 node build.cjs
@@ -47,6 +47,8 @@ node tests/continuity.cjs
 node tests/compare.cjs
 node tests/optics.cjs
 node tests/music.cjs
+python tests/music-browser.py chromium
+python tests/music-browser.py webkit
 node tests/picture.cjs
 node tests/review-browser.cjs
 python tests/portable.py

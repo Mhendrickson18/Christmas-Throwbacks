@@ -41,4 +41,6 @@ ${read('src/home.html')}
 <script>${init};\n${js.replace(/<\/script/gi,'<\\/script')}</script></body></html>`
 fs.writeFileSync('index.html',html(css,'window.asset=p=>p',preview))
 const embedded=Object.fromEntries(files.map(f=>[f,'data:image/webp;base64,'+fs.readFileSync(f).toString('base64')]))
+const song='assets/window-seat-december.mp3'
+embedded[song]='data:audio/mpeg;base64,'+fs.readFileSync(song).toString('base64')
 fs.writeFileSync('Christmas-Throwbacks.html',html(css.replaceAll('assets/room.webp',()=>embedded['assets/room.webp']),'const artFiles=('+JSON.stringify(embedded)+');window.asset=p=>artFiles[p]'))

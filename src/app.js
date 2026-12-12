@@ -96,9 +96,24 @@ document.addEventListener('pointerdown',ev=>{
  if(notice.firstChild&&!notice.contains(ev.target))notice.firstChild.open=false
 })
 function sound(){
- $('sound').setAttribute('aria-pressed',jazz.enabled)
+ const speaker=$('sound')
+ const label=jazz.enabled&&jazz.available&&jazz.level&&!jazz.playing?'Play music and open sound settings':'Music and sound settings'
+ speaker.title=label
+ speaker.setAttribute('aria-label',label)
+ speaker.dataset.muted=String(!jazz.enabled)
  if(!jazz.enabled)stopSpeech()
- if($('musicOn'))$('musicOn').checked=jazz.enabled
+ if($('musicOn')){
+  $('musicOn').checked=jazz.enabled
+  $('volume').value=jazz.level
+  $('volume').parentElement.hidden=jazz.deviceVolume
+  $('deviceLevel').hidden=!jazz.deviceVolume
+  $('musicPlay').disabled=!jazz.available||jazz.starting
+  $('musicPlay').textContent=jazz.playing?'Restart music':'Play music'
+  const status=!jazz.available?'Audio unavailable in this browser.':
+    !jazz.enabled?'Sound is off.':!jazz.level?'Music volume is at zero.':
+    jazz.starting?'Starting music…':jazz.playing?'Playing “Window Seat, December”':'Music paused.'
+  if($('musicState').textContent!==status)$('musicState').textContent=status
+ }
  const msg=[db.warning,jazz.warning].filter(Boolean).join(' ')
  if(notice.dataset.message===msg)return
  notice.dataset.message=msg
@@ -411,8 +426,26 @@ async function go(action,el){
  try{await navigator.clipboard.writeText(url);notify('Link copied.')}catch{notify(url)}return}
  case 'screen':if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();return
  case 'sound':
- panel('sound','Music & sound','<p>Christmas jazz begins with the first shake.</p><label><input id="musicOn" type="checkbox" '+(jazz.enabled?'checked':'')+'> Sound on</label><label>Music volume <input id="volume" type="range" min="0" max="1" step=".01" value="'+jazz.level+'"></label><label><input id="effects" type="checkbox" '+(jazz.fx?'checked':'')+'> Shake and watched sounds</label>'+actions(btn('ambient','Ambient mode')+(document.fullscreenEnabled?btn('screen','Toggle full screen'):'')))
- $('musicOn').onchange=ev=>jazz.mute(!ev.target.checked);$('volume').oninput=ev=>jazz.volume(+ev.target.value);$('effects').onchange=ev=>jazz.effects(ev.target.checked);return
+ panel('sound','Music & sound','<p id="musicState" role="status"></p>'+
+   '<button id="musicPlay" class="primary">Play music</button>'+
+   '<label><input id="musicOn" type="checkbox"> Sound on</label>'+
+   '<label>Music volume <input id="volume" type="range" min="0" max="1" step=".01"></label>'+
+   '<p id="deviceLevel" hidden>Use your device’s volume buttons.</p>'+
+   '<label><input id="effects" type="checkbox" '+(jazz.fx?'checked':'')+'> Shake and watched sounds</label>'+
+   (jazz.song&&!jazz.song.startsWith('data:')?'<p><a id="musicFile" target="_blank" rel="noopener">Open the song in a new tab</a></p>':'')+
+   actions(btn('ambient','Ambient mode')+(document.fullscreenEnabled?btn('screen','Toggle full screen'):'')))
+ if($('musicFile')){
+  $('musicFile').href=jazz.song
+  $('musicFile').onclick=()=>jazz.leave()
+ }
+ $('musicPlay').onclick=()=>jazz.play(jazz.playing)
+ $('musicOn').onchange=ev=>jazz.mute(!ev.target.checked)
+ $('volume').oninput=ev=>jazz.volume(+ev.target.value)
+ $('volume').onchange=()=>{if(jazz.enabled&&jazz.level&&!jazz.playing&&!jazz.starting)jazz.play()}
+ $('effects').onchange=ev=>jazz.effects(ev.target.checked)
+ if(jazz.enabled&&jazz.level&&!jazz.starting)jazz.play()
+ sound()
+ return
  case 'ambient':if(sheet.open)sheet.close();ambient(true);return
  }}catch(err){if(err.name!=='AbortError')notify(err.message||'Please try again.')}
 }

@@ -13,12 +13,16 @@ try{
   window.setInterval=fn=>{tick=fn;return 1};
   window.AudioContext=function(){
     graph=new OfflineAudioContext(2,duration*rate,rate);
-    return new Proxy(graph,{get(target,k){
+    return new Proxy(graph,{
+     // Native event setters, including onstatechange, require the audio context as receiver.
+     set(target,k,value){return Reflect.set(target,k,value,target)},
+     get(target,k){
       if(k==='state')return 'running';
       if(k==='currentTime')return now;
       const v=target[k];
       return typeof v==='function'?v.bind(target):v;
-    }});
+     }
+    });
   };
   ${code}
   async function check(){

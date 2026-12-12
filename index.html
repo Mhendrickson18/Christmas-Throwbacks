@@ -87,9 +87,13 @@ button:disabled { cursor: default }
 }
 .mast nav { gap: 2.6vw; font-weight: 500; letter-spacing: -.01em }
 #find { gap: .62em }
-#sound { margin-inline-end: -.32em }
+#sound { gap: .35em }
+#sound span { display: none }
+@media (min-width: 385px) {
+  .mast #notice[hidden]~nav #sound span { display: inline }
+}
 #sound svg { width: 1.72em }
-#sound[aria-pressed="false"] .waves, #sound[aria-pressed="true"] .quiet { display: none }
+#sound[data-muted="true"] .waves, #sound[data-muted="false"] .quiet { display: none }
 .evening {
   display: flex; align-items: center;
   min-height: max(26rem, 100vh);
@@ -398,6 +402,7 @@ body:has(dialog[open]){overflow:hidden}
 #sheet small,.clue{color:var(--brass);letter-spacing:.04em}
 #sheet button,#sheet a,#notice button{cursor:pointer;color:inherit;min-height:44px;font:500 .94rem var(--sans);text-decoration:none}
 #sheet .actions>*{display:inline-flex;align-items:center;padding:.6em .25em;text-align:left}
+#sheet #musicFile{display:inline-flex;align-items:center;color:var(--brass);text-decoration:underline;text-underline-offset:.2em}
 #sheet .primary{display:inline-flex;align-items:center;background:var(--cream);color:#10241a;padding:.75em 1em;border-radius:6px;font-weight:650}
 #sheet :is(button,a):hover{text-decoration:underline;text-underline-offset:5px}
 #sheet :is(button,a,input,summary):focus-visible{outline:2px solid #ffd791;outline-offset:3px}
@@ -518,12 +523,13 @@ body:has(dialog[open]){overflow:hidden}
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><path d="m16 16 6 6"/></svg>
         <span>Find</span>
       </button>
-      <button id="sound" type="button" aria-label="Sound" aria-pressed="true" aria-haspopup="dialog" title="Music and sound">
+      <button id="sound" type="button" aria-label="Play music and open sound settings" data-muted="false" aria-haspopup="dialog" title="Play music and open sound settings">
         <svg viewBox="0 0 28 24" aria-hidden="true">
           <path d="M7 8H2Q1 8 1 9V15Q1 16 2 16H7L13 21.5Q14 22 14 21V3Q14 2 13 2.5ZM7 8V16"/>
           <path class="waves" d="M18.5 8Q22 12 18.5 16M23 3.5Q30 12 23 20.5"/>
           <path class="quiet" d="m19 8 7 8m0-8-7 8"/>
         </svg>
+        <span>Music</span>
       </button>
     </nav>
   </header>
@@ -1737,10 +1743,28 @@ boundary();
   'use strict';
   const key = 'xmas-episodes-sound-v1';
   const Context = window.AudioContext || window.webkitAudioContext;
+  const song = window.asset?.('assets/window-seat-december.mp3');
+  let fixedVolume = false;
+  // Leave the media URL unset until the first gesture. The synth also works
+  // offline or in a browser that cannot load or decode the recording.
+  function player() {
+    if (!song || !window.Audio) return;
+    try {
+      const audio = new Audio();
+      if (!audio.canPlayType('audio/mpeg')) return;
+      audio.loop = true;
+      audio.preload = 'none';
+      audio.onpause = announce;
+      return audio;
+    } catch {}
+  }
   const announce = () => window.dispatchEvent(new Event('soundchange'));
+  let track = player();
+  const available = !!(Context || track);
   let enabled = true, level = .62, fx = true, started = false, away = false, ducking = false;
-  let readIssue = '', audioIssue = Context ? '' : 'This browser cannot play the music.';
+  let readIssue = '', audioIssue = Context || track ? '' : 'This browser cannot play the music.';
   let context, music, effects, master, timer, sleepTimer, retryTimer, suspending, token = 0;
+  let wantsPlayback = false, previousType;
   let beat = 0, next = 0, hand = 0, lastCue = -10;
   const samples = new Map(), sources = new Set();
 
@@ -1865,6 +1889,7 @@ boundary();
 
   function connect() {
     context = new Context();
+    context.onstatechange = announce;
     const bus = context.createBiquadFilter();
     bus.type = 'lowpass'; bus.frequency.value = 5100; bus.Q.value = -.8;
     master = context.createGain(); master.gain.value = 0;
@@ -1985,12 +2010,39 @@ boundary();
   }
 
   const canPlay = () => enabled && started && !away && !document.hidden;
+  const playing = () => !!(canPlay() && level && (track ?
+    !track.paused && !retryTimer && track.readyState>=2 : timer && context?.state==='running'));
+  // Only explicit music controls request a foreground music session. Leave
+  // ordinary globe sounds in the browser's default mixing mode.
+  function playbackSession(on) {
+    try {
+      const session = window.navigator?.audioSession;
+      if (!session) return;
+      if (on && previousType===undefined && session.type!=='playback') {
+        const prior = session.type;
+        session.type = 'playback';
+        previousType = prior;
+      } else if (!on && previousType!==undefined) {
+        if (session.type==='playback') session.type = previousType;
+        previousType = undefined;
+      }
+    } catch {} // The session API is optional. Web Audio still works without it.
+  }
   const glide = (node,value,seconds=.025) => {
     const t = context.currentTime;
     node.gain.cancelScheduledValues(t);
     node.gain.setTargetAtTime(value,t,seconds);
   };
   function mix() {
+    if (track) {
+      const volume = level*(ducking ? .19:1);
+      try {
+        track.volume = volume;
+        fixedVolume = Math.abs(track.volume - volume) > .001;
+      } catch { fixedVolume = true; }
+      // On devices with hardware-only volume use mute during narration.
+      track.muted = !level || (ducking && fixedVolume);
+    }
     if (!music) return;
     glide(music,level*(ducking ? .19:1),.046);
     glide(effects,fx && !ducking ? .54:0,.011);
@@ -1999,11 +2051,13 @@ boundary();
   // Preserve the promise so start() can wait for a stable state.
   function suspend() {
     if (suspending || context.state!=='running') return;
-    suspending = context.suspend().catch(()=>{});
-    suspending.then(()=>{ suspending=undefined; });
+    const wait = suspending = context.suspend().catch(()=>{});
+    wait.then(()=>{ if(suspending===wait) suspending=undefined; });
   }
   function rest() {
     const ticket = ++token;
+    track?.pause();
+    playbackSession(false);
     clearTimeout(retryTimer); retryTimer=0; clearTimeout(sleepTimer); clearInterval(timer); timer = 0;
     if (!context || !master || context.state==='closed') return;
     glide(master,0,.006);
@@ -2018,14 +2072,69 @@ boundary();
   function failed(ticket) {
     if (ticket!==token) return;
     rest();
-    audioIssue = 'Music paused by the browser. Shake again to retry.';
+    audioIssue = 'Music paused. Open the speaker menu and tap Play music to retry.';
     announce();
   }
+  // The native player talks directly to the device. Its music does not depend
+  // on the Web Audio context used for the globe and the tree-light chime.
+  async function chime(reward) {
+    if (!fx || !Context || !canPlay() || !track) return;
+    try {
+      if (suspending) await suspending;
+      if (!canPlay() || !track) return;
+      if (!context || context.state==='closed') connect();
+      const ctx = context;
+      if (ctx.state!=='running') await ctx.resume();
+      if (ctx!==context || !track || !canPlay()) return;
+      glide(master,.75,.02);
+      mix();
+      hand = Math.floor(track.currentTime/duration);
+      accent(reward);
+    } catch {} // An unavailable chime must not stop the music.
+  }
+  function fallback(ticket) {
+    if (ticket!==token || !track) return;
+    const old = track;
+    track = undefined;
+    old.onerror = old.onwaiting = old.onplaying = old.onpause = null;
+    old.pause();
+    old.removeAttribute('src');
+    old.load();
+    if (Context) start();
+    else failed(ticket);
+  }
+  function playTrack(ticket) {
+    const current = track;
+    const timeout = () => {
+      if (ticket!==token) return;
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(()=>fallback(ticket),3500);
+      announce();
+    };
+    current.onerror = () => fallback(ticket);
+    current.onwaiting = timeout;
+    current.onplaying = () => {
+      if (ticket!==token) return;
+      clearTimeout(retryTimer); retryTimer = 0; audioIssue='';
+      announce();
+    };
+    mix();
+    if (!current.paused && current.readyState>=3) return current.onplaying();
+    timeout();
+    if (!current.src) current.src = song;
+    current.play().catch(()=>fallback(ticket));
+  }
   async function start(cue=false) {
-    if (!Context || !canPlay()) return;
+    if (!canPlay() || (!Context && !track)) return;
     const ticket = ++token;
     clearTimeout(sleepTimer); clearTimeout(retryTimer); retryTimer=0;
     try {
+      if (wantsPlayback && level) playbackSession(true);
+      if (track) {
+        playTrack(ticket);
+        if (cue) chime(false);
+        return;
+      }
       if (suspending) {
         await suspending;
         if (ticket!==token || !canPlay()) return;
@@ -2034,7 +2143,8 @@ boundary();
         samples.clear(); sources.clear(); clearInterval(timer); timer=0;
         connect();
       }
-      if (context.state!=='running') {
+      const resuming = context.state!=='running';
+      if (resuming) {
         retryTimer = setTimeout(()=>failed(ticket),2400);
         const waking = context;
         await waking.resume();
@@ -2048,18 +2158,40 @@ boundary();
       if (ticket!==token || !canPlay()) return;
       clearTimeout(retryTimer); retryTimer=0;
       if (context.state!=='running') return failed(ticket);
-      if (audioIssue) { audioIssue=''; announce(); }
+      audioIssue='';
       mix();
-      if (!timer) {
+      const scheduling = !timer;
+      if (scheduling) {
         glide(master,.75,.064);
         next = context.currentTime+.082;
         tick();
         timer = setInterval(tick,112);
       }
+      if (scheduling || resuming) announce();
       if (cue) accent(false);
-    } catch { failed(ticket); }
+    } catch { if (track) fallback(ticket); else failed(ticket); }
   }
   function sync() { if (canPlay()) start(); else rest(); }
+  function requestMusic() {
+    wantsPlayback = true;
+    started = true;
+    away = false;
+    start();
+    announce();
+  }
+  // A fresh graph also gives a user a way to recover an interrupted browser
+  // audio device. Never replace a working context on an ordinary shake.
+  function resetGraph() {
+    rest();
+    clearTimeout(sleepTimer);
+    const old = context;
+    context = master = music = effects = suspending = undefined;
+    beat = hand = 0;
+    if (old) {
+      old.onstatechange = null;
+      try { old.close().catch(()=>{}); } catch {}
+    }
+  }
   function returned() { if (away) { away=false; sync(); } }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) away=false;
@@ -2070,7 +2202,7 @@ boundary();
   window.addEventListener('focus',returned);
   window.addEventListener('storage', event => {
     if (event.key!==key && event.key!==null) return;
-    preference(); if(!enabled && Context)audioIssue=''; sync(); announce();
+    preference(); if(!enabled && (Context || track))audioIssue=''; sync(); announce();
   });
 
   window.jazz = Object.freeze({
@@ -2078,23 +2210,47 @@ boundary();
     get level() { return level; },
     get fx() { return fx; },
     get warning() { return (enabled && audioIssue) || readIssue; },
+    get available() { return available; },
+    get deviceVolume() { return !!track && fixedVolume; },
+    get song() { return song; },
+    get playing() { return playing(); },
+    get starting() { return !!retryTimer; },
+    play(restart=false) {
+      if (!this.available) return;
+      if (restart || audioIssue || (!track && context?.state==='interrupted')) {
+        resetGraph();
+        if (track) track.currentTime=0;
+        else track = player();
+      }
+      if (!level) level = .62;
+      if (!enabled) return this.mute(false);
+      requestMusic();
+    },
     shake() { started=true; away=false; start(true); },
-    reward() { if (canPlay() && timer && context?.state==='running') accent(true); },
+    reward() {
+      if (track) chime(true);
+      else if (canPlay() && timer && context?.state==='running') accent(true);
+    },
     mute(value) {
+      const wasEnabled = enabled;
       enabled = !value;
-      if(!enabled && Context)audioIssue='';
+      if(!enabled && (Context || track))audioIssue='';
       try {
         const raw = JSON.stringify(enabled);
         localStorage.setItem(key,raw);
         if (localStorage.getItem(key)!==raw) throw Error();
         readIssue='';
       } catch { readIssue = 'Sound setting changed for this visit only.'; }
+      if (enabled && !wasEnabled) return requestMusic();
       if (enabled) away=false;
+      else wantsPlayback=false;
       sync(); announce();
     },
     volume(value) {
       if (!Number.isFinite(value)) return;
       level = min(1,Math.max(0,value));
+      if (!level) playbackSession(false);
+      else if (canPlay() && wantsPlayback) playbackSession(true);
       mix(); announce();
     },
     effects(value) { fx=!!value; mix(); announce(); },
@@ -3424,9 +3580,24 @@ document.addEventListener('pointerdown',ev=>{
  if(notice.firstChild&&!notice.contains(ev.target))notice.firstChild.open=false
 })
 function sound(){
- $('sound').setAttribute('aria-pressed',jazz.enabled)
+ const speaker=$('sound')
+ const label=jazz.enabled&&jazz.available&&jazz.level&&!jazz.playing?'Play music and open sound settings':'Music and sound settings'
+ speaker.title=label
+ speaker.setAttribute('aria-label',label)
+ speaker.dataset.muted=String(!jazz.enabled)
  if(!jazz.enabled)stopSpeech()
- if($('musicOn'))$('musicOn').checked=jazz.enabled
+ if($('musicOn')){
+  $('musicOn').checked=jazz.enabled
+  $('volume').value=jazz.level
+  $('volume').parentElement.hidden=jazz.deviceVolume
+  $('deviceLevel').hidden=!jazz.deviceVolume
+  $('musicPlay').disabled=!jazz.available||jazz.starting
+  $('musicPlay').textContent=jazz.playing?'Restart music':'Play music'
+  const status=!jazz.available?'Audio unavailable in this browser.':
+    !jazz.enabled?'Sound is off.':!jazz.level?'Music volume is at zero.':
+    jazz.starting?'Starting music…':jazz.playing?'Playing “Window Seat, December”':'Music paused.'
+  if($('musicState').textContent!==status)$('musicState').textContent=status
+ }
  const msg=[db.warning,jazz.warning].filter(Boolean).join(' ')
  if(notice.dataset.message===msg)return
  notice.dataset.message=msg
@@ -3739,8 +3910,26 @@ async function go(action,el){
  try{await navigator.clipboard.writeText(url);notify('Link copied.')}catch{notify(url)}return}
  case 'screen':if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();return
  case 'sound':
- panel('sound','Music & sound','<p>Christmas jazz begins with the first shake.</p><label><input id="musicOn" type="checkbox" '+(jazz.enabled?'checked':'')+'> Sound on</label><label>Music volume <input id="volume" type="range" min="0" max="1" step=".01" value="'+jazz.level+'"></label><label><input id="effects" type="checkbox" '+(jazz.fx?'checked':'')+'> Shake and watched sounds</label>'+actions(btn('ambient','Ambient mode')+(document.fullscreenEnabled?btn('screen','Toggle full screen'):'')))
- $('musicOn').onchange=ev=>jazz.mute(!ev.target.checked);$('volume').oninput=ev=>jazz.volume(+ev.target.value);$('effects').onchange=ev=>jazz.effects(ev.target.checked);return
+ panel('sound','Music & sound','<p id="musicState" role="status"></p>'+
+   '<button id="musicPlay" class="primary">Play music</button>'+
+   '<label><input id="musicOn" type="checkbox"> Sound on</label>'+
+   '<label>Music volume <input id="volume" type="range" min="0" max="1" step=".01"></label>'+
+   '<p id="deviceLevel" hidden>Use your device’s volume buttons.</p>'+
+   '<label><input id="effects" type="checkbox" '+(jazz.fx?'checked':'')+'> Shake and watched sounds</label>'+
+   (jazz.song&&!jazz.song.startsWith('data:')?'<p><a id="musicFile" target="_blank" rel="noopener">Open the song in a new tab</a></p>':'')+
+   actions(btn('ambient','Ambient mode')+(document.fullscreenEnabled?btn('screen','Toggle full screen'):'')))
+ if($('musicFile')){
+  $('musicFile').href=jazz.song
+  $('musicFile').onclick=()=>jazz.leave()
+ }
+ $('musicPlay').onclick=()=>jazz.play(jazz.playing)
+ $('musicOn').onchange=ev=>jazz.mute(!ev.target.checked)
+ $('volume').oninput=ev=>jazz.volume(+ev.target.value)
+ $('volume').onchange=()=>{if(jazz.enabled&&jazz.level&&!jazz.playing&&!jazz.starting)jazz.play()}
+ $('effects').onchange=ev=>jazz.effects(ev.target.checked)
+ if(jazz.enabled&&jazz.level&&!jazz.starting)jazz.play()
+ sound()
+ return
  case 'ambient':if(sheet.open)sheet.close();ambient(true);return
  }}catch(err){if(err.name!=='AbortError')notify(err.message||'Please try again.')}
 }

@@ -3,10 +3,28 @@
   'use strict';
   const key = 'xmas-episodes-sound-v1';
   const Context = window.AudioContext || window.webkitAudioContext;
+  const song = window.asset?.('assets/window-seat-december.mp3');
+  let fixedVolume = false;
+  // Leave the media URL unset until the first gesture. The synth also works
+  // offline or in a browser that cannot load or decode the recording.
+  function player() {
+    if (!song || !window.Audio) return;
+    try {
+      const audio = new Audio();
+      if (!audio.canPlayType('audio/mpeg')) return;
+      audio.loop = true;
+      audio.preload = 'none';
+      audio.onpause = announce;
+      return audio;
+    } catch {}
+  }
   const announce = () => window.dispatchEvent(new Event('soundchange'));
+  let track = player();
+  const available = !!(Context || track);
   let enabled = true, level = .62, fx = true, started = false, away = false, ducking = false;
-  let readIssue = '', audioIssue = Context ? '' : 'This browser cannot play the music.';
+  let readIssue = '', audioIssue = Context || track ? '' : 'This browser cannot play the music.';
   let context, music, effects, master, timer, sleepTimer, retryTimer, suspending, token = 0;
+  let wantsPlayback = false, previousType;
   let beat = 0, next = 0, hand = 0, lastCue = -10;
   const samples = new Map(), sources = new Set();
 
@@ -131,6 +149,7 @@
 
   function connect() {
     context = new Context();
+    context.onstatechange = announce;
     const bus = context.createBiquadFilter();
     bus.type = 'lowpass'; bus.frequency.value = 5100; bus.Q.value = -.8;
     master = context.createGain(); master.gain.value = 0;
@@ -251,12 +270,39 @@
   }
 
   const canPlay = () => enabled && started && !away && !document.hidden;
+  const playing = () => !!(canPlay() && level && (track ?
+    !track.paused && !retryTimer && track.readyState>=2 : timer && context?.state==='running'));
+  // Only explicit music controls request a foreground music session. Leave
+  // ordinary globe sounds in the browser's default mixing mode.
+  function playbackSession(on) {
+    try {
+      const session = window.navigator?.audioSession;
+      if (!session) return;
+      if (on && previousType===undefined && session.type!=='playback') {
+        const prior = session.type;
+        session.type = 'playback';
+        previousType = prior;
+      } else if (!on && previousType!==undefined) {
+        if (session.type==='playback') session.type = previousType;
+        previousType = undefined;
+      }
+    } catch {} // The session API is optional. Web Audio still works without it.
+  }
   const glide = (node,value,seconds=.025) => {
     const t = context.currentTime;
     node.gain.cancelScheduledValues(t);
     node.gain.setTargetAtTime(value,t,seconds);
   };
   function mix() {
+    if (track) {
+      const volume = level*(ducking ? .19:1);
+      try {
+        track.volume = volume;
+        fixedVolume = Math.abs(track.volume - volume) > .001;
+      } catch { fixedVolume = true; }
+      // On devices with hardware-only volume use mute during narration.
+      track.muted = !level || (ducking && fixedVolume);
+    }
     if (!music) return;
     glide(music,level*(ducking ? .19:1),.046);
     glide(effects,fx && !ducking ? .54:0,.011);
@@ -265,11 +311,13 @@
   // Preserve the promise so start() can wait for a stable state.
   function suspend() {
     if (suspending || context.state!=='running') return;
-    suspending = context.suspend().catch(()=>{});
-    suspending.then(()=>{ suspending=undefined; });
+    const wait = suspending = context.suspend().catch(()=>{});
+    wait.then(()=>{ if(suspending===wait) suspending=undefined; });
   }
   function rest() {
     const ticket = ++token;
+    track?.pause();
+    playbackSession(false);
     clearTimeout(retryTimer); retryTimer=0; clearTimeout(sleepTimer); clearInterval(timer); timer = 0;
     if (!context || !master || context.state==='closed') return;
     glide(master,0,.006);
@@ -284,14 +332,69 @@
   function failed(ticket) {
     if (ticket!==token) return;
     rest();
-    audioIssue = 'Music paused by the browser. Shake again to retry.';
+    audioIssue = 'Music paused. Open the speaker menu and tap Play music to retry.';
     announce();
   }
+  // The native player talks directly to the device. Its music does not depend
+  // on the Web Audio context used for the globe and the tree-light chime.
+  async function chime(reward) {
+    if (!fx || !Context || !canPlay() || !track) return;
+    try {
+      if (suspending) await suspending;
+      if (!canPlay() || !track) return;
+      if (!context || context.state==='closed') connect();
+      const ctx = context;
+      if (ctx.state!=='running') await ctx.resume();
+      if (ctx!==context || !track || !canPlay()) return;
+      glide(master,.75,.02);
+      mix();
+      hand = Math.floor(track.currentTime/duration);
+      accent(reward);
+    } catch {} // An unavailable chime must not stop the music.
+  }
+  function fallback(ticket) {
+    if (ticket!==token || !track) return;
+    const old = track;
+    track = undefined;
+    old.onerror = old.onwaiting = old.onplaying = old.onpause = null;
+    old.pause();
+    old.removeAttribute('src');
+    old.load();
+    if (Context) start();
+    else failed(ticket);
+  }
+  function playTrack(ticket) {
+    const current = track;
+    const timeout = () => {
+      if (ticket!==token) return;
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(()=>fallback(ticket),3500);
+      announce();
+    };
+    current.onerror = () => fallback(ticket);
+    current.onwaiting = timeout;
+    current.onplaying = () => {
+      if (ticket!==token) return;
+      clearTimeout(retryTimer); retryTimer = 0; audioIssue='';
+      announce();
+    };
+    mix();
+    if (!current.paused && current.readyState>=3) return current.onplaying();
+    timeout();
+    if (!current.src) current.src = song;
+    current.play().catch(()=>fallback(ticket));
+  }
   async function start(cue=false) {
-    if (!Context || !canPlay()) return;
+    if (!canPlay() || (!Context && !track)) return;
     const ticket = ++token;
     clearTimeout(sleepTimer); clearTimeout(retryTimer); retryTimer=0;
     try {
+      if (wantsPlayback && level) playbackSession(true);
+      if (track) {
+        playTrack(ticket);
+        if (cue) chime(false);
+        return;
+      }
       if (suspending) {
         await suspending;
         if (ticket!==token || !canPlay()) return;
@@ -300,7 +403,8 @@
         samples.clear(); sources.clear(); clearInterval(timer); timer=0;
         connect();
       }
-      if (context.state!=='running') {
+      const resuming = context.state!=='running';
+      if (resuming) {
         retryTimer = setTimeout(()=>failed(ticket),2400);
         const waking = context;
         await waking.resume();
@@ -314,18 +418,40 @@
       if (ticket!==token || !canPlay()) return;
       clearTimeout(retryTimer); retryTimer=0;
       if (context.state!=='running') return failed(ticket);
-      if (audioIssue) { audioIssue=''; announce(); }
+      audioIssue='';
       mix();
-      if (!timer) {
+      const scheduling = !timer;
+      if (scheduling) {
         glide(master,.75,.064);
         next = context.currentTime+.082;
         tick();
         timer = setInterval(tick,112);
       }
+      if (scheduling || resuming) announce();
       if (cue) accent(false);
-    } catch { failed(ticket); }
+    } catch { if (track) fallback(ticket); else failed(ticket); }
   }
   function sync() { if (canPlay()) start(); else rest(); }
+  function requestMusic() {
+    wantsPlayback = true;
+    started = true;
+    away = false;
+    start();
+    announce();
+  }
+  // A fresh graph also gives a user a way to recover an interrupted browser
+  // audio device. Never replace a working context on an ordinary shake.
+  function resetGraph() {
+    rest();
+    clearTimeout(sleepTimer);
+    const old = context;
+    context = master = music = effects = suspending = undefined;
+    beat = hand = 0;
+    if (old) {
+      old.onstatechange = null;
+      try { old.close().catch(()=>{}); } catch {}
+    }
+  }
   function returned() { if (away) { away=false; sync(); } }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) away=false;
@@ -336,7 +462,7 @@
   window.addEventListener('focus',returned);
   window.addEventListener('storage', event => {
     if (event.key!==key && event.key!==null) return;
-    preference(); if(!enabled && Context)audioIssue=''; sync(); announce();
+    preference(); if(!enabled && (Context || track))audioIssue=''; sync(); announce();
   });
 
   window.jazz = Object.freeze({
@@ -344,23 +470,47 @@
     get level() { return level; },
     get fx() { return fx; },
     get warning() { return (enabled && audioIssue) || readIssue; },
+    get available() { return available; },
+    get deviceVolume() { return !!track && fixedVolume; },
+    get song() { return song; },
+    get playing() { return playing(); },
+    get starting() { return !!retryTimer; },
+    play(restart=false) {
+      if (!this.available) return;
+      if (restart || audioIssue || (!track && context?.state==='interrupted')) {
+        resetGraph();
+        if (track) track.currentTime=0;
+        else track = player();
+      }
+      if (!level) level = .62;
+      if (!enabled) return this.mute(false);
+      requestMusic();
+    },
     shake() { started=true; away=false; start(true); },
-    reward() { if (canPlay() && timer && context?.state==='running') accent(true); },
+    reward() {
+      if (track) chime(true);
+      else if (canPlay() && timer && context?.state==='running') accent(true);
+    },
     mute(value) {
+      const wasEnabled = enabled;
       enabled = !value;
-      if(!enabled && Context)audioIssue='';
+      if(!enabled && (Context || track))audioIssue='';
       try {
         const raw = JSON.stringify(enabled);
         localStorage.setItem(key,raw);
         if (localStorage.getItem(key)!==raw) throw Error();
         readIssue='';
       } catch { readIssue = 'Sound setting changed for this visit only.'; }
+      if (enabled && !wasEnabled) return requestMusic();
       if (enabled) away=false;
+      else wantsPlayback=false;
       sync(); announce();
     },
     volume(value) {
       if (!Number.isFinite(value)) return;
       level = min(1,Math.max(0,value));
+      if (!level) playbackSession(false);
+      else if (canPlay() && wantsPlayback) playbackSession(true);
       mix(); announce();
     },
     effects(value) { fx=!!value; mix(); announce(); },

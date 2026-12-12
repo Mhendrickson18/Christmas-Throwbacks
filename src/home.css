@@ -66,9 +66,13 @@ button:disabled { cursor: default }
 }
 .mast nav { gap: 2.6vw; font-weight: 500; letter-spacing: -.01em }
 #find { gap: .62em }
-#sound { margin-inline-end: -.32em }
+#sound { gap: .35em }
+#sound span { display: none }
+@media (min-width: 385px) {
+  .mast #notice[hidden]~nav #sound span { display: inline }
+}
 #sound svg { width: 1.72em }
-#sound[aria-pressed="false"] .waves, #sound[aria-pressed="true"] .quiet { display: none }
+#sound[data-muted="true"] .waves, #sound[data-muted="false"] .quiet { display: none }
 .evening {
   display: flex; align-items: center;
   min-height: max(26rem, 100vh);
