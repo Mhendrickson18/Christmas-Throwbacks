@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 import json, os, subprocess, time, tarfile, io, random
 
 root = Path(__file__).resolve().parents[1]
-pin = "d9d6bfd85649219c401a0b1c88d8a0a8b5806c8a"
+pin = os.getenv("BASELINE_PIN", "d9d6bfd85649219c401a0b1c88d8a0a8b5806c8a")
 samples = []
 viewports = [(375, 630), (390, 844), (768, 1024), (1366, 768), (1920, 1080)]
 init = """

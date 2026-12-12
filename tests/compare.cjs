@@ -5,7 +5,7 @@ process.chdir(path.resolve(__dirname,'..'))
 const pin='d9d6bfd85649219c401a0b1c88d8a0a8b5806c8a'
 const read=p=>fs.readFileSync(p,'utf8')
 const old=new vm.Script(process.env.BASELINE_DATA?read(process.env.BASELINE_DATA):execFileSync('git',['show',pin+':src/data.js'],{encoding:'utf8'}))
-const current=new vm.Script(['identity','destinations','selection','data'].map(f=>read('src/'+f+'.js')).join('\n;\n'))
+const current=new vm.Script(['identity','destinations','selection','season','data'].map(f=>read('src/'+f+'.js')).join('\n;\n'))
 const ledger=JSON.parse(read('docs/playback/destinations.json'))
 const known=new Set(ledger.records.filter(x=>x.status==='verified'&&x.kind==='episode').map(x=>x.id+' '+x.url))
 const now=Date.parse(ledger.checkedAt+'T17:00Z')

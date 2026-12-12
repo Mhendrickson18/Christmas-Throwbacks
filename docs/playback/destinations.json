@@ -2472,23 +2472,6 @@
       ]
     },
     {
-      "id": "coach-6-12",
-      "provider": "Prime Video",
-      "url": "https://www.primevideo.com/detail/0TZZARN175C84FCE69W9PJ8Q3N",
-      "checkedAt": "2026-12-12",
-      "territory": "US",
-      "kind": "season",
-      "access": "storefront",
-      "status": "verified",
-      "observed": "Coach season 6 lists 12. Christmas of the Van Damned. A trial prompt appeared in this catalog.",
-      "part": null,
-      "source": "https://www.primevideo.com/detail/0TZZARN175C84FCE69W9PJ8Q3N",
-      "baseline": false,
-      "exceptions": [
-        "Season page only. Territory and entitlement are unconfirmed. Prefer the exact US Apple page."
-      ]
-    },
-    {
       "id": "monk-4-9",
       "provider": "The Roku Channel",
       "url": "https://app.roku.com/details/6ebc8076b4005b04872c5e2f0d6096de",
@@ -3015,74 +2998,6 @@
       ]
     },
     {
-      "id": "monk-4-9",
-      "provider": "Prime Video",
-      "url": "https://www.primevideo.com/detail/0LL7BR2ZZGS17Y072A5X7R6FV2",
-      "checkedAt": "2026-12-12",
-      "territory": "US",
-      "kind": "season",
-      "access": "storefront",
-      "status": "unverified",
-      "observed": "An older season snapshot listed the episode.",
-      "part": null,
-      "source": "https://www.primevideo.com/detail/0LL7BR2ZZGS17Y072A5X7R6FV2",
-      "baseline": false,
-      "exceptions": [
-        "No current US-specific verification. Hold."
-      ]
-    },
-    {
-      "id": "monk-5-9",
-      "provider": "Prime Video",
-      "url": "https://www.primevideo.com/detail/0MJAY4HHCEUW6E4MAJGJ5FD9OD",
-      "checkedAt": "2026-12-12",
-      "territory": "US",
-      "kind": "season",
-      "access": "storefront",
-      "status": "unverified",
-      "observed": "A regional page did not confirm the requested episode.",
-      "part": null,
-      "source": "https://www.primevideo.com/detail/0MJAY4HHCEUW6E4MAJGJ5FD9OD",
-      "baseline": false,
-      "exceptions": [
-        "No current US-specific verification. Hold."
-      ]
-    },
-    {
-      "id": "monk-6-10",
-      "provider": "Prime Video",
-      "url": "https://www.primevideo.com/detail/0OJRN5JJU911NDGQZ9WJPMXIU6",
-      "checkedAt": "2026-12-12",
-      "territory": "US",
-      "kind": "season",
-      "access": "storefront",
-      "status": "unverified",
-      "observed": "An older season snapshot listed the episode.",
-      "part": null,
-      "source": "https://www.primevideo.com/detail/0OJRN5JJU911NDGQZ9WJPMXIU6",
-      "baseline": false,
-      "exceptions": [
-        "No current US-specific verification. Hold."
-      ]
-    },
-    {
-      "id": "monk-7-9",
-      "provider": "Prime Video",
-      "url": "https://www.primevideo.com/detail/0L8EYV0X1RU0XF96GWCZI3K13X",
-      "checkedAt": "2026-12-12",
-      "territory": "US",
-      "kind": "season",
-      "access": "storefront",
-      "status": "unverified",
-      "observed": "A regional page did not confirm the requested episode.",
-      "part": null,
-      "source": "https://www.primevideo.com/detail/0L8EYV0X1RU0XF96GWCZI3K13X",
-      "baseline": false,
-      "exceptions": [
-        "No current US-specific verification. Hold."
-      ]
-    },
-    {
       "id": "modern-family-1-10",
       "provider": "Hulu",
       "url": "https://www.hulu.com/hub/modern_family_holiday_episodes/collections/7496",
@@ -3361,6 +3276,405 @@
       "part": null,
       "source": "https://www.netflix.com/title/70153373",
       "baseline": false
+    },
+    {
+      "id": "coach-3-12",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0PM9JT1XJ7V5DWFC7UE5DRQOKC",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S3 E12 Christmas Brains. Join Prime and trial offered. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0PM9JT1XJ7V5DWFC7UE5DRQOKC",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/coach/season-3",
+      "providerTitle": "Christmas Brains",
+      "providerSeason": 3,
+      "providerEpisode": 12,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "coach-5-12",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0JCCK3U2AIGL5JD3ZNSQTXFYSD",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S5 E12 My True Love Gave to Me. Join Prime and trial offered. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0JCCK3U2AIGL5JD3ZNSQTXFYSD",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/coach/season-5",
+      "providerTitle": "My True Love Gave to Me",
+      "providerSeason": 5,
+      "providerEpisode": 12,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "coach-6-12",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0TZZARN175C84FCE69W9PJ8Q3N",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S6 E12 Christmas of the Van Damned. Join Prime and trial offered. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0TZZARN175C84FCE69W9PJ8Q3N",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/coach/season-6",
+      "providerTitle": "Christmas of the Van Damned",
+      "providerSeason": 6,
+      "providerEpisode": 12,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "coach-9-8",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0SXM83NQQPCM87F43F7Z8XUVR1",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S9 E8 You Win Some, You Lose Some. Join Prime and trial offered. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0SXM83NQQPCM87F43F7Z8XUVR1",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/coach/season-9",
+      "providerTitle": "You Win Some, You Lose Some",
+      "providerSeason": 9,
+      "providerEpisode": 8,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "monk-4-9",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0LL7BR2ZZGS17Y072A5X7R6FV2",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S4 E9 Mr. Monk and the Secret Santa. Join Prime and trial offered. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0LL7BR2ZZGS17Y072A5X7R6FV2",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/monk/season-4",
+      "providerTitle": "Mr. Monk and the Secret Santa",
+      "providerSeason": 4,
+      "providerEpisode": 9,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "monk-5-9",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0MJAY4HHCEUW6E4MAJGJ5FD9OD",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S5 E9 Mr. Monk Meets His Dad. Join Prime and trial offered. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0MJAY4HHCEUW6E4MAJGJ5FD9OD",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/monk/season-5",
+      "providerTitle": "Mr. Monk Meets His Dad",
+      "providerSeason": 5,
+      "providerEpisode": 9,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "monk-6-10",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0OJRN5JJU911NDGQZ9WJPMXIU6",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S6 E10 Mr. Monk and the Man Who Shot Santa Claus. Join Prime and trial offered. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0OJRN5JJU911NDGQZ9WJPMXIU6",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/monk/season-6",
+      "providerTitle": "Mr. Monk and the Man Who Shot Santa Claus",
+      "providerSeason": 6,
+      "providerEpisode": 10,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "monk-7-9",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0L8EYV0X1RU0XF96GWCZI3K13X",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S7 E9 Mr. Monk and the Miracle. Join Prime and trial offered. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0L8EYV0X1RU0XF96GWCZI3K13X",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/monk/season-7",
+      "providerTitle": "Mr. Monk and the Miracle",
+      "providerSeason": 7,
+      "providerEpisode": 9,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "psych-2-10",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0QX0P4DRLK5GVNK0MJ48Y809IW",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S2 E10 Gus' Dad May Have Killed an Old Guy. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0QX0P4DRLK5GVNK0MJ48Y809IW",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/psych/season-2",
+      "providerTitle": "Gus' Dad May Have Killed an Old Guy",
+      "providerSeason": 2,
+      "providerEpisode": 10,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "psych-3-9",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0MW3B1HTCJCI1S6F53INNRAFBI",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S3 E9 Christmas Joy. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0MW3B1HTCJCI1S6F53INNRAFBI",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/psych/season-3",
+      "providerTitle": "Christmas Joy",
+      "providerSeason": 3,
+      "providerEpisode": 9,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "psych-5-14",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0FBAC364JEX5LCTFK1S5LF1BPD",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S5 E14 The Polarizing Express. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0FBAC364JEX5LCTFK1S5LF1BPD",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/psych/season-5",
+      "providerTitle": "The Polarizing Express",
+      "providerSeason": 5,
+      "providerEpisode": 14,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "raymond-1-12",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0I8OELYFFD7RG3HFZWM7EX9EKS",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S1 E12 The Ball. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0I8OELYFFD7RG3HFZWM7EX9EKS",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/everybody-loves-raymond/season-1",
+      "providerTitle": "The Ball",
+      "providerSeason": 1,
+      "providerEpisode": 12,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "raymond-2-12",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0KLBNZ7L0QNSLV2RBFPR818CX5",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S2 E12 All I Want for Christmas. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0KLBNZ7L0QNSLV2RBFPR818CX5",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/everybody-loves-raymond/season-2",
+      "providerTitle": "All I Want for Christmas",
+      "providerSeason": 2,
+      "providerEpisode": 12,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "raymond-3-12",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0G3P3HKFLQFFZP7Z920JERZ0QQ",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S3 E12 The Toaster. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0G3P3HKFLQFFZP7Z920JERZ0QQ",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/everybody-loves-raymond/season-3",
+      "providerTitle": "The Toaster",
+      "providerSeason": 3,
+      "providerEpisode": 12,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "raymond-4-11",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0JSWN1QXXP47APL5UAXA5YDARD?tr=us",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S4 E11 The Christmas Picture. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0JSWN1QXXP47APL5UAXA5YDARD?tr=us",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/everybody-loves-raymond/season-4",
+      "providerTitle": "The Christmas Picture",
+      "providerSeason": 4,
+      "providerEpisode": 11,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "raymond-5-11",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0OLXHBJOL5LU2PH7PD7Q2E62EB",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S5 E11 Christmas Present. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0OLXHBJOL5LU2PH7PD7Q2E62EB",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/everybody-loves-raymond/season-5",
+      "providerTitle": "Christmas Present",
+      "providerSeason": 5,
+      "providerEpisode": 11,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "raymond-6-12",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0Q72CBAT1JBVBL38LLZT90DC7R?tr=us",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S6 E12 Season's Greetings. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0Q72CBAT1JBVBL38LLZT90DC7R?tr=us",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/everybody-loves-raymond/season-6",
+      "providerTitle": "Season's Greetings",
+      "providerSeason": 6,
+      "providerEpisode": 12,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "raymond-7-11",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0O8SUKAQCUO23WTQMY37IF36PL",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S7 E11 The Thought That Counts. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0O8SUKAQCUO23WTQMY37IF36PL",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/everybody-loves-raymond/season-7",
+      "providerTitle": "The Thought That Counts",
+      "providerSeason": 7,
+      "providerEpisode": 11,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
+    },
+    {
+      "id": "raymond-8-10",
+      "provider": "Prime Video",
+      "url": "https://www.primevideo.com/detail/0F834W3XCQMPYF37ADQCUVFHWG",
+      "checkedAt": "2026-12-12",
+      "territory": "US",
+      "kind": "season",
+      "access": "subscription",
+      "status": "verified",
+      "observed": "S8 E10 Jazz Records. Prime subscription listed alongside other purchase or channel choices. US guide lists Prime separately.",
+      "part": null,
+      "source": "https://www.primevideo.com/detail/0F834W3XCQMPYF37ADQCUVFHWG",
+      "availabilitySource": "https://www.justwatch.com/us/tv-show/everybody-loves-raymond/season-8",
+      "providerTitle": "Jazz Records",
+      "providerSeason": 8,
+      "providerEpisode": 10,
+      "baseline": false,
+      "exceptions": [
+        "Season landing page. Account, region and playback untested."
+      ]
     }
   ]
 }

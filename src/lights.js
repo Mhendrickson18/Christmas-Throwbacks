@@ -1,0 +1,132 @@
+// All shared data is in the URL. No family preferences, custom entries,
+// titles, query parameters or prior navigation are copied into it.
+window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
+ const {lights,encode,decode}=window.season
+ const bulbs=$('bulbs'),tip=$('bulbName')
+ const title=({id,part})=>{
+  const e=byId(id)
+  return e.show.title+' · '+e.title+(e.n===2?' · Part '+part:'')
+ }
+ let signature=''
+ function draw(){
+  const bits=db.lightBits(),count=bits.size+' of '+lights.length+' lights'
+  $('count').textContent=count
+  $('lights').setAttribute('aria-label',count+' · Season progress')
+  const key=[...bits].join(',')+'/'
+  if(key===signature)return
+  signature=key
+  tip.hidden=true
+  fill(bulbs,tip,bits)
+ }
+ function fill(strip,hint,bits=db.lightBits()){
+  let cursor=0
+  strip.replaceChildren(...lights.map(row=>{
+   const lit=bits.has(row.bit)
+   const el=document.createElement(lit?'button':'i')
+   if(lit){
+    el.type='button'
+    el.tabIndex=cursor++===0?0:-1
+    el.className='lit'
+    el.setAttribute('aria-label','Open '+title(row))
+    el.onclick=()=>{hint.hidden=true;jump(row)}
+    el.onpointerenter=el.onfocus=()=>{
+     hint.textContent=title(row)
+     hint.hidden=false
+    }
+    el.onpointerleave=el.onblur=()=>hint.hidden=true
+   }else el.setAttribute('aria-hidden','true')
+   return el
+  }))
+  strip.onkeydown=event=>{
+   if(event.ctrlKey||event.altKey||event.metaKey||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return
+   const nodes=[...strip.querySelectorAll('button')]
+   const index=nodes.indexOf(event.target)
+   if(index<0)return
+   event.preventDefault()
+   const next=event.key==='Home'?0:event.key==='End'?nodes.length-1:
+    (index+(event.key==='ArrowRight'?1:-1)+nodes.length)%nodes.length
+   nodes[index].tabIndex=-1
+   nodes[next].tabIndex=0
+   nodes[next].focus()
+  }
+ }
+ async function share(){
+  const url=new URL(/^https?:$/.test(location.protocol)?location.href:'https://the-christmas-episodes.vercel.app/')
+  url.search='';url.hash=''
+  url.searchParams.set('lights',encode(db.lightBits()))
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){
+   try{await navigator.share({title:'Our Christmas lights',url:url.href});return}
+   catch(err){if(err.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(url.href);notify('Season link copied.')}
+  catch{
+   const field=$('shareLink')
+   if(field){field.hidden=false;field.value=url.href;field.focus();field.select()}
+  }
+ }
+ function progress(tab){
+  const bits=db.lightBits()
+  const lit=tab===undefined?bits.size>0:tab
+  const list=lights.filter(row=>bits.has(row.bit)===lit)
+  const host=panel('progress','Season progress',
+   '<div class="actions">'+btn('sync','Share / Sync lights','primary')+
+   (bits.size?btn('seasonReset','Reset season lights'):'')+'</div>'+
+   '<input type="text" readonly hidden id="shareLink" aria-label="Copy this season link">'+
+   '<p class="stats">A snapshot of the original 49 lights. Anyone with your link can see which episodes you watched.</p>'+
+   '<div class="switches"><button aria-pressed="'+lit+'" data-do="lit">Lit · '+bits.size+'</button>'+
+   '<button aria-pressed="'+!lit+'" data-do="unlit">Unlit · '+(lights.length-bits.size)+'</button></div>'+
+   '<div class="seasonRows">'+(list.map(row=>{
+    const ep=byId(row.id)
+    return '<button data-do="light:'+row.bit+'"><i class="'+(lit?'lit':'')+'"></i><span><small>'+
+     esc(ep.show.title)+(ep.show.off?' · Outside rotation':'')+'</small>'+esc(ep.title)+
+     (ep.n===2?' · Part '+row.part:'')+'</span><small>'+row.runtime+'m</small></button>'
+   }).join('')||(lit?'<p>No lights yet. Mark an episode watched to light the first one.</p>':'<p>All 49 lights are shining!</p>'))+'</div>','')
+  host.dataset.list=lit?'lit':'unlit'
+  if(tab!==undefined)host.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
+ function reset(){
+  const rev=db.revision
+  panel('seasonReset','Reset season lights?',
+   '<p>This clears all '+db.lightBits().size+' lit bulbs, including those outside your rotation. Added shows, their progress and your settings stay intact.</p>'+
+   '<div class="actions">'+btn('progress','Cancel')+'<button id="confirmReset" class="primary">Confirm reset</button></div>','progress')
+  $('confirmReset').onclick=()=>{
+   const err=db.applyLights(new Set(),'clear',rev)
+   if(err){if(rev!==db.revision)reset();return notify(err)}
+   if(!db.pool().includes(db.pick))db.shake()
+   progress(false);notify('Season lights reset.')
+  }
+ }
+ function importLink(){
+  const url=new URL(location.href),params=url.searchParams.getAll('lights')
+  if(!params.length)return false
+  const bits=params.length===1?decode(params[0]):null
+  const clear=()=>{
+   url.searchParams.delete('lights')
+   try{history.replaceState(history.state,'',url.href)}catch{}
+  }
+  if(!bits){clear();notify('Invalid lights link. Your progress is unchanged.');return false}
+  const local=db.lightBits(),merged=new Set([...bits,...local])
+  const rev=db.revision
+  const count=n=>n+(n===1?' light':' lights')
+  panel('import','Shared season lights',
+   '<p>This link contains '+bits.size+' of 49 lights. You have '+local.size+' on this device.</p>'+
+   '<p>Merge keeps both sets. Replace uses only the shared lights. Added shows and settings stay on this device.</p>'+
+   '<div class="actions"><button id="mergeLights" class="primary">Merge · '+count(merged.size)+'</button>'+
+   '<button id="replaceLights">Replace · '+count(bits.size)+'</button>'+btn('close','Cancel')+'</div>','')
+  const apply=mode=>{
+   const err=db.applyLights(bits,mode,rev)
+   if(err){if(rev!==db.revision)importLink();return notify(err)}
+   if(!db.pool().includes(db.pick))db.shake()
+   $('sheet').close()
+  }
+  $('mergeLights').onclick=()=>apply('merge')
+  $('replaceLights').onclick=()=>apply('replace')
+  finishImport(clear)
+  return true
+ }
+ $('lights').onclick=()=>progress()
+ return {draw,fill,progress,importLink,actions:{
+  progress:()=>progress(),lit:()=>progress(true),unlit:()=>progress(false),
+  light:id=>jump(lights[Number(id)]),sync:share,seasonReset:reset
+ }}
+}

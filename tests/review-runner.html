@@ -182,7 +182,7 @@ async function run(){
     get('watch').click();await wait(60)
     check('Mark double',db.watched(twice.id)&&/\b2\b/.test(title('count')))
     get('undo').click();await wait(60)
-    check('Undo double',!db.watched(twice.id)&&/\b0\b/.test(title('count')))
+    check('Undo second part',!db.watched(twice.id)&&db.partWatched(twice.id,1)&&/\b1\b/.test(title('count')))
     const state=()=>[db.pick.id,db.previous?.id,db.all.filter(e=>db.watched(e.id)).map(e=>e.id)].join('|')
     const before=state()
     get('ambient').click();await wait(400)

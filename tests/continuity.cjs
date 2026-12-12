@@ -7,7 +7,7 @@ process.chdir(path.resolve(__dirname,'..'))
 const pin='d9d6bfd85649219c401a0b1c88d8a0a8b5806c8a'
 const old=process.env.BASELINE_DATA?fs.readFileSync(process.env.BASELINE_DATA,'utf8'):
   execFileSync('git',['show',pin+':src/data.js'],{encoding:'utf8'})
-const current=['identity','destinations','selection','data'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n;\n')
+const current=['identity','destinations','selection','season','data'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n;\n')
 function boot(source, storage){
  const w={addEventListener(){},dispatchEvent(){},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}}
  vm.runInNewContext(source,{window:w,document:w,TextEncoder,CustomEvent,setTimeout(){},clearTimeout(){}})
@@ -42,6 +42,7 @@ assert.equal(legacy.backup(),text)
 assert.equal(legacy.pick.id,chosen)
 console.log('PASS v1 → in-place upgrade → v1 restore → prior version. Exact six-key export, custom remake, 12 × 16 episodes, retired IDs, doubles, favorite isolation, disabled show, bingo and mute.')
 assert(restored.enable('coach',true))
+assert(restored.setFilters({...restored.filters,reruns:true}))
 const ids=new Set([restored.pick.id])
 const start=performance.now(),times=[]
 for(let i=1;i<239;i++){

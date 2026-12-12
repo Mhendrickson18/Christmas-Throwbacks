@@ -51,7 +51,7 @@ function tab(seed={},args={}){
   }
   proto.getItem=function(k){if(args.denied)throw Error('denied');return readRaw.call(this,k)}
   w.addEventListener('dbchange',e=>events.push(e.detail.reason))
-  for(const name of ['identity','destinations','selection','data'])w.eval(source('src/'+name+'.js'))
+  for(const name of ['identity','destinations','selection','season','data'])w.eval(source('src/'+name+'.js'))
   w.eval(source('src/sound.js'))
   const notify=k=>w.dispatchEvent(new w.StorageEvent('storage',{key:k?key(k):null,storageArea:storage}))
   return {w,d:w.db,j:w.jazz,read,put,raw,notify,writes,events,args}
@@ -187,7 +187,7 @@ check('Every active subset draw prefers unseen within unoffered options and keep
   b.w.Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   for(let i=0;i<1000;i++){
     if(i%20===0){const s=b.d.shows[(i/20)%9];b.d.enable(s.id,s.off)}
-    const old=b.d.pick?.id,pool=b.d.all.filter(e=>e.id!==old)
+    const old=b.d.pick?.id,pool=b.d.all.filter(e=>e.id!==old&&!b.d.watched(e.id))
     const seen=new Set(b.read('offers')?.ids),remaining=pool.filter(e=>!seen.has(e.id))
     const candidates=remaining.length?remaining:pool
     const unseen=candidates.filter(e=>!b.d.watched(e.id))

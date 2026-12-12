@@ -2,24 +2,26 @@
 
 Reviewed base `d9d6bfd85649219c401a0b1c88d8a0a8b5806c8a` · 12 December 2026 · US destinations. No new production dependency, account, service key or schema migration.
 
+See the [season update](season.md) for the changes based on `7f5f9c6`, the per-part storage and sharing contract, and the new test matrix.
+
 ## How to try it
 
 Build with Node 22+ and open Christmas-Throwbacks.html directly, or serve the checked-in index and assets at a test origin with `python -m http.server 8090 --bind 127.0.0.1`. The static server does not run the hosted search function. Test online discovery separately on the authorized host. Local Find, handoffs, globe and marks can be exercised without a service account. Use a test profile. Different protocols, hosts and ports have their own storage. File URL persistence depends on the browser.
 
 1. Open the suggested episode without shaking. Return to the tab. Progress should be unchanged until confirmed.
 2. Shake and immediately follow the new link. Return, mark watched and inspect the next pick and Undo. Use Previous and reload.
-3. Open Browse shows → The Office → Classy Christmas → Details. Follow the Apple TV link for part 1, confirm part 1, reload and check part 2. Undo part 1 and check both the provider and part. Only a completed story earns its two lights.
+3. Open Browse shows → The Office → Classy Christmas → Details. Follow the Apple TV link for part 1, confirm part 1, reload and check part 2. Undo part 1 and check both the provider and part. Each confirmed part earns its own light.
 4. Choose services in Browse shows → Family settings. The order is meaningful. Open a show, favorite it, return to Browse and use the shortcut. Check a collection or series label against the alternative in Details.
 5. Use a copy of an existing v1 backup under a test origin. Compare shows, enabled states, lights, saved pick, sound and bingo. Check saving and restoring after a failed write and Retry.
 
 ## Shared contracts
 
-- Merge source, then generate the outputs. The build loads identity, destinations and selection before data. Keep the native anchors and `data-episode` and `data-part` values on home, Find, rows and Details. Resolve the current part before drawing the link. Do not move navigation behind animation, analytics or a fetch. Preserve the settings, status, undo and focus targets in src/home.html and the compact-height rules of src/home.css and src/panels.css.
+- Merge source, then generate the outputs. The build loads identity, destinations, selection and season before data. Keep the native anchors and `data-episode` and `data-part` values on home, Find, rows and Details. Resolve the current part before drawing the link. Do not move navigation behind animation, analytics or a fetch. Preserve the settings, status, undo and focus targets in src/home.html and the compact-height rules of src/home.css and src/panels.css.
 - Keep the stable shelf key and original season/episode fields in src/data.js. src/identity.js attaches alternate labels and the reviewed source/run/part bindings. One story can map to several installments. Never construct a watched ID from a provider number. Keep the unnumbered special and movie review records separate from the numbered v1 importer. Require source/run identity and a reviewed mapping before promotion. Keep separate remakes distinct.
 - Resolve `db.links(episode, part)` synchronously for eligible picks and intentional selections. Preserve `db.baseLinks` for original associations. The preferred URL can be a broader page than an available alternate. The label must name the actual scope. Never infer plan coverage or playback from a page.
 - Keep browser-only collection matching separate from the shared TVmaze filter in src/search.js, also loaded by api/episodes.js. Keep explicit review before adding shows. The old limits of 12 shows, 16 episodes each and a 1 MiB v1 backup remain. Preserve attribution for any additional transformed TVmaze material.
-- The v1 backup still has six keys. Never add new fields to a v1 file. New local keys with prefix `xmas-episodes-` are `services-v1`, `favorites-v1` and `offers-v1`. A restore starts a new pass and retires mismatched custom favorites. The separate session key `xmas-episodes-viewing-v1` holds the open card, partial stories and recent undo. A closed tab or denied storage can lose temporary context. Check progress on return. Do not credit viewing on blur, focus, launch or elapsed time.
-- If future work needs transferable new preferences, partial progress or true per-year viewing, add an explicitly versioned format with round-trip fixtures first. Existing marks have no trustworthy year. Keep old marks and avoid a seasonal reset.
+- The v1 backup still has six keys. Never add new fields to a v1 file. New local keys with prefix `xmas-episodes-` are `services-v1`, `favorites-v1`, `offers-v1`, `filters-v1` and `mix-v1`. A restore starts a new pass and retires mismatched custom favorites. The separate session key `xmas-episodes-viewing-v1` holds the open card, multipart visits and recent undo. Partial watched marks now live in the original watched record. A closed tab or denied storage can lose temporary context. Check progress on return. Do not credit viewing on blur, focus, launch or elapsed time.
+- If future work needs transferable new preferences or true per-year viewing, add an explicitly versioned format with round-trip fixtures first. Existing marks have no trustworthy year. Keep old marks and avoid a seasonal reset.
 
 ## Reviewing destinations
 
@@ -53,6 +55,10 @@ node tests/picture.cjs
 node tests/review-browser.cjs
 python tests/portable.py
 python tests/viewing.py
+python tests/season.py chromium
+python tests/season.py webkit
+python tests/season-layout.py chromium
+python tests/season-layout.py webkit
 python tests/upgrade.py
 python tests/journeys.py
 ```

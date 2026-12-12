@@ -10,7 +10,7 @@ const ctx=vm.createContext({window:w,document:w,setTimeout(){},clearTimeout(){},
   constructor(...args){super(...(args.length?args:[now]))}
   static now(){return now}
 }})
-for(const name of ['identity','destinations','selection','data'])
+for(const name of ['identity','destinations','selection','season','data'])
  vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../src/'+name+'.js'),'utf8'),ctx)
 const {db,destinations:d}=w
 const episode=id=>db.all.find(e=>e.id===id)

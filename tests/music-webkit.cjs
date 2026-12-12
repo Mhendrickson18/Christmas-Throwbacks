@@ -31,6 +31,7 @@ try{
         if(jazz.warning) reject(Error(jazz.warning));
         else if(jazz.playing && jazz.excerpt) resolve();
       });
+      jazz.play();
       jazz.shake();
     });
     const audio=await graph.startRendering();

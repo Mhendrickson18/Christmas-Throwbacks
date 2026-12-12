@@ -3,15 +3,16 @@
 const $=id=>document.getElementById(id), sheet=$('sheet'), globe=createGlobe($('world'))
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const byShow=id=>db.shows.find(s=>s.id===id), byId=id=>db.shows.flatMap(s=>s.list).find(e=>e.id===id)
-const total=list=>list.reduce((n,e)=>n+e.n,0), lit=list=>total(list.filter(e=>db.watched(e.id)))
+const total=list=>list.reduce((n,e)=>n+e.n,0)
+const lit=list=>list.reduce((n,e)=>n+Number(db.partWatched(e.id,1))+Number(e.n===2&&db.partWatched(e.id,2)),0)
 const done=e=>db.watched(e.id)
 // An outbound link tells us only what was requested. Keep its return card
 // local to this tab. Never write a watched mark from focus or navigation.
 const sessionKey='xmas-episodes-viewing-v1'
 function restoreViewing(){
  try{
-  const {pending,partTwo,recent}=JSON.parse(sessionStorage.getItem(sessionKey))||{}
-  return {pending,partTwo,recent}
+  const {pending,partTwo,recent,visits}=JSON.parse(sessionStorage.getItem(sessionKey))||{}
+  return {pending,partTwo,recent,visits}
  }catch{return {}}
 }
 const viewing=restoreViewing()
@@ -23,26 +24,35 @@ function resolve(saved){
  const e=saved&&byId(saved.id)
  return e&&e.title===saved.title&&e.show.title===saved.show?e:null
 }
+// First-part confirmations were tab-local before the 49-light edition.
+// Import only a previously confirmed part of the same reviewed story.
+for(const ep of db.all)if(ep.n===2&&!done(ep)&&resolve(viewing.partTwo?.[ep.id])===ep)db.mark(ep.id,true,1)
+delete viewing.partTwo
+const partFlags=e=>Number(db.partWatched(e.id,1))+2*Number(db.partWatched(e.id,2))
 function reconcileViewing(reason){
- if(['reset','restore'].includes(reason)){
-  viewing.pending=viewing.partTwo=viewing.recent=null
+ if(['reset','restore','lights'].includes(reason)){
+  viewing.pending=viewing.recent=null
+  viewing.visits={}
  }
+ // Preserve explicit visits to a particular half when Previous returns to
+ // that story. Volatile URLs are re-resolved, never replayed from history.
+ const visits={}
+ for(const row of window.season.lights)if(row.part===2){
+  const visit=viewing.visits?.[row.id],ep=byId(row.id)
+  if(visit&&[1,2].includes(visit.part)&&visit.flags===partFlags(ep)&&!ep.show.off)visits[row.id]=visit
+ }
+ viewing.visits=visits
  const p=viewing.pending,e=resolve(p),last=resolve(viewing.recent)
  if(!e||!Number.isInteger(p.part)||p.part<1||p.part>e.n||p.watched!==done(e)||p.off!==e.show.off||
-   ['shake','select','back'].includes(reason))viewing.pending=null
- // Accept only the reviewed multipart stories still present on the shelf.
- const parts={}
- for(const show of db.shows)for(const ep of show.list){
-  if(ep.n!==2)continue
-  const saved=viewing.partTwo?.[ep.id]
-  if(saved&&saved.off===show.off&&!done(ep)&&resolve(saved)===ep)parts[ep.id]=saved
- }
- viewing.partTwo=parts
+   (p.flags!=null&&p.flags!==partFlags(e))||
+   ['shake','select','back','filters'].includes(reason))viewing.pending=null
+ const visit=visits[db.pick?.id]
+ if(reason==='back'&&visit&&visit.part!==db.nextPart(db.pick))rememberLaunch(db.pick,visit.part,false)
  if(!last||!done(last))viewing.recent=null
  remember()
 }
 const current=()=>resolve(viewing.pending)||db.pick
-const partOf=e=>viewing.pending?.id===e.id?viewing.pending.part:viewing.partTwo[e.id]?2:1
+const partOf=e=>viewing.pending?.id===e.id?viewing.pending.part:db.nextPart(e)
 function getLink(e,part=partOf(e)){
  const links=db.links(e,part)
  // Reopen the chosen alternative only while it is still a catalog link.
@@ -51,7 +61,7 @@ function getLink(e,part=partOf(e)){
 }
 const canSkip=()=>viewing.pending&&(viewing.pending.sheet||viewing.pending.id!==db.pick?.id)
 function rememberLaunch(e,part,fromSheet,url){
- viewing.pending={...snapshot(e),part,url,watched:done(e),off:e.show.off,sheet:fromSheet||!!canSkip()}
+ viewing.pending={...snapshot(e),part,url,watched:done(e),flags:partFlags(e),off:e.show.off,sheet:fromSheet||!!canSkip()}
  remember()
 }
 function skip(){
@@ -60,24 +70,28 @@ function skip(){
  if(!(same?db.shake():db.dismiss(id)))update('skip')
  $('stream').focus()
 }
+function otherPart(e){
+ if(e?.n!==2||done(e))return 0
+ const other=3-partOf(e)
+ return db.partWatched(e.id,other)||other===1?other:0
+}
 function undo(){
  const e=current()
- if(e&&partOf(e)===2){
-  delete viewing.partTwo[e.id]
-  if(viewing.pending){
-   const provider=getLink(e,2).provider
-   const first=db.links(e,1).find(link=>link.provider===provider&&link.kind==='episode')
-   viewing.pending.part=1
-   viewing.pending.url=first?.url
-  }
+ const part=otherPart(e)
+ if(part){
+  const provider=getLink(e).provider
+  const alternate=db.links(e,part).find(link=>link.provider===provider&&link.kind==='episode')
+  const fromSheet=canSkip()
+  if(db.partWatched(e.id,part))db.mark(e.id,false,part)
+  rememberLaunch(e,part,fromSheet,alternate?.url)
   update('part')
  }else{
   const last=resolve(viewing.recent)
-  if(last&&done(last))mark(last,false)
+  if(last&&done(last))mark(last,false,viewing.recent.part)
  }
  $('stream').focus()
 }
-let timer,lastId='',page='',cleanup,stopSpeech=()=>{}
+let timer,lastId='',page='',cleanup,stopSpeech=()=>{},afterImport
 function notify(text,quiet=false){
  clearTimeout(timer);$('toast').hidden=true
  const box=sheet.open?$('message'):$('toast')
@@ -97,13 +111,17 @@ document.addEventListener('pointerdown',ev=>{
 })
 function sound(){
  const speaker=$('sound')
- const label=jazz.enabled&&jazz.available&&jazz.level&&!jazz.playing?'Play music and open sound settings':'Music and sound settings'
+ const label=({muted:jazz.explicitMute||!jazz.level?'Music muted · Open sound settings':'Play music and open sound settings',
+  playing:'Music playing · Open sound settings',starting:'Starting music · Open sound settings',
+  paused:'Play music and open sound settings',unavailable:'Music unavailable · Open sound settings'})[jazz.state]
  speaker.title=label
  speaker.setAttribute('aria-label',label)
- speaker.dataset.muted=String(!jazz.enabled)
+ speaker.dataset.muted=String(!jazz.playing&&!jazz.starting)
+ speaker.dataset.state=jazz.state
  if(!jazz.enabled)stopSpeech()
  if($('musicOn')){
   $('musicOn').checked=jazz.enabled
+  $('effects').checked=jazz.fx
   $('volume').value=jazz.level
   $('volume').parentElement.hidden=jazz.deviceVolume
   $('deviceLevel').hidden=!jazz.deviceVolume
@@ -124,14 +142,24 @@ function sound(){
 }
 function update(reason){
  reconcileViewing(reason)
- const e=current(), count=lit(db.all), n=total(db.all),url=e&&getLink(e)
- const title=e?.title??(n?'Shake for a new pick':'Choose a show')
+ const e=current(), n=total(db.all),url=e&&getLink(e)
+ const title=e?.title??(n?'No matching picks':'Choose a show')
  $('episode').textContent=title
  $('episode').dataset.size=title.length>30?'long':title.length>18?'medium':''
- $('showName').textContent=e?.show.title??'Christmas Throwbacks'
+ $('showName').textContent=e?.show.title??'The collection'
  $('stage').toggleAttribute('data-compact',!!e?.show.custom&&(title.length>30||e.show.title.length>22))
- const part=e&&partOf(e),second=part===2
- $('meta').textContent=e?[e.display,e.n===2?'Part '+part:'',e.show.off?'Outside rotation':''].filter(Boolean).join(' · '):n?'Ready when you are.':'Turn on a show to start.'
+ const part=e&&partOf(e)
+ if(e?.n===2&&e===db.pick){
+  viewing.visits[e.id]={part,flags:partFlags(e)}
+  remember()
+ }
+ const item=e?.parts[part-1]||e
+ $('hook').textContent=item?.hook||''
+ $('hook').hidden=!item?.hook
+ $('vibes').innerHTML=(item?.vibes||[]).map(v=>'<span>'+esc(v)+'</span>').join('')
+ $('vibes').hidden=!item?.vibes?.length
+ const display=e?.n===2?'Season '+item.s+' · Episode '+item.e+' · '+e.year:e?.display
+ $('meta').textContent=e?[display,item.runtime?item.runtime+'m':'',e.n===2?'Part '+part:'',e.show.off?'Outside rotation':''].filter(Boolean).join(' · '):n?'Try another filter or include watched episodes.':'Turn on a show to start.'
  const stream=$('stream')
  stream.textContent=url?.label??'Browse shows'
  stream.href=url?.url??'#collection'
@@ -141,17 +169,26 @@ function update(reason){
  if(url)stream.setAttribute('aria-label',url.label+' · '+title+' (opens in a new tab)')
  else stream.removeAttribute('aria-label')
  $('watch').hidden=$('more').hidden=!e
- $('watch').setAttribute('aria-pressed',!!e&&done(e))
- $('watch').textContent=e&&done(e)?'Watched · Undo':e?.n===2?second?'Watched both':'Watched part 1':'We watched it'
+ const watched=!!e&&db.partWatched(e.id,part)
+ $('watch').setAttribute('aria-pressed',watched)
+ $('watch').textContent=watched?'Watched · Undo':e?.n===2?'Watched part '+part:'We watched it'
  $('previous').textContent=canSkip()?'Skip':'Previous pick'
- $('previous').disabled=!canSkip()&&!db.previous;$('shake').disabled=!n
+ $('previous').disabled=!canSkip()&&!db.previous
  const last=resolve(viewing.recent)
- $('undo').hidden=!second&&(!last||last.id===e?.id)
- $('undo').textContent=second?(viewing.partTwo[e.id]?'Undo part 1':'Back to part 1'):'Undo watched'
- $('undo').title=$('undo').textContent+' · '+(second?title:last?.title||'')
+ const continuation=otherPart(e)
+ $('undo').hidden=!continuation&&(!last||last.id===e?.id)
+ $('undo').textContent=continuation?(db.partWatched(e.id,continuation)?'Undo part '+continuation:'Back to part 1'):'Undo watched'
+ $('undo').title=$('undo').textContent+' · '+(continuation?title:last?.title||'')
  $('undo').setAttribute('aria-label',$('undo').title)
- $('count').textContent=count+' of '+n+' lights'
- $('bulbs').innerHTML=Array.from({length:Math.min(6,n)},(_,i)=>'<i class="'+(i<count?'lit':'')+'"></i>').join('')
+ lights.draw()
+ filters.draw()
+ if(reason==='shake'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const card=$('decision')
+  card.getAnimations?.().forEach(animation=>animation.cancel())
+  card.animate?.([{transform:'translateY(3px) rotate(-.6deg)',opacity:.82},
+    {transform:'translateY(-1px) rotate(.22deg)',offset:.55},{transform:'none',opacity:1}],
+    {duration:300,easing:'ease-out'})
+ }
  if(lastId!==e?.id||reason==='shake'){
    stopSpeech();lastId=e?.id;globe.set(e,['shake','back','select'].includes(reason))
  }
@@ -159,6 +196,8 @@ function update(reason){
  if(sheet.open&&['refresh','retry','mark','reset','remove','enable','preferences'].includes(reason)){
   const focus=document.activeElement?.dataset?.do,top=sheet.scrollTop
   if(page==='settings')return serviceControls()
+  if(page==='import')return lights.importLink()
+  if(page==='progress')return lights.progress($('inside').dataset.list==='lit')
   if(page==='browse')browse()
   else if(page==='next'||page==='starters')go(page)
   else if(byShow(page))show(page)
@@ -175,26 +214,27 @@ window.addEventListener('dbchange',ev=>update(ev.detail.reason))
 window.addEventListener('soundchange',sound)
 function shake(){
  if(!db.all.length)return $('browse').click()
- if(viewing.pending&&viewing.pending.id!==db.pick?.id){skip();jazz.shake();return}
+ if(!db.pool().length)return filters.open()
+ if(viewing.pending&&viewing.pending.id!==db.pick?.id&&db.pool().includes(db.pick)){skip();jazz.shake();return}
  viewing.pending=null
  if(db.shake())jazz.shake()
- else{update('only');globe.set(db.pick,true);jazz.shake();notify('Only one pick in rotation. Add more in Browse shows.')}
+ else{update('only');globe.set(db.pick,true);jazz.shake();notify('One pick left. Change filters for more choices.')}
 }
 $('shake').onclick=shake
 $('previous').onclick=()=>canSkip()?skip():db.back()
 $('undo').onclick=undo
-function mark(e,on){
+function mark(e,on,part){
  if(!e)return
  db.refresh()
  // A different tab can replace an added show (including its old slug).
- if(!resolve(snapshot(e))||!db.mark(e.id,on))return
+ if(!resolve(snapshot(e))||!db.mark(e.id,on,part))return
  if(on){
-  viewing.recent=snapshot(e)
+  viewing.recent={...snapshot(e),part}
   // If another pick is already waiting behind a return card, keep it.
-  if(e.id!==db.pick?.id||!db.shake())update('watched')
+  if((e.id!==db.pick?.id&&db.pool().includes(db.pick))||!db.shake())update('watched')
   globe.reward();jazz.reward()
  }
- notify(!on?'Watched mark removed.':e.show.off?'Marked watched outside the rotation.':e.n===2?'Two more lights on the tree.':'One more light on the tree.',!e.show.off)
+ notify(!on?'Watched mark removed.':e.show.custom?'Marked watched.':e.n===2&&!part?'Both parts watched.':'One more light on the tree.',!e.show.off)
 }
 // Cancel the release if a cross-tab refresh changed the target mid-press.
 let pressed,lastMarkPress
@@ -211,13 +251,16 @@ $('watch').onpointerdown=()=>{pressed=watchAction()}
 $('watch').onclick=event=>{
  const e=current()
  if(!e||repeatedMark(event)||(event.detail&&pressed&&pressed!==watchAction()))return
- if(!done(e)&&e.n===2&&partOf(e)===1){
-  viewing.partTwo[e.id]={...snapshot(e),off:e.show.off}
+ const part=partOf(e),watched=db.partWatched(e.id,part)
+ if(!watched&&e.n===2&&!db.partWatched(e.id,3-part)){
   const provider=getLink(e).provider
-  const next=db.links(e,2).find(v=>v.provider===provider&&v.kind==='episode')
-  rememberLaunch(e,2,false,next?.url)
+  const next=db.links(e,3-part).find(v=>v.provider===provider&&v.kind==='episode')
+  const fromSheet=canSkip()
+  if(!db.mark(e.id,true,part))return
+  rememberLaunch(e,3-part,fromSheet,next?.url)
   update('part')
- }else mark(e,!done(e))
+  globe.reward();jazz.reward()
+ }else mark(e,!watched,part)
  // A subsequent keyboard activation targets the link, not the next mark.
  $('stream').focus()
 }
@@ -276,15 +319,22 @@ function panel(id,title,html='',back='browse',story=null){
   try{history.replaceState({row:story.id,top:sheet.scrollTop},'')}catch{}
  }
  release();page=id
- sheet.innerHTML='<div class="rail">'+(back?btn(back,'‹  Collection'):'<span>Christmas Throwbacks</span>')+btn('close','Close ×')+'</div><div class="leaf"><h2 id="sheetTitle" tabindex="-1">'+esc(title)+'</h2><div id="message" role="status" hidden></div><div id="inside">'+html+'</div></div>'
+ sheet.dataset.page=id
+ sheet.innerHTML='<div class="rail">'+(back?btn(back,back==='progress'?'‹  Progress':'‹  Collection'):'<span></span>')+btn('close','Close ×')+'</div><div class="leaf"><h2 id="sheetTitle" tabindex="-1">'+esc(title)+'</h2><div id="message" role="status" hidden></div><div id="inside">'+html+'</div></div>'
  moveNotice(sheet.querySelector('.rail'))
  if(!sheet.open)sheet.showModal()
  sheet.scrollTop=0;$('sheetTitle').focus({preventScroll:true})
  if(story)hash('details',{story:story.id})
- else hash(id==='browse'?'collection':id==='find'||byShow(id)?id:'')
+ else if(id!=='import')hash(id==='browse'?'collection':id==='find'||byShow(id)?id:'')
  return $('inside')
 }
-sheet.onclose=()=>{if(!sheet.open){moveNotice(mast);release();page='';hash()}}
+sheet.onclose=()=>{
+ if(sheet.open)return
+ const fromFind=page==='find'
+ moveNotice(mast);release();page=''
+ if(afterImport){afterImport();afterImport=null;route()}else hash()
+ if(fromFind)$('stream').focus({preventScroll:true})
+}
 sheet.onclick=ev=>{
  const el=ev.target.closest('[data-do]')
  if(!el||el.dataset.do.startsWith('mark:')&&repeatedMark(ev))return
@@ -296,7 +346,7 @@ function pace(){
  const ms=Math.max(0,target-now),n=total(db.all),left=n-lit(db.all),p=left/Math.max(1,Math.ceil(ms/86400000))
  const status=!n?'Turn a show on to begin.':!left?'Mission complete. Every light is on. Go to bed.':xmas?'It is Christmas. No deadlines today. Carry on.':p<=1?'One a night and you coast in.':p<=2.5?'Two a night keeps you on schedule.':p<=4?'Tight. Skip the dishes.':p<=7?'Aggressive. Cancel something.':'Heroic. Clear the calendar and the couch.'
  const clock=xmas?'Merry Christmas!':Math.floor(ms/86400000)+'d '+Math.floor(ms/3600000%24)+'h '+Math.floor(ms/60000%60)+'m '+Math.floor(ms/1000%60)+'s to Christmas'
- return lit(db.all)+' of '+n+' lights · '+clock+(left&&!xmas?' · '+p.toFixed(1)+' a night':'')+'<br>'+status
+ return lit(db.all)+' of '+n+' watched in rotation · '+clock+(left&&!xmas?' · '+p.toFixed(1)+' a night':'')+'<br>'+status
 }
 setInterval(()=>{if(!document.hidden&&$('pace'))$('pace').innerHTML=pace()},1000)
 function favoriteButton(s){
@@ -305,9 +355,10 @@ function favoriteButton(s){
 }
 function browse(){
  const favorites=db.favorites.map(byShow).filter(Boolean)
- panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div class="string" aria-hidden="true">'+Array.from({length:total(db.all)},(_,i)=>'<i class="'+(i<lit(db.all)?'lit':'')+'"></i>').join('')+'</div>'+actions(btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('settings','Family settings'))+
+ panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('settings','Family settings'))+
  (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title)).join('')+'</nav>':'')+
  '<div class="shelf">'+db.shows.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
+ lights.fill($('collectionBulbs'),$('collectionHint'))
 }
 function providerLink(e,part,v,primary){
  const label=v.label
@@ -352,7 +403,7 @@ function serviceControls(){
  }
 }
 function settings(){
- const host=panel('settings','Family settings','<h3>Our services</h3><p>Optional. Choose in order of preference. These services and your favorite shows get priority on future shakes.</p>'+
+ const host=panel('settings','Family settings','<h3>Our services</h3><p>Choose in order of preference. These services and favorite shows get priority. To limit shakes to specific services, use My Streamers in the pick filters.</p>'+
  '<div id="services" role="group" aria-label="Our services"></div>'+availability+
  '<h3>Our collection</h3><p>Save a copy of your shows and progress. Favorites, service choices and pick history stay on this browser.</p>'+
  actions(btn('backup','Save backup')+btn('reset','Clear watched marks'))+'<label>Restore a saved copy <input type="file" accept=".json" id="restore"></label>'+actions(btn('sound','Music & sound')+btn('ambient','Ambient mode')+(document.fullscreenEnabled?btn('screen','Toggle full screen'):'')))
@@ -397,6 +448,7 @@ function speak(e,el){
 }
 async function go(action,el){
  const [a,id]=action.split(':'),e=byId(id),s=byShow(id),rev=db.revision
+ if(Object.hasOwn(lights.actions,a))return lights.actions[a](id)
  try{switch(a){
  case 'close':return sheet.close()
  case 'browse':return browse()
@@ -444,7 +496,7 @@ async function go(action,el){
  $('volume').oninput=ev=>jazz.volume(+ev.target.value)
  $('volume').onchange=()=>{if(jazz.enabled&&jazz.level&&!jazz.playing&&!jazz.starting)jazz.play()}
  $('effects').onchange=ev=>jazz.effects(ev.target.checked)
- if(jazz.enabled&&jazz.level&&!jazz.starting)jazz.play()
+ if(!jazz.explicitMute&&jazz.level&&!jazz.starting&&!jazz.playing)jazz.play()
  sound()
  return
  case 'ambient':if(sheet.open)sheet.close();ambient(true);return
@@ -464,6 +516,15 @@ for(const type of ['pointerdown','keydown','wheel','click','pointermove'])window
  if(type==='pointerdown')wakeUntil=performance.now()+750
 },{capture:true,passive:false})
 document.addEventListener('keydown',ev=>{
+ if(ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||
+    ev.target.isContentEditable||ev.target.matches('input:not([type=checkbox]),select,textarea'))return
+ if(!sheet.open&&!ev.shiftKey){
+  const key=ev.key.toLowerCase()
+  const action=key==='m'?()=>jazz.toggle():key==='w'?()=>$('watch').click():
+   key==='arrowleft'?()=>$('previous').click():
+   key===' '&&!ev.target.closest('button,summary')?shake:null
+  if(action){ev.preventDefault();if(!ev.repeat)action();return}
+ }
  if(!ev.defaultPrevented&&ev.key==='Enter'&&ev.target.matches('input[data-service]')){
   ev.preventDefault();if(!ev.repeat)ev.target.click()
   return
@@ -473,7 +534,7 @@ document.addEventListener('keydown',ev=>{
  if(!sheet.open&&document.activeElement===document.body){
   ev.preventDefault();$('stream').focus();return
  }
- const nodes=[...(sheet.open?sheet:document.querySelector('.heirloom')).querySelectorAll('button:enabled,a[href],input,summary')].filter(n=>n.getClientRects().length)
+ const nodes=[...(sheet.open?sheet:document.querySelector('.heirloom')).querySelectorAll('button:enabled,a[href],input,summary')].filter(n=>n.tabIndex>=0&&n.getClientRects().length)
  const i=nodes.indexOf(document.activeElement),dir=['ArrowUp','ArrowLeft'].includes(ev.key)?-1:1
  if(nodes.length){
   ev.preventDefault()
@@ -504,6 +565,19 @@ function route(){
   }
  }else if(sheet.open)sheet.close()
 }
-window.addEventListener('hashchange',route)
-update('boot');route()
+function jump({id,part}){
+ const e=byId(id)
+ if(!e)return
+ if(sheet.open)sheet.close()
+ viewing.pending=null
+ if(!e.show.off)db.select(id)
+ if(e.show.off||part!==db.nextPart(e))rememberLaunch(e,part,e.show.off)
+ update('jump')
+ $('stream').focus({preventScroll:true})
+}
+const lights=createLights({$,panel,btn,esc,notify,byId,jump,finishImport:fn=>afterImport=fn})
+const filters=createFilters({$,panel,esc,notify})
+window.addEventListener('hashchange',()=>{if(!afterImport)route()})
+update('boot')
+if(!lights.importLink())route()
 })()

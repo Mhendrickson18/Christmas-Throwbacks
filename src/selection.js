@@ -14,7 +14,8 @@ function recommend({rows,current,previous,offered,watched,favorites,link,random}
     const matches=pool.filter(test);
     if(matches.length)pool=matches;
   }
-  // Undated marks are progress, never evidence of the year a family watched.
+  // Hard constraints were applied before checking the offer history. When
+  // reruns are allowed, finish unseen choices first within each pass.
   prefer(e=>!watched.has(e.id));
   if(refill){
     // The most recent dismissal can differ from the navigation history.

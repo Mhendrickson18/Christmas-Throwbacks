@@ -114,6 +114,8 @@ def flows(context, url):
         assert showing() != story
         page.tap("#undo")
         assert not progress()
+        assert page.inner_text('#count').startswith('1 of ') and page.evaluate('id=>db.partWatched(id,1)',story)
+        page.evaluate('id=>db.mark(id,false,1)',story)
     print("PASS both multipart stories, part undo, reload, second link and two lights")
 
     page.tap("#browse")
@@ -122,7 +124,7 @@ def flows(context, url):
     page.tap('[data-do="browse"]')
     assert page.inner_text(".favorites") and page.locator('.favorites [data-do="show:seinfeld"]').count() == 1
     page.tap('[data-do="settings"]')
-    assert page.locator("#services input").count() == 4
+    assert page.locator("#services input").count() == 8
     page.locator('[data-service="peacock"]').press("ArrowDown")
     assert page.evaluate("document.activeElement.dataset.service") == "hulu"
     for service in ["hulu", "netflix", "paramount"]:

@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "d9d6bfd85649219c401a0b1c88d8a0a8b5806c8a"
+PIN = os.getenv("BASELINE_PIN", "d9d6bfd85649219c401a0b1c88d8a0a8b5806c8a")
 HOST = "https://local-integration.test/"
 
 

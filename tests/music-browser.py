@@ -17,6 +17,11 @@ assert engine in ("chromium", "webkit")
 # Keep the app's original connections and observe the master signal in parallel.
 monitor = """
 window.meters=[];
+window.collection = () => {
+  const copy = JSON.parse(db.backup());
+  delete copy.records['xmas-episodes-sound-v1'];
+  return copy;
+};
 const connect = AudioNode.prototype.connect;
 AudioNode.prototype.connect = function(dest, ...args) {
   if (dest === this.context.destination) {
@@ -70,13 +75,13 @@ def excerpt_fallback(browser):
     page.set_default_timeout(6500)
     page.goto(origin)
     first = page.inner_text("#episode")
-    before = page.evaluate("db.backup()")
-    assert page.evaluate("meters.length===0 && !jazz.playing")
+    before = page.evaluate("collection()")
+    assert page.evaluate("meters.length===0 && jazz.state==='muted' && !jazz.explicitMute")
     page.tap("#sound")
     page.wait_for_function("hasMusic() && jazz.playing")
     assert "Good King Wenceslas" in page.inner_text("#musicState")
     assert page.evaluate("jazz.excerpt") and "short clip" in page.inner_text("#musicState")
-    assert page.evaluate("db.backup()") == before
+    assert page.evaluate("collection()") == before
     page.tap("#effects")
     page.tap("#musicPlay")
     page.wait_for_function("meters.length===2 && meters[0].context.state==='closed' && hasMusic()")
@@ -86,7 +91,8 @@ def excerpt_fallback(browser):
     page.wait_for_function("meters.at(-1).context.state==='suspended'")
     page.reload()
     page.tap("#sound")
-    assert page.evaluate("!jazz.enabled && meters.length===0")
+    assert page.evaluate("jazz.explicitMute && !jazz.enabled && meters.length===0")
+    assert not page.locator("#effects").is_checked()
     page.tap("#musicOn")
     page.wait_for_function("jazz.playing && hasMusic()")
     page.locator("#volume").press("Home")
@@ -119,8 +125,10 @@ def recording(browser, *, device=False):
     context.route("**/*", serve)
     context.add_init_script(monitor + """
         window.tracks = [];
+        window.levels = [];
         window.Audio = new Proxy(Audio, {construct(Target, args) {
           const track = new Target(...args);
+          track.addEventListener('volumechange', () => levels.push(track.volume));
           tracks.push(track);
           return track;
         }});
@@ -142,12 +150,14 @@ def recording(browser, *, device=False):
     page.set_default_timeout(12000)
     page.goto(origin)
     first = page.inner_text("#episode")
-    before = page.evaluate("db.backup()")
-    assert not downloads and page.evaluate("!tracks[0].src && !jazz.playing")
+    before = page.evaluate("collection()")
+    assert not downloads and page.evaluate("!tracks[0].src && jazz.state==='muted'")
+    assert page.get_attribute("#sound", "data-muted") == "true"
     page.tap("#sound")
     page.wait_for_function("isPlaying()")
     assert downloads and page.evaluate("tracks[0].loop && Math.abs(tracks[0].duration-583.5)<.2")
-    assert page.evaluate("db.backup()") == before
+    assert page.evaluate("collection()") == before
+    assert page.get_attribute("#sound", "data-muted") == "false"
     assert page.locator("#musicFile").get_attribute("href") == "assets/window-seat-december.mp3?v=watch-party"
     assert page.locator("#deviceLevel").is_visible() == device
     assert page.locator("#volume").is_visible() != device
@@ -155,6 +165,16 @@ def recording(browser, *, device=False):
     assert "Good King Wenceslas" in page.inner_text("#musicState")
     assert "Airmen of Note" in page.inner_text("#inside")
     if not device:
+        page.wait_for_function("Math.abs(tracks[0].volume-jazz.level)<.001")
+        assert page.evaluate("levels.some(level=>level>0 && level<jazz.level)")
+        page.evaluate("levels.length=0")
+        page.tap("#musicOn")
+        page.wait_for_function("tracks[0].paused && jazz.state==='muted'")
+        assert page.evaluate("levels.some(level=>level>0 && level<jazz.level)")
+        assert page.get_attribute("#sound", "data-muted") == "true"
+        page.tap("#musicOn")
+        page.wait_for_function("isPlaying()")
+        print("PASS native volume rises and falls through intermediate levels")
         # Verify the public label at the real transition, then return to the opener.
         page.evaluate("tracks[0].currentTime=238.5")
         page.wait_for_function("tracks[0].currentTime>239 && musicState.innerText.includes('O Christmas Tree')")
@@ -167,6 +187,8 @@ def recording(browser, *, device=False):
         page.wait_for_function("tracks[0].muted && !jazz.playing")
         page.tap("#musicPlay")
         page.wait_for_function("isPlaying()")
+        page.locator("#volume").press("ArrowLeft")
+        page.wait_for_function("Math.abs(jazz.level-.61)<.001")
     page.wait_for_function("tracks[0].currentTime > 1")
     page.tap("#musicPlay")
     page.wait_for_function("isPlaying() && tracks[0].currentTime < 1")
@@ -174,7 +196,9 @@ def recording(browser, *, device=False):
     page.wait_for_function("tracks[0].paused && !jazz.enabled")
     page.reload()
     page.tap("#sound")
-    assert page.evaluate("!tracks[0].src && !jazz.enabled")
+    assert page.evaluate("!tracks[0].src && !jazz.enabled && jazz.explicitMute")
+    if not device:
+        assert page.evaluate("Math.abs(jazz.level-.61)<.001")
     page.tap("#musicOn")
     page.wait_for_function("isPlaying()")
     assert page.inner_text("#episode") == first
@@ -189,6 +213,7 @@ def recording(browser, *, device=False):
     assert page.inner_text("#episode") == first
     assert page.evaluate("!db.watched(db.pick.id)")
     page.reload()
+    assert page.evaluate("jazz.state==='paused' && !tracks[0].src")
     page.tap("#globe")
     page.wait_for_function("isPlaying()")
     if not device:
@@ -197,6 +222,30 @@ def recording(browser, *, device=False):
     assert not errors, errors
     print("PASS native playback, restart, mute, provider handoff, shake",
           "(no Web Audio, hardware volume)" if device else "(standard)")
+    context.close()
+
+
+def music_shortcut(browser):
+    context = browser.new_context()
+    context.route("**/*", serve)
+    page = context.new_page()
+    downloads = []
+    page.on("request", lambda r: downloads.append(r.url) if urlsplit(r.url).path.endswith(".mp3") else None)
+    page.goto(origin)
+    page.set_default_timeout(8000)
+    page.click("#shake")
+    assert not downloads and page.evaluate("jazz.state==='muted' && !jazz.enabled")
+    page.keyboard.press("m")
+    page.wait_for_function("jazz.state==='playing'")
+    assert downloads
+    page.keyboard.press("m")
+    assert page.evaluate("jazz.state==='muted' && jazz.explicitMute")
+    page.keyboard.press("m")
+    page.wait_for_function("jazz.state==='playing'")
+    page.click("#find")
+    page.locator("#sheet input").first.press("m")
+    assert page.evaluate("jazz.state==='playing'")
+    print("PASS silent first shake, rapid M toggles and no shortcut while typing in Find")
     context.close()
 
 
@@ -244,6 +293,7 @@ with sync_playwright() as driver:
     browser = getattr(driver, engine).launch(executable_path=os.getenv(engine.upper() + "_PATH"))
     print(engine, browser.version)
     try:
+        music_shortcut(browser)
         recording(browser)
         recording(browser, device=True)
         excerpt_fallback(browser)

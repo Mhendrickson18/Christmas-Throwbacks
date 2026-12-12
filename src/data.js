@@ -220,11 +220,13 @@ const numeric=n=>typeof n==='string'&&/^\s*\d+\s*$/.test(n)?Number(n):n;
 const norm=s=>s.trim().replace(/\s+/g,' ').normalize('NFC').toLowerCase();
 const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
 const today=()=>dateKey(new Date());
-// The strict v1 backup stays portable. These three browser-local records
+// The strict v1 backup stays portable. These browser-local records
 // change independently (a favorite edit must not rewrite a service ranking).
 const KSERVICES='xmas-episodes-services-v1',KFAVORITES='xmas-episodes-favorites-v1',KOFFERS='xmas-episodes-offers-v1';
 const legacy=[KCUSTOM,KOFF,KEY,KTONIGHT], backupKeys=[...legacy,KSND,KBINGO];
-const keys=[...legacy,KSERVICES,KFAVORITES,KOFFERS],allKeys=[...keys,KSND,KBINGO];
+const KFILTERS='xmas-episodes-filters-v1';
+const defaults=()=>({services:[],quick:false,kids:false,reruns:false});
+const keys=[...legacy,KSERVICES,KFAVORITES,KOFFERS,KFILTERS],allKeys=[...keys,KSND,KBINGO];
 const maxRows=SHOWS.reduce((n,s)=>n+s.eps.length,0)+MAXSHOWS*MAXEPS;
 const supported=id=>window.destinations.services.some(service=>service.id===id);
 const keyName=k=>k.slice(14,-3);
@@ -273,7 +275,7 @@ function buildCatalog(custom,off){
     const show={...item,off:off.has(item.id),count:0};
     show.list=show.eps.map(([s,e,title,year=0,line='',pair='',note='',n=1])=>{
       const id=show.id+'-'+s+'-'+e;
-      const ep=window.episodeIdentity.decorate({show,id,s,e,title,year,line,pair,note,n});
+      const ep=window.season.decorate(window.episodeIdentity.decorate({show,id,s,e,title,year,line,pair,note,n}));
       byId.set(id,ep);
       show.count+=n;
       if(!show.off)all.push(ep);
@@ -299,11 +301,34 @@ function baseLinks(ep){
   if(row.id==='raymond-6-12')list.unshift({label:prefix+'Apple TV',url:'https://tv.apple.com/us/episode/seasons-greetings/umc.cmc.6w9uxxa2izw7f77edxhi339ry?showId=umc.cmc.6u71oc2i9xonb73wtftcd2lg6'});
   return list;
 }
-function links(ep,part=1){
+// Family settings rank providers. An optional, separate whitelist restricts
+// the draw without erasing that ranking, or hiding the alternate links.
+function links(ep,part=1,filters=project(KFILTERS)){
   const row=catalog.byId.get(ep?.id);
-  return row?window.destinations.resolve(row,baseLinks(row),project(KSERVICES).slice(),part):[];
+  const priority=project(KSERVICES),only=filters.services;
+  const choices=only.length?[...new Set([...priority.filter(id=>only.includes(id)),...only])]:priority;
+  return row?window.destinations.resolve(row,baseLinks(row),choices,part):[];
+}
+const multipart=window.season.lights.filter(row=>row.part===2).map(row=>row.id);
+const partial=(id,part)=>id+'-part-'+part;
+// A failed first-part save may be retried on top of another device tab's
+// second-part mark. Reduce the union to the v1 whole-story key in one write.
+function canonicalMarks(ids){
+  const marks=new Set(ids);
+  for(const id of multipart){
+    const first=partial(id,1),second=partial(id,2);
+    if(marks.has(id)||(marks.has(first)&&marks.has(second))){
+      marks.delete(first);marks.delete(second);marks.add(id);
+    }
+  }
+  return [...marks];
 }
 function validate(key,value,strict=false){
+  if(key===KFILTERS){
+    if(!exact(value,Object.keys(defaults()))||!['quick','kids','reruns'].every(k=>typeof value[k]==='boolean'))
+      invalid('Invalid filters.');
+    return {...value,services:validate(KSERVICES,value.services)};
+  }
   if(key===KCUSTOM)return validateCustom(value,strict);
   const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{1,96}$/.test(id);
   if(key===KSERVICES||key===KFAVORITES){
@@ -318,7 +343,7 @@ function validate(key,value,strict=false){
   }
   if(key===KOFF||key===KEY){
     if(!Array.isArray(value)||!value.every(s=>typeof s==='string'&&(!strict||/^[a-zA-Z0-9-]{1,96}$/.test(s))))invalid('Invalid history.');
-    return [...new Set(value)];
+    return key===KEY?canonicalMarks(value):[...new Set(value)];
   }
   if(key===KTONIGHT){
     if(value===null)return null;
@@ -342,7 +367,7 @@ function validate(key,value,strict=false){
   }
   invalid('Invalid saved setting.');
 }
-const empty=k=>k===KOFFERS?{ids:[],trail:[]}:k===KTONIGHT||k===KBINGO?null:k===KSND?true:[];
+const empty=k=>k===KFILTERS?defaults():k===KOFFERS?{ids:[],trail:[]}:k===KTONIGHT||k===KBINGO?null:k===KSND?false:[];
 // raw is the last observed on-disk value. Failed membership edits carry only
 // the intended ID changes. A failed pick or custom update carries a precondition.
 const raw=new Map(),disk=new Map(),blocked=new Map(),pending=new Map();
@@ -376,7 +401,7 @@ function load(k){
       try{
         const list=JSON.parse(text);
         if(Array.isArray(list)){
-          if(k===KEY||k===KOFF)disk.set(k,list.filter(v=>typeof v==='string'));
+          if(k===KEY||k===KOFF)disk.set(k,validate(k,list.filter(v=>typeof v==='string')));
           if(k===KCUSTOM){
             let good=[];
             for(const c of list)try{good=validateCustom([...good,c])}catch{}
@@ -396,8 +421,14 @@ function project(k){
   if(!op)return value;
   if(op.edits){
     const result=new Set(value);
+    // Bind retries to only the installments the user touched. If another
+    // tab removed the other half, do not recreate it as a side effect.
+    if(k===KEY)for(const id of multipart)if(
+      (op.edits.has(partial(id,1))||op.edits.has(partial(id,2)))&&result.delete(id)){
+      result.add(partial(id,1));result.add(partial(id,2));
+    }
     for(const [id,on] of op.edits)on?result.add(id):result.delete(id);
-    return [...result];
+    return k===KEY?canonicalMarks(result):[...result];
   }
   return op.value;
 }
@@ -406,10 +437,29 @@ function offered(current){
   if(current)ids.push(current.id);
   return ids;
 }
+// Fully watched stories retain the original ID. A partial mark is also a
+// valid v1 membership ID, inert in clients predating per-part progress.
+function partWatched(id,part=1,marks=watched){
+  return marks.has(id)||(multipart.includes(id)&&marks.has(partial(id,part)));
+}
+function nextPart(ep){
+  return ep.n===2&&!watched.has(ep.id)&&partWatched(ep.id,1)?2:1;
+}
+function pool(filters=project(KFILTERS)){
+  return catalog.all.filter(ep=>{
+    if(!filters.reruns&&watched.has(ep.id))return false;
+    const part=nextPart(ep),item=ep.parts[part-1]||ep;
+    if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
+    if(filters.kids&&!item.vibes?.includes('Kid-Friendly'))return false;
+    if(!filters.services.length)return true;
+    const route=links(ep,part,filters)[0];
+    return route.preferred&&route.verified&&route.level<=3;
+  });
+}
 function recommend(current,random){
   return window.episodeSelection.recommend({
-    rows:catalog.all,current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
-    favorites:new Set(project(KFAVORITES)),link:ep=>links(ep)[0]
+    rows:pool(),current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
+    favorites:new Set(project(KFAVORITES)),link:ep=>links(ep,nextPart(ep))[0]
   });
 }
 // Keep navigation separate from pass membership. Popping a visit must not
@@ -447,7 +497,7 @@ function rebuild(){
   // The day changed, or the selection became unavailable. A singleton
   // remains usable even when there is no alternative to shake to.
   const result=recommend(last);
-  place(result?.next||last,{refill:result?.refill,temporary:blocked.size||recovery});
+  if(result||last)place(result?.next||last,{refill:result?.refill,temporary:blocked.size||recovery});
 }
 function commit(k){
   const op=pending.get(k);
@@ -555,10 +605,22 @@ function edit(k,id,on){
   const op=pending.get(k)||{edits:new Map()};
   op.edits.set(id,on);pending.set(k,op);commit(k);
 }
-function mark(id,on){
+function mark(id,on,part){
   refresh();
-  if(!catalog.byId.has(id)||typeof on!=='boolean'||watched.has(id)===on)return false;
-  edit(KEY,id,on);watched=new Set(project(KEY));changed('mark');return true;
+  const ep=catalog.byId.get(id);
+  if(!ep||typeof on!=='boolean'||(part!==undefined&&!integer(part,1,ep.n)))return false;
+  const op=pending.get(KEY)||{edits:new Map()};
+  let changedMark=false;
+  function set(key,wasOn){
+    if(wasOn===on)return;
+    changedMark=true;
+    op.edits.set(key,on);
+  }
+  if(ep.n===1)set(id,watched.has(id));
+  else for(const n of part?[part]:[1,2])set(partial(id,n),partWatched(id,n));
+  if(!changedMark)return false;
+  pending.set(KEY,op);commit(KEY);
+  watched=new Set(project(KEY));changed('mark');return true;
 }
 function enable(id,on){
   refresh();
@@ -577,6 +639,17 @@ function setServices(ids){
   const services=[...new Set(ids)];
   if(json(services)===json(project(KSERVICES)))return false;
   scalar(KSERVICES,services);changed('preferences');return true;
+}
+function setFilters(input=defaults()){
+  refresh();
+  let value;
+  try{value=validate(KFILTERS,input)}catch{return false}
+  if(json(value)!==json(project(KFILTERS)))scalar(KFILTERS,value);
+  if(!pool().includes(pick)){
+    const result=recommend(pick,Math.random);
+    if(result)place(result.next,result);
+  }
+  changed('filters');return true;
 }
 function choose(id,reason){
   const next=eligible(id);
@@ -723,8 +796,37 @@ function remove(id,expected=revision){
     return changes;
   });
 }
+function lightBits(){
+  const bits=new Set();
+  for(const {bit,id,part} of window.season.lights)if(partWatched(id,part))bits.add(bit);
+  return bits;
+}
+function applyLights(bits,mode,expected=revision){
+  if(!['merge','replace','clear'].includes(mode)||!(bits instanceof Set)||
+    [...bits].some(bit=>!integer(bit,0,48))||(mode==='clear'&&bits.size))return 'Invalid season lights.';
+  return transaction('lights',expected,()=>{
+    const next=new Set(watched);
+    const additions=mode==='merge'?new Set([...lightBits(),...bits]):bits;
+    for(const {id,part,bit} of window.season.lights){
+      if(catalog.byId.get(id).n===1){
+        if(additions.has(bit))next.add(id);else next.delete(id);
+      }else{
+        next.delete(id);
+        if(additions.has(bit))next.add(partial(id,part));else next.delete(partial(id,part));
+        if(part===2&&next.has(partial(id,1))&&next.has(partial(id,2))){
+          next.delete(partial(id,1));next.delete(partial(id,2));next.add(id);
+        }
+      }
+    }
+    return new Map([[KEY,[...next]]]);
+  });
+}
 function reset(expected=revision){
-  return transaction('reset',expected,()=>new Map([[KEY,[...watched].filter(id=>!catalog.byId.has(id))]]));
+  return transaction('reset',expected,()=>{
+    const known=new Set(catalog.byId.keys());
+    for(const {id,part} of window.season.lights)if(catalog.byId.get(id).n===2)known.add(partial(id,part));
+    return new Map([[KEY,[...watched].filter(id=>!known.has(id))]]);
+  });
 }
 function parseBackup(text){
   if(typeof text!=='string'||text.length>1048576||new TextEncoder().encode(text).length>1048576)
@@ -742,7 +844,9 @@ function parseBackup(text){
   // Historical IDs may belong to retired shows. Retain them inert, just as
   // normal storage reads do. They never contribute to active light totals.
   let watched=0;
-  for(const id of watch)watched+=byId.get(id)?.n||0;
+  for(const ep of byId.values())for(let part=1;part<=ep.n;part++){
+    if(watch.has(ep.id)||ep.n===2&&watch.has(partial(ep.id,part)))watched++;
+  }
   return {prepared,counts:{shows:shows.length,episodes:byId.size,watched,off:shows.filter(s=>s.off).length}};
 }
 function backup(){
@@ -784,6 +888,9 @@ window.db=Object.freeze({
   get shows(){return catalog.shows},get all(){return catalog.all},
   get pick(){return pick},get previous(){return eligible(trail.at(-1))},get warning(){return warning()},
   get services(){return project(KSERVICES).slice()},
+  get filters(){return validate(KFILTERS,project(KFILTERS))},
+  pool,setFilters,lightBits,applyLights,nextPart,
+  partWatched:(id,part)=>catalog.byId.has(id)&&integer(part,1,catalog.byId.get(id).n)&&partWatched(id,part),
   get favorites(){return project(KFAVORITES).filter(id=>catalog.shows.some(s=>s.id===id))},
   get starters(){return START.slice()},get tropes(){return TROPES.slice()},
   get revision(){return revision},

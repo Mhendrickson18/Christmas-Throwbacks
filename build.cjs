@@ -3,7 +3,7 @@ process.chdir(__dirname)
 const files=fs.readdirSync('assets',{recursive:true}).filter(x=>x.endsWith('.webp')).map(x=>'assets/'+x)
 const optional=p=>fs.existsSync(p)?read(p):''
 const css=['home','panels','search'].map(n=>optional('src/'+n+'.css')).join('\n')
-const js=['identity','destinations','selection','data','team-a','team-b','team-c','sound','globe','placement','detail','picture','search','bingo','app'].map(n=>read('src/'+n+'.js')).join('\n;\n')
+const js=['identity','destinations','selection','season','data','team-a','team-b','team-c','sound','globe','placement','detail','picture','search','bingo','filters','lights','app'].map(n=>read('src/'+n+'.js')).join('\n;\n')
 new Function(js)
 // Messages reads the initial HTML without running the app. Leave the portable
 // copy self-contained and keep every shared link independent of family history.

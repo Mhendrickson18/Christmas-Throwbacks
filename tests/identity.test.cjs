@@ -61,7 +61,7 @@ function shelf(){
     addEventListener:noop,dispatchEvent:noop,document:{addEventListener:noop},
     localStorage:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)}});
   w.window=w;
-  for(const name of ['identity','destinations','selection','data'])vm.runInContext(code(name),w);
+  for(const name of ['identity','destinations','selection','season','data'])vm.runInContext(code(name),w);
   return w.db;
 }
 test('Old backup restores exact keys, undated marks, disabled and custom shows, music and bingo',()=>{

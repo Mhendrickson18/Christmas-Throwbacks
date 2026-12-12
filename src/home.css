@@ -26,8 +26,8 @@ button:disabled { cursor: default }
   --gutter: max(2.95vw, 1rem, env(safe-area-inset-left), env(safe-area-inset-right));
   --hit: max(48px, 3.55vw);
   --desk-x: 58.3%;
-  --diameter: min(52.4vw, 83.1vh);
-  --diameter: min(52.4vw, 83.1svh);
+  --diameter: min(51vw, calc((100dvh - var(--foot) - max(3.5rem, 5vw)) / 1.1));
+  --foot: max(5rem, 6.4vw);
   position: relative;
   isolation: isolate;
   background: #08140e;
@@ -60,6 +60,7 @@ button:disabled { cursor: default }
   font-size: max(1rem, 1.43vw);
 }
 .wordmark {
+  margin: 0;
   font: 400 max(1.75rem, 2.54vw)/1.02 'Times New Roman', Times, serif;
   letter-spacing: -.031em;
   text-shadow: 0 .04em .2em #091108;
@@ -76,12 +77,12 @@ button:disabled { cursor: default }
 .evening {
   display: flex; align-items: center;
   min-height: max(26rem, 100vh);
-  min-height: max(26rem, 100svh);
-  padding-block: max(4.5rem, 5vw) max(6rem, 8vw);
+  min-height: 100dvh;
+  padding-block: max(4rem, 5vw) var(--foot);
 }
 #globe {
   display: block; position: absolute;
-  left: 29%; bottom: 1.8vh; bottom: 1.8svh;
+  left: 29%; bottom: var(--foot);
   width: var(--diameter); aspect-ratio: 10/11;
   transform: translateX(-50%);
   border-radius: 49% 49% 22% 22% / 43% 43% 19% 19%;
@@ -97,6 +98,7 @@ button:disabled { cursor: default }
 }
 #world { display: block; width: 100%; height: auto; aspect-ratio: 10/11; pointer-events: none }
 #stage {
+  position: relative;
   width: calc(100% - var(--desk-x) - var(--gutter));
   margin-left: var(--desk-x);
   font-size: max(1rem, 1.62vw); letter-spacing: -.012em;
@@ -115,7 +117,7 @@ button:disabled { cursor: default }
 #episode[data-size="medium"] { font-size: 4.75vw }
 #episode[data-size="long"] { font-size: 4vw }
 #meta { margin: 0; color: var(--muted); white-space: pre-wrap; line-height: 1.32; text-wrap: balance }
-.screening { margin-top: 1.72em; gap: 1.46em }
+.screening { margin-top: 1.1em; gap: 1em }
 #stream {
   min-height: max(var(--hit), 2.9em); padding: .48em 1.27em;
   background: var(--cream); color: #10251b;
@@ -134,167 +136,22 @@ button:disabled { cursor: default }
 }
 #watch[aria-pressed="true"] { color: #ffd59a }
 #watch[aria-pressed="true"]::before { filter: drop-shadow(0 0 .28em #db8420) }
-.picks { margin-top: 1.54em; gap: 2em }
+.picks { margin-top: .75em; gap: 2em }
 #shake { gap: .62em; letter-spacing: inherit }
 #shake svg { width: 1.5em; stroke-width: 1.25 }
 #previous, #more, #ambient { color: var(--muted) }
 #previous:disabled, #shake:disabled { color: #b5a78f }
 #more { margin-left: auto; margin-right: -.28em }
 #more svg { width: 1.08em }
-.hearth {
-  position: absolute; inset: auto var(--gutter) max(3vw, env(safe-area-inset-bottom)) var(--desk-x);
-  justify-content: space-between; gap: 1em;
-  font-size: max(1rem, 1.53vw);
-}
-#ambient { margin-left: -.36em }
-#lights { gap: 1.45em; text-shadow: 0 2px 6px #130a05 }
-#bulbs { gap: .65em }
-#bulbs i {
-  width: .56em; aspect-ratio: 1; border-radius: 50%;
-  background: #a78159; box-shadow: 0 0 .35em #9c5f2644;
-  transition: background .4s, box-shadow .4s;
-}
-#bulbs i.lit {
-  background: #fff7dc;
-  box-shadow: 0 0 .2em #ffe4bd, 0 0 .55em #ff8b24, 0 0 1.2em #ff7d08;
-}
-#bulbs i:nth-child(n+7) { display: none }
-#count { white-space: nowrap }
 @media (hover: hover) {
   .heirloom button:not(:disabled):hover { color: #ffda98 !important }
   #stream:hover { background: #ffddab }
   #showName:hover, #browse:hover, #find:hover { text-decoration: underline; text-decoration-thickness: .065em; text-underline-offset: .24em }
 }
-@media (min-width: 1700px) {
-  .heirloom { --hit: max(56px, 3.55vw); --gutter: 4.1vw; --desk-x: 57.3% }
-  .mast { top: 1.7vw }
-  #globe { left: 28.2%; --diameter: min(50vw, 79svh); bottom: 2.3svh }
-  .hearth { bottom: 3.5vw }
-}
-@media (max-width: 1120px) {
-  .heirloom { --desk-x: 57% }
-  .screening { gap: .8em }
-  #stream { padding-inline: .88em; gap: .59em }
-  .picks { gap: 1em }
-  .hearth { bottom: 2.5vw }
-  #watch { gap: .58em }
-}
-@media (max-aspect-ratio: 13/10) and (min-width: 850px) {
-  #globe { bottom: 5svh }
-  .heirloom::before { background-size: 100% 100%, 100% 104%; background-position: center, bottom }
-}
-/* On a phone the table sits above the episode text instead of behind the footer. */
-@media (max-width: 849px), (max-aspect-ratio: 11/10) {
-  .heirloom {
-    --gutter: max(4vw, env(safe-area-inset-left), env(safe-area-inset-right));
-    --head: max(4.5rem, 9vw);
-    --diameter: min(94vw, 46vh);
-    --diameter: min(94vw, 46svh);
-    display: flex; flex-direction: column;
-    min-height: 100vh; min-height: 100svh;
-  }
-  .heirloom::before {
-    bottom: auto;
-    height: calc(var(--head) + env(safe-area-inset-top) + 1.1 * var(--diameter) + 1rem);
-    background-size: 100% 100%, cover;
-    background-position: center, 4% center;
-    background-image: linear-gradient(to bottom, #020c08a3 0%, transparent 19%, transparent 93%, var(--night) 100%), url('assets/room.webp');
-  }
-  .mast {
-    position: static; gap: .5em;
-    padding: env(safe-area-inset-top) var(--gutter) 0;
-    min-height: calc(var(--head) + env(safe-area-inset-top));
-    font-size: clamp(.94rem, 2.3vw, 1.3rem);
-  }
-  .mast nav { gap: 2.8vw }
-  #sound { margin-inline-end: -.4em }
-  .wordmark { font-size: clamp(1.3rem, 4vw, 2.3rem) }
-  .evening { min-height: 0; padding: 0; flex-direction: column; flex: 1 }
-  #globe { position: relative; left: auto; bottom: auto; transform: none; flex: none }
-  #stage, .hearth { width: min(37rem, 100% - var(--gutter) * 2); margin-inline: auto }
-  #stage { text-align: center; font-size: clamp(1rem, 3.7vw, 1.3rem); margin-block: auto; padding-top: .42em }
-  #showName {
-    font-size: .9em; text-align: center; justify-content: center;
-    letter-spacing: .235em; padding-left: .235em;
-  }
-  #episode, #episode[data-size="medium"], #episode[data-size="long"] {
-    font-size: clamp(2.15rem, 10.7vw, 3.85rem);
-    margin: -.08em 0 .23em;
-  }
-  #episode[data-size="medium"] { font-size: clamp(2rem, 9.4vw, 3.45rem) }
-  #episode[data-size="long"] { font-size: clamp(1.82rem, 8vw, 3rem) }
-  #meta { font-size: .98em }
-  .screening { justify-content: center; margin-top: 1.24em; gap: 1.1em }
-  #stream { min-height: max(var(--hit), 3.05em); font-size: 1em; padding: .6em 1.1em; gap: .65em }
-  #watch { font-size: .95em; gap: .62em }
-  #watch::before { width: 1.23em; height: .65em }
-  .picks { justify-content: center; gap: 1.55em; margin-top: .75em }
-  #shake { gap: .48em }
-  #shake svg { width: 1.32em }
-  #more { margin: 0 -.45em }
-  #more svg { width: 1.3em }
-  .hearth {
-    position: static; padding-top: 1em;
-    padding-bottom: max(env(safe-area-inset-bottom), .8em);
-    font-size: clamp(.94rem, 3.1vw, 1.15rem);
-  }
-  #lights { gap: 1em }
-  #ambient { margin-left: -.75em }
-}
-@media (max-width: 635px) {
-  .heirloom { --head: 4rem }
-  .mast { font-size: clamp(.9rem, 3.83vw, 1rem); gap: .3em }
-  .wordmark { max-width: 5.1em; font-size: clamp(1.16rem, 5.3vw, 1.58rem) }
-  .mast nav { gap: 2.7vw }
-  #find svg { display: none }
-  #sound { margin-right: -.6em }
-  #sound svg { width: 1.54em }
-}
-@media (max-width: 384px) {
-  .heirloom { --head: 3.65rem; --diameter: min(94vw, 43svh) }
-  .mast nav { gap: .24em }
-  #find span { display: none }
-  #find svg { display: block; width: 1.48em }
-  #sound { margin-inline: 0 -.6em }
-  #stream { font-size: .94em; gap: .55em; padding-inline: .8em }
-  #watch { font-size: .89em; gap: .52em }
-  .screening, .picks { gap: .72em }
-  .picks { margin-top: .27em }
-  #shake { gap: .3em }
-  #meta { font-size: .94em }
-  .hearth { padding-top: .46em }
-}
-@media (max-width: 849px) and (max-height: 690px) {
-  #stage { padding-top: 0 }
-  .screening { margin-top: .9em }
-  .hearth { padding-block: .32em max(.38em, env(safe-area-inset-bottom)) }
-}
-@media (min-width: 535px) and (max-height: 540px), (min-width: 535px) and (max-width: 849px) and (min-aspect-ratio: 11/10) {
-  /* A second hand position for short landscape phones. */
-  .heirloom { --desk-x: 48%; --hit: 44px; --diameter: min(46vw, 72svh); min-height: max(20rem, 100svh); display: block }
-  .heirloom::before { height: 100%; background-size: 100% 100%, 100% 100% }
-  .mast { position: absolute; inset: 0 var(--gutter) auto; min-height: 3.25rem; padding-inline: 0 }
-  .wordmark { font-size: 1.39rem; max-width: none }
-  .evening { display: flex; flex-direction: row; min-height: max(20rem, 100svh); padding-block: 3.25rem 3.5rem }
-  #globe { position: absolute; left: 24vw; bottom: 3svh; transform: translateX(-50%) }
-  #stage, .hearth { width: calc(100% - var(--desk-x) - var(--gutter)); margin-left: var(--desk-x) }
-  #stage { text-align: left; font-size: .9rem; padding-top: 0 }
-  #showName { justify-content: flex-start; padding-left: 0 }
-  #episode, #episode[data-size] { font-size: 4.8vw }
-  .screening, .picks { margin-top: .4em; justify-content: flex-start; gap: .84em }
-  #stream { padding-inline: .48em; gap: .42em; font-size: .98em }
-  .hearth { position: absolute; inset: auto 0 0; font-size: .88rem; padding: 0 0 .32em }
-}
-@media (max-width: 384px) and (max-height: 630px) {
-  .heirloom { --head: 3.25rem; --hit: 44px; --diameter: min(94vw, 39svh) }
-  #episode[data-size="long"] { font-size: 1.62rem }
-  #stream { padding-inline: .56em }
-  .hearth { padding-block: .1em max(.2em, env(safe-area-inset-bottom)) }
-}
 .ambient .heirloom { cursor: none }
 .ambient :is(.mast, #stage, .hearth) { opacity: 0; transition: opacity 1.6s; pointer-events: none }
 .ambient #globe {
-  position: fixed; inset: auto auto 1.8svh 50%; width: min(98vw, 87svh);
+  height: auto; max-height: none; max-width: none; position: fixed; inset: auto auto 1.8svh 50%; width: min(98vw, 87svh);
   transform: translateX(-50%); pointer-events: none; transition: left 1.25s ease, width 1.25s ease;
 }
 .ambient .heirloom::before {
@@ -308,33 +165,8 @@ button:disabled { cursor: default }
 @media (forced-colors: active) {
   .heirloom :focus-visible { outline: 3px solid Highlight; box-shadow: none }
   #stream { border: 2px solid LinkText }
-  #stream::before, #bulbs i.lit { forced-color-adjust: none; background: LinkText }
-  #bulbs i { border: 1px solid CanvasText }
-}
-#undo { color: #ffda98; margin-left: auto; font-size: .93em }
-@media (max-width: 384px) {
-  .hearth { gap: .62em }
-  #undo { font-size: .88em }
-}
-.hearth:has(#undo:not([hidden])) #lights { gap: .8em }
-@media (max-width: 475px) {
-  .hearth:has(#undo:not([hidden])) { gap: .5em }
-  .hearth:has(#undo:not([hidden])) #bulbs { gap: .4em }
-  .hearth:has(#undo:not([hidden])) #bulbs i:nth-child(n+4) { display: none }
-}
-@media (max-width: 338px), (min-width: 535px) and (max-width: 725px) and (min-aspect-ratio: 11/10) {
-  .hearth:has(#undo:not([hidden])) #bulbs { display: none }
-}
-/* Keep the follow-up controls in reach on short phones. */
-@media (max-width: 534px) and (max-height: 765px) {
-  .heirloom { --diameter: min(94vw, 39svh); --head: 3.25rem; --hit: 44px }
-  #stage { padding-top: 0 }
-  .screening { margin-top: .82em }
-  .picks { margin-top: .27em }
-  .hearth { padding-block: .1em max(.2em, env(safe-area-inset-bottom)) }
-}
-@media (max-width: 340px) and (max-height: 579px) {
-  .heirloom { --diameter: min(94vw, 33svh) }
+  #stream::before, #bulbs .lit::after { forced-color-adjust: none; background: LinkText }
+  #bulbs i::after { border: 1px solid CanvasText }
 }
 #stream[data-kind="options"]::before {
   width: .8em; height: .8em;
@@ -351,18 +183,195 @@ button:disabled { cursor: default }
 @media (max-width: 375px) and (max-height: 650px) {
   #stage[data-compact] #episode { font-size: 1.53em }
 }
-@media (min-width: 535px) and (min-height: 541px) and (max-height: 840px) and (max-aspect-ratio: 11/10) {
-  .heirloom { --diameter: 38svh; --head: 3.5rem; --hit: 44px }
-  #stage { font-size: 1rem; padding: 0 }
-  #stage #episode { font-size: min(7.6vw, 6svh) }
-  .screening { margin-top: .82em }
-  .picks { margin-top: .27em }
-  .hearth { padding-block: .1em max(.2em,env(safe-area-inset-bottom)) }
+.scene { display: contents }
+#sound[data-state="playing"] svg { color: #ffd693 }
+#hook { font-size: .98em; line-height: 1.38; max-width: 40ch; text-wrap: pretty; margin: .56em 0 }
+#meta { font-size: .84em }
+#vibes { display: flex; gap: .5em; margin-top: .67em }
+#vibes span {
+  color: #ead4ac; background: #352d1d66; border: 1px solid #bd9e685c;
+  border-radius: 2em; padding: .22em .78em; font-size: .72em; letter-spacing: .03em;
 }
-@media (min-width: 535px) and (max-height: 345px) {
-  #stage #episode { font-size: 1.52rem }
-  .screening, .picks { margin-top: .14em }
+#resetFilters, #undo, #filters.active { color: #ffda98 }
+#resetFilters { text-decoration: underline; text-underline-offset: .2em }
+.hearth {
+  position: absolute; bottom: env(safe-area-inset-bottom); inset-inline: var(--gutter);
+  display: grid; align-items: center; grid-template-columns: auto 1fr auto auto;
+  column-gap: 2.1vw; font-size: max(.95rem, 1.16vw);
+  text-shadow: 0 1px 4px #150800;
 }
-@media (min-width: 635px) and (max-width: 849px) and (min-height: 841px) and (max-aspect-ratio: 11/10) {
-  .heirloom { --diameter: min(94vw, 44svh) }
+.hearth::before { content: ''; position: absolute; z-index: -1; inset: -8px calc(-1 * var(--gutter)) 0; background: linear-gradient(transparent,#070e09a1) }
+.hearth button { text-shadow: inherit }
+#filters { gap: .54em; justify-self: start }
+#filters #pool { color: var(--muted); font-weight: 400 }
+#filters span:first-of-type { border-right: 1px solid #bda47e7a; padding-right: .6em }
+#filters.active svg { filter: drop-shadow(0 0 .23rem #fa7f1d) }
+#lights { grid-column: 4; justify-self: end; gap: .15em; text-shadow: 0 2px 6px #130a05 }
+#lights svg { width: .95em }
+#ambient { margin-left: -.5em }
+#bulbs {
+  grid-column: 1 / -1; width: 100%; position: relative;
+  display: grid; grid-template-columns: repeat(49,minmax(0,1fr));
+  background: linear-gradient(#bd95685e,#bd95685e) center / calc(100% - 2%) 1px no-repeat;
+}
+#bulbs > * {
+  min-width: 0; min-height: 0; height: max(26px,1.65vw);
+  display: grid; place-items: center;
+}
+#bulbs > *::after, .seasonRows i {
+  content: ''; display: block; width: clamp(6px,.62vw,14px); aspect-ratio: 1;
+  border-radius: 50%; background: #745a41; box-shadow: inset 0 1px 1px #e3bd8566;
+}
+#bulbs .lit::after, .seasonRows i.lit {
+  background: #fff7dc;
+  box-shadow: 0 0 .21em #ffe4bd, 0 0 .63em #ff8b24, 0 0 1.1em #ff7d08;
+}
+#bulbs .lit:is(:hover,:focus-visible)::after { transform: scale(1.45) }
+#bulbName {
+  position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+  z-index: 3; background: var(--cream); color: var(--night); text-align: center;
+  pointer-events: none; width: max-content; max-width: 94%; padding: .5em .8em; border-radius: .5em;
+}
+@media (max-width: 1120px) {
+  .heirloom { --desk-x: 54%; --hit: 44px }
+  #globe { left: 27% }
+  #stream { padding-inline: .83em; gap: .5em }
+  #watch { gap: .5em }
+  .picks { gap: 1.05em }
+  #showName { letter-spacing: .21em }
+}
+/* Reserve only what the actual card needs, then size the snow globe to the
+   space left between the header and the card. Larger text may still scroll. */
+@media (max-width: 534px), (max-aspect-ratio: 11/10) and (min-height: 541px) {
+  .heirloom {
+    --gutter: max(4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    --head: max(3.5rem, 7vw); --hit: 44px;
+    display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+  }
+  body:not(.ambient) .heirloom::before { display: none }
+  .mast {
+    position: relative; inset: auto; gap: .3em;
+    padding: env(safe-area-inset-top) var(--gutter) 0;
+    min-height: calc(var(--head) + env(safe-area-inset-top));
+    font-size: clamp(.89rem, 3.7vw, 1.1rem);
+  }
+  .wordmark { font-size: clamp(1.12rem, 5.2vw, 2rem) }
+  .mast nav { gap: 2.6vw; white-space: nowrap }
+  #find svg { display: none }
+  #sound { margin-right: -.28em }
+  #sound svg { width: 1.52em }
+  .evening { min-height: 0; padding: 0; flex-direction: column; flex: 1 0 auto }
+  .scene {
+    display: block; flex: 1; width: 100%; position: relative;
+    min-height: 7.5rem;
+  }
+  .scene::before {
+    content: ''; position: absolute;
+    inset: calc(0px - var(--head) - env(safe-area-inset-top)) 0 -.8rem;
+    background: linear-gradient(to bottom, #020c08a3 0%, transparent 19%, transparent 91%, var(--night) 100%),
+      url('assets/room.webp') 4% center / cover no-repeat;
+  }
+  #globe { left: 50%; bottom: 0; height: 100%; width: auto; max-width: 94vw; max-height: 103.4vw }
+  #stage, .hearth { width: min(37rem, 100% - var(--gutter) * 2); margin-inline: auto }
+  #stage {
+    text-align: center; font-size: clamp(1rem, 3.7vw, 1.27rem);
+    padding-block: min(1.4dvh,1rem) 0;
+  }
+  #showName {
+    font-size: .85em; text-align: center; justify-content: center;
+    letter-spacing: .235em; padding-left: .235em; min-height: 2.55em;
+  }
+  #episode { font-size: clamp(2rem, 10vw, 3.6rem); margin: 0 }
+  #episode[data-size="medium"] { font-size: clamp(1.92rem, 8.3vw, 3.15rem) }
+  #episode[data-size="long"] { font-size: clamp(1.67rem, 7.45vw, 2.77rem) }
+  #hook { font-size: .96em; line-height: 1.33; margin: .48em auto; text-wrap: balance }
+  #meta { font-size: .86em }
+  #vibes { justify-content: center; margin-top: .52em }
+  .screening { justify-content: center; margin-top: .98em; gap: .96em }
+  #stream { min-height: max(var(--hit), 2.98em); font-size: 1em; padding: .58em .98em; gap: .6em }
+  #watch { font-size: .93em; gap: .6em }
+  #watch::before { width: 1.23em; height: .65em }
+  .picks { justify-content: center; gap: 1.35em; margin-top: .36em }
+  #shake { gap: .46em }
+  #shake svg { width: 1.26em }
+  #more { margin: 0 -.35em }
+  #more svg { width: 1.24em }
+  .hearth { position: relative; inset: auto; font-size: .9rem; padding-block: .18em max(.2em,env(safe-area-inset-bottom)) }
+  .hearth::before { display: none }
+  .ambient .scene { position: static }
+  .ambient .scene::before { display: none }
+}
+@media (max-width: 690px), (max-aspect-ratio: 11/10) and (min-height: 541px) {
+  #bulbs {
+    grid-template-columns: repeat(25,minmax(0,1fr));
+    background: linear-gradient(transparent calc(50% - .5px),#bd95685e 0 calc(50% + .5px),transparent 0) center / 96% 50% repeat-y;
+  }
+  #bulbs > * { height: 18px }
+  #bulbs > :nth-child(n+26) { position: relative; left: 50% }
+  #bulbs > *::after { width: 5.5px }
+  .hearth { column-gap: .45rem }
+  #filters { gap: .42em }
+  #filters span:first-of-type { display: none }
+  #ambient { margin-left: -.68em }
+  .hearth:has(#undo:not([hidden])) { font-size: .82rem; column-gap: .28em }
+  .hearth:has(#undo:not([hidden])) #lights svg { display: none }
+}
+@media (max-width: 635px) {
+  .wordmark { max-width: 5.1em }
+}
+@media (max-width: 384px) {
+  .mast nav { gap: .26em }
+  #find span { display: none }
+  #find svg { display: block; width: 1.48em }
+  #sound { margin-right: -.62em }
+  #stream { padding-inline: .68em }
+  .screening, .picks { gap: .7em }
+  .hearth { font-size: .82rem }
+  .hearth:has(#undo:not([hidden])) { column-gap: .62em }
+  #undo { max-width: 5.75em }
+}
+@media (max-height: 725px) and (max-width: 534px) {
+  .heirloom { --head: 3rem }
+  #stage { padding: 0; font-size: .93rem }
+  #showName { min-height: 2.25em }
+  #episode { font-size: 2.03rem }
+  #episode[data-size] { font-size: 1.67rem }
+  #episode[data-size="long"] { font-size: 1.46rem }
+  #hook { margin-block: .3em }
+  #vibes { margin-top: .25em }
+  .screening { margin-top: .48em }
+  .picks { margin: 0 }
+  #bulbs > * { height: 15px }
+  .hearth { padding-top: 0 }
+}
+/* Landscape phones use the two-column composition. */
+@media (min-width: 535px) and (max-height: 615px), (min-width: 535px) and (max-width: 849px) and (min-aspect-ratio: 11/10) {
+  .heirloom { --hit: 40px; --foot: 4rem; --desk-x: 46%; --diameter: min(43vw, calc((100dvh - 6rem) / 1.1)) }
+  .mast { top: 0; font-size: .9rem }
+  .wordmark { max-width: none; font-size: 1.38rem }
+  .evening { padding-top: 2.8rem }
+  #globe { left: 23% }
+  #stage { font-size: .89rem }
+  #showName { min-height: 2em; font-size: .88em }
+  #episode, #episode[data-size] { font-size: min(4.4vw,8dvh); margin-block: 0 }
+  #episode[data-size="long"] { font-size: min(3.7vw,6.7dvh) }
+  #hook { font-size: .93em; margin-block: .2em; line-height: 1.22 }
+  #vibes { margin-top: .24em }
+  .picks, .screening { gap: .72em; margin-top: .14em }
+  #stream { font-size: .95em; padding: .36em .64em }
+  .hearth { font-size: .82rem }
+  #bulbs > * { height: 20px }
+}
+@media (min-width: 535px) and (max-height: 365px) {
+  .heirloom { --foot: 3.25rem; --hit: 35px }
+  .evening { padding-top: 2.3rem }
+  #episode[data-size] { font-size: 1.22rem }
+  #stage { font-size: .8rem }
+  #hook { max-width: 100% }
+  #vibes { display: inline-flex; margin: 0 }
+  #meta { display: inline; margin-right: .5em }
+  #bulbs > * { height: 11px }
+}
+@media (forced-colors: active) {
+  #bulbs .lit::after { forced-color-adjust: none; background: LinkText }
 }

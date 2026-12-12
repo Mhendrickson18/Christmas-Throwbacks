@@ -23,7 +23,7 @@ const env={document:{createElement(){
 env.window=env;
 const data={localStorage:{getItem:()=>null},addEventListener:noop};
 const state={window:data,document:data,setTimeout:noop,clearTimeout:noop,URL};
-for (const name of ['identity','destinations','selection','data']) vm.runInNewContext(parse(name),state);
+for (const name of ['identity','destinations','selection','season','data']) vm.runInNewContext(parse(name),state);
 env.episodeIdentity=data.episodeIdentity;
 for (const name of ['globe','team-a','team-b','team-c','detail','picture']) {
   if (fs.existsSync(path.join(root,'src',name+'.js'))) vm.runInNewContext(parse(name),env);

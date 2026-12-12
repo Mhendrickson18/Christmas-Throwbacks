@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const {records}=JSON.parse(fs.readFileSync(path.join(root,'docs/playback/destinations.json'),'utf8'))
-const ids=new Map([['Peacock','peacock'],['Apple TV','apple'],['Hulu','hulu'],['Netflix','netflix'],['Paramount+','paramount'],['The Roku Channel','roku'],['Roku guide','rokuGuide']])
+const ids=new Map([['Prime Video','prime'],['Peacock','peacock'],['Apple TV','apple'],['Hulu','hulu'],['Netflix','netflix'],['Paramount+','paramount'],['The Roku Channel','roku'],['Roku guide','rokuGuide']])
 const pages=Object.create(null)
 for(const row of records){
  const {id,kind,url,checkedAt,territory,status,access}=row

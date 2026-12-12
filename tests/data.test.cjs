@@ -2,7 +2,7 @@
 // calendar fixtures in Node VM contexts. These are not physical-device tests.
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const code=['identity','destinations','selection','data'].map(name=>fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8')).join('\n;\n');
+const code=['identity','destinations','selection','season','data'].map(name=>fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8')).join('\n;\n');
 const k=name=>'xmas-episodes-'+name+'-v1', W=k('watched'),O=k('off'),C=k('custom'),T=k('tonight'),S=k('sound'),B=k('bingo');
 const F=k('favorites'),R=k('services'),H=k('offers');
 const office='the-office-2-10',double='the-office-3-10',first='modern-family-1-10',show='the-office',day='2026-12-8';
@@ -92,14 +92,15 @@ test('Off discards current, retains eligible previous and allows one-tap recover
  assert(db.back());assert.equal(a.count(T),4);assert.equal(a.draws,0);assert.equal(db.pick.id,office);
  db.enable(show,false);assert.notEqual(db.pick.show.id,show);assert.notEqual(db.previous?.show.id,show);
 });
-test('Unwatched alternatives preferred, all watched allows reruns, all off and singleton are no-ops',()=>{
+test('Unwatched are required by default, reruns require opt-in, all off and singleton are no-ops',()=>{
  const all=app().db.all.map(e=>e.id);
  const {db,state:a}=app({[W]:all.filter(id=>id!==double)});
- assert.equal(db.pick.id,double);db.shake();assert.notEqual(db.pick.id,double);
- db.mark(double,true);assert(db.shake());assert.equal(a.draws,2);
+ assert.equal(db.pick.id,double);assert(!db.shake());assert.equal(db.pick.id,double);
+ db.mark(double,true);assert(!db.shake());assert.equal(a.draws,0);
+ db.setFilters({...db.filters,reruns:true});assert(db.shake());assert.equal(a.draws,1);
  for(const show of db.shows)db.enable(show.id,false);
- assert.equal(db.all.length,0);assert.equal(db.pick,null);assert(!db.shake());assert.equal(a.draws,2);
- assert.equal(db.add(item()),'');assert(db.pick.show.custom);assert(!db.shake());assert.equal(a.draws,2);
+ assert.equal(db.all.length,0);assert.equal(db.pick,null);assert(!db.shake());assert.equal(a.draws,1);
+ assert.equal(db.add(item()),'');assert(db.pick.show.custom);assert(!db.shake());assert.equal(a.draws,1);
 });
 test('Two contexts merge edits even before receipt of storage events. Incoming events perform no writes',()=>{
  const {state:a}=app(),{state:b}=app({},a.records);
@@ -239,7 +240,7 @@ test('Production shake offers each eligible row once per pass through reloads, m
  for(const progress of ['none','some','all']){
   const rows=app().db.all;
   const marks=rows.filter((_,i)=>progress==='all'||progress==='some'&&i%3===0).map(e=>e.id);
-  let a=app({[W]:marks}).state;
+  let a=app({[W]:marks,[k('filters')]:{services:[],kids:false,quick:false,reruns:true}}).state;
   const seen=new Set([a.db.pick.id]);
   assert.equal(a.db.links(a.db.pick)[0].level,1);
   for(let i=1;i<rows.length;i++){
@@ -381,5 +382,116 @@ test('A single subscribed series can repeat once, then yields to another show ev
   const {db}=app({[R]:services});
   const opener=db.pick;assert(db.shake());assert.notEqual(db.pick.show.id,opener.show.id);
   if(services.length)assert(db.links(db.pick)[0].preferred);
+ }
+});
+
+test('Permanent 49-bit order, complete sourced cards and exact installment labels',()=>{
+ const {db}=app();
+ const notes=require('../docs/playback/episodes.json').episodes;
+ const entries=db.all.flatMap(e=>(e.parts.length?e.parts:[e]).map((item,i)=>({
+  id:e.id,part:i+1,hook:item.hook,runtime:item.runtime,vibes:copy(item.vibes)
+ })));
+ assert.equal(entries.length,49);assert.equal(notes.length,49);
+ assert.equal(new Set(entries.map(e=>e.hook)).size,49);
+ const signature=entries.map(e=>e.id+'#'+e.part).join(',');
+ assert.equal(crypto.createHash('sha256').update(signature).digest('hex'),'9ff6b56abf626cdcf671b958f320b5efc2a3b4102e6dd8a62cf37dd1662ff094');
+ for(const [bit,item] of entries.entries()){
+  const {id,part,hook,runtime,vibes,source}=notes[bit];
+  assert.equal(notes[bit].bit,bit);assert.match(source,/^https:\/\//);
+  assert.deepEqual(item,{id,part,hook,runtime,vibes});
+  assert(Number.isInteger(runtime)&&runtime>0);
+  assert(hook.split(/\s+/).length<=18&&/^[^?!\.]+[.!?]$/.test(hook),hook);
+  assert([1,2].includes(vibes.length)&&new Set(vibes).size===vibes.length);
+  assert(vibes.every(v=>['Warm','Chaotic','Classic','Kid-Friendly','Absurd','Nostalgic'].includes(v)));
+ }
+});
+
+test('Subscription constraints override a different preference, preserve every alternative, and persist',()=>{
+ for(const [service,n] of Object.entries({peacock:16,hulu:8,netflix:12,paramount:8,prime:19,disney:0,max:0,appletvplus:0})){
+  const {state:a,db}=app({[R]:['peacock','hulu']});
+  const original=db.all.map(e=>db.links(e).map(l=>l.url).sort());
+  assert(db.setFilters({...db.filters,services:[service]}));
+  assert.equal(db.pool().length,n);
+  const b=app({},a.records).db;
+  assert.deepEqual(copy(b.services),['peacock','hulu']);
+  assert.deepEqual(copy(b.filters.services),[service]);
+  const seen=new Set();
+  for(let i=0;i<n;i++){
+   if(i)assert(b.shake());
+   assert(!seen.has(b.pick.id));seen.add(b.pick.id);
+   const link=b.links(b.pick)[0];
+   assert.equal(link.provider,service);assert.equal(link.access,'subscription');
+   assert(link.verified&&link.level<=3);
+  }
+  if(!n)assert(!b.shake());
+  assert.deepEqual(copy(b.all.map(e=>b.links(e).map(l=>l.url).sort())),copy(original));
+  assert(b.setFilters());assert.equal(b.pool().length,47);
+ }
+});
+test('No automatic reruns through exhaustion, persisted filters, empty filters, manual history and reset',()=>{
+ const {db,state:a}=app();
+ assert(db.setFilters({...db.filters,services:['netflix'],quick:true}));
+ assert.equal(db.pool().length,6);
+ const first=db.pick;
+ assert(db.mark(first.id,true));assert.equal(db.pool().length,5);
+ assert(db.shake());assert(db.back());assert.equal(db.pick,first);
+ for(let i=0;i<15;i++){assert(db.shake());assert(!db.watched(db.pick.id));assert.equal(db.pick.show.id,'seinfeld')}
+ for(const e of db.pool())db.mark(e.id,true);
+ assert(!db.shake());assert(!app({},a.records).db.shake());
+ assert(db.setFilters({...db.filters,reruns:true}));assert.equal(db.pool().length,6);
+ assert(db.shake());assert(db.watched(db.pick.id));
+ assert(db.setFilters());assert.equal(db.pool().length,41);
+ assert(db.setFilters({...db.filters,kids:true}));assert(db.pool().length>0);
+ assert(db.pool().every(e=>e.vibes.includes('Kid-Friendly')));
+ assert(db.setFilters({...db.filters,services:['netflix']}));assert(!db.shake());
+ assert(!db.setFilters({...db.filters,services:['apple']}));assert(!db.setFilters({kids:'on'}));
+ assert.equal(db.add(item()),'');assert.equal(db.pool().length,0);
+ db.setFilters();assert(db.pool().some(e=>e.show.custom));
+ db.setFilters({...db.filters,quick:true});assert(!db.pool().some(e=>e.show.custom));
+});
+test('One light per part, legacy completed IDs, partial backups, undo and symmetric out-of-order completion',()=>{
+ for(const firstPart of [1,2]){
+  const {db,state:a}=app();
+  assert(db.mark(double,true,firstPart));assert(!db.watched(double));
+  assert.equal(db.lightBits().size,1);assert.equal(db.inspectBackup(db.backup()).watched,1);
+  const b=app().db;assert.equal(b.restore(db.backup()),'');
+  assert(b.partWatched(double,firstPart));assert.equal(b.nextPart(b.all.find(e=>e.id===double)),3-firstPart);
+  assert(db.mark(double,true,3-firstPart));
+  assert.deepEqual(a.read(W),[double]);assert.equal(db.lightBits().size,2);
+  assert(db.mark(double,false,firstPart));assert.equal(db.lightBits().size,1);
+  assert(db.partWatched(double,3-firstPart));
+  assert.equal(db.reset(),'');assert.deepEqual(a.read(W),[]);
+ }
+});
+test('Retry composes complementary parts after a quota failure in one tab',()=>{
+ const {db,state:a}=app(),b=app({},a.records).db;
+ a.fail=k=>k===W;db.mark(double,true,1);
+ assert(db.warning);assert(b.mark(double,true,2));a.fail=()=>false;db.retry();
+ assert.equal(db.lightBits().size,2);assert(db.watched(double));
+ assert(!db.pool().some(e=>e.id===double));
+ assert.deepEqual(a.read(W),[double]);
+});
+test('Retry of a single-part undo preserves a different tab’s undo of the other half',()=>{
+ const {db,state:a}=app({[W]:[double,'retired']}),b=app({},a.records).db;
+ a.fail=k=>k===W;db.mark(double,false,1);
+ assert(db.warning);assert(b.mark(double,false,2));a.fail=()=>false;db.retry();
+ assert.equal(db.lightBits().size,0);assert(!db.watched(double));
+ assert.deepEqual(a.read(W),['retired']);
+});
+test('The 49-bit Base64URL codec is canonical and independent of field ordering',()=>{
+ const context={window:{},atob,btoa};
+ vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../src/season.js'),'utf8'),context);
+ const {decode,encode}=context.window.season;
+ assert.equal(encode(new Set()),'AAAAAAAAAA');
+ for(let bit=0;bit<49;bit++){
+  const token=encode(new Set([bit]));
+  const bytes=Buffer.alloc(7);bytes[bit>>3]=1<<(bit%8);
+  assert.equal(token,bytes.toString('base64url'));
+  assert.deepEqual([...decode(token)],[bit]);
+ }
+ const all=Array.from({length:49},(_,i)=>i);
+ assert.deepEqual([...decode(encode(new Set(all)))],all);
+ for(const bad of [null,'','123','AAAAAAAAAB','AAAAAAAAAg','__________','+//*AA0A==','AAAAAAAAAAA','AAAAAAAAAA==']){
+  assert.equal(decode(bad),null);
  }
 });

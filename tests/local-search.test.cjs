@@ -8,7 +8,7 @@ function setup(t,{activePart}={}){
   const calls=[],added=[];
   w.TextEncoder=TextEncoder;
   w.fetch=async url=>{calls.push(url);return {ok:true,json:async()=>({title:'',options:[]})}};
-  for(const name of ['identity','destinations','selection','data','search']){
+  for(const name of ['identity','destinations','selection','season','data','search']){
     w.eval(fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8'));
   }
   const $=s=>w.document.querySelector(s),links=()=>[...w.document.querySelectorAll('.localEpisode')];

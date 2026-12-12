@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const key = 'xmas-episodes-sound-v1';
+  // Keep the legacy backup's sound value boolean. The mixer belongs to this device.
+  const mixKey = 'xmas-episodes-mix-v1', defaultLevel = .62, fadeMs = 300;
   const Context = window.AudioContext || window.webkitAudioContext;
   const path = window.asset?.('assets/window-seat-december.mp3');
   const song = path && !path.startsWith('data:') ? path+'?v=watch-party' : path;
@@ -28,25 +30,49 @@
   const announce = () => window.dispatchEvent(new Event('soundchange'));
   let track = player();
   const available = !!(Context || track);
-  let enabled = true, level = .62, fx = true, started = false, away = false, ducking = false;
+  let enabled = false, explicitMute = false, level = defaultLevel, fx = true;
+  let started = false, away = false, ducking = false, mixIssue = '';
   let readIssue = '', audioIssue = Context || track ? '' : 'This browser cannot play the music.';
   let context, music, effects, master, loop, excerpt, sleepTimer, retryTimer, suspending, token = 0;
   let wantsPlayback = false, previousType;
+  let nativeGain = 0, fadeFrame, stopTimer, fadedIn = false;
   let lastCue = -10;
   const samples = new Map(), sources = new Set();
 
   function preference() {
     try {
       const raw = localStorage.getItem(key);
-      if (raw !== null && typeof JSON.parse(raw) !== 'boolean') throw Error();
-      enabled = raw === null || JSON.parse(raw);
+      const saved = raw === null ? false : JSON.parse(raw);
+      if (typeof saved !== 'boolean') throw Error();
+      enabled = saved;
+      explicitMute = raw !== null && !enabled;
       readIssue = '';
     } catch {
       readIssue = 'Could not read the sound setting. Sound is off for now.';
-      enabled = false;
+      enabled = false; explicitMute = true;
     }
   }
+  function mixerPreference() {
+    try {
+      const raw = localStorage.getItem(mixKey);
+      const saved = raw === null ? {level:defaultLevel,fx:true} : JSON.parse(raw);
+      if (!Number.isFinite(saved.level) || saved.level<0 || saved.level>1 ||
+          typeof saved.fx!=='boolean') throw Error();
+      level = saved.level;
+      fx = saved.fx;
+      mixIssue = '';
+    } catch { mixIssue = 'Could not read your volume and effects settings.'; }
+  }
+  function saveMixer() {
+    try {
+      const raw = JSON.stringify({level,fx});
+      localStorage.setItem(mixKey,raw);
+      if (localStorage.getItem(mixKey)!==raw) throw Error();
+      mixIssue = '';
+    } catch { mixIssue = 'Volume and effects changed for this visit only.'; }
+  }
   preference();
+  mixerPreference();
 
   // Synthesize only the familiar globe and tree-light effects.
   const frequency = n => 440 * 2 ** ((n - 69) / 12);
@@ -186,19 +212,52 @@
     node.gain.cancelScheduledValues(t);
     node.gain.setTargetAtTime(value,t,seconds);
   };
-  function mix() {
-    if (track) {
-      const volume = level*(ducking ? .19:1);
+  function nativeMix() {
+    if (!fixedVolume) {
+      const volume = nativeGain*level*(ducking ? .19:1);
       try {
         track.volume = volume;
         fixedVolume = Math.abs(track.volume - volume) > .001;
       } catch { fixedVolume = true; }
-      // On devices with hardware-only volume use mute during narration.
-      track.muted = !level || (ducking && fixedVolume);
     }
+    // Keep native playback on hardware-only devices. Mute during narration.
+    track.muted = !level || (ducking && fixedVolume);
+  }
+  function mix() {
+    if (track) nativeMix();
     if (!music) return;
     glide(music,level*(ducking ? .19:1),.046);
     glide(effects,fx && !ducking ? .54:0,.011);
+  }
+  // Start the native fade at "playing", not during a slow download. Quick
+  // reversals continue from the current gain. A shake never restarts a fade.
+  function fade(up) {
+    if (fadedIn===up) return;
+    fadedIn = up;
+    const target = Number(up);
+    if (track && !fixedVolume) {
+      if (fadeFrame) cancelAnimationFrame(fadeFrame);
+      const start = performance.now(), from = nativeGain;
+      function step(now) {
+        const t = min(1,Math.max(0,(now-start)/fadeMs));
+        nativeGain = from + (target-from)*t;
+        nativeMix();
+        fadeFrame = t<1 ? requestAnimationFrame(step) : 0;
+      }
+      fadeFrame = requestAnimationFrame(step);
+    }
+    if (master && context.state==='running') {
+      const gain = master.gain, t = context.currentTime, value = gain.value;
+      gain.cancelScheduledValues(t);
+      gain.setValueAtTime(value,t);
+      gain.linearRampToValueAtTime(target*(track ? .75 : 1),t+fadeMs/1000);
+    }
+  }
+  function clearFade() {
+    clearTimeout(stopTimer);
+    if (fadeFrame) cancelAnimationFrame(fadeFrame);
+    nativeGain = fadeFrame = stopTimer = 0;
+    fadedIn = false;
   }
   // A fast unmute can arrive while the audio thread is still stopping.
   // Preserve the promise so start() can wait for a stable state.
@@ -209,6 +268,7 @@
   }
   function rest() {
     const ticket = ++token;
+    clearFade();
     track?.pause();
     playbackSession(false);
     clearTimeout(retryTimer); retryTimer=0; clearTimeout(sleepTimer);
@@ -247,6 +307,7 @@
   }
   function fallback(ticket) {
     if (ticket!==token || !track) return;
+    clearFade();
     const old = track;
     track = undefined;
     old.onerror = old.onwaiting = old.onplaying = old.onpause = old.ontimeupdate = null;
@@ -269,6 +330,7 @@
     current.onplaying = () => {
       if (ticket!==token) return;
       clearTimeout(retryTimer); retryTimer = 0; audioIssue='';
+      fade(true);
       announce();
     };
     mix();
@@ -280,6 +342,7 @@
   async function start(cue=false) {
     if (!canPlay() || (!Context && !track)) return;
     const ticket = ++token;
+    clearTimeout(stopTimer); stopTimer=0;
     clearTimeout(sleepTimer); clearTimeout(retryTimer); retryTimer=0;
     try {
       if (wantsPlayback && level) playbackSession(true);
@@ -330,13 +393,33 @@
       }
       audioIssue='';
       mix();
-      glide(master,1,.018);
+      fade(true);
       announce();
       if (cue) accent(false);
     } catch { if (track) fallback(ticket); else failed(ticket); }
   }
   function sync() { if (canPlay()) start(); else rest(); }
+  function applySound() {
+    if (enabled) return sync();
+    if (Context || track) audioIssue='';
+    wantsPlayback = false;
+    // Only an intentional mute gets a tail. Leaving the site, a streaming
+    // handoff and a blocked player must all stop without waiting for a frame.
+    if (!level || away || document.hidden || retryTimer ||
+        (track ? track.paused || fixedVolume : !loop || context.state!=='running')) return rest();
+    if (stopTimer) return;
+    ++token;
+    fade(false);
+    stopTimer = setTimeout(rest,fadeMs);
+  }
   function requestMusic() {
+    if (!level) {
+      // Explicit Play at zero should fade up too, even if the silent native
+      // track has kept advancing behind the volume slider.
+      rest();
+      level = defaultLevel;
+      saveMixer();
+    }
     wantsPlayback = true;
     started = true;
     away = false;
@@ -365,15 +448,29 @@
   window.addEventListener('pageshow',sync);
   window.addEventListener('focus',returned);
   window.addEventListener('storage', event => {
-    if (event.key!==key && event.key!==null) return;
-    preference(); if(!enabled && (Context || track))audioIssue=''; sync(); announce();
+    if (event.key===mixKey || event.key===null) {
+      mixerPreference();
+      playbackSession(!!(level && wantsPlayback && canPlay()));
+      mix();
+    }
+    if (event.key===key || event.key===null) {
+      preference();
+      applySound();
+    } else if (event.key!==mixKey) return;
+    announce();
   });
 
   window.jazz = Object.freeze({
     get enabled() { return enabled; },
+    get explicitMute() { return explicitMute; },
+    get state() {
+      if (!available) return 'unavailable';
+      if (!enabled || !level) return 'muted';
+      return this.starting ? 'starting' : playing() ? 'playing' : 'paused';
+    },
     get level() { return level; },
     get fx() { return fx; },
-    get warning() { return (enabled && audioIssue) || readIssue; },
+    get warning() { return (enabled && audioIssue) || readIssue || mixIssue; },
     get available() { return available; },
     get deviceVolume() { return !!track && fixedVolume; },
     get song() { return song; },
@@ -388,19 +485,22 @@
         if (track) track.currentTime=0;
         else track = player();
       }
-      if (!level) level = .62;
       if (!enabled) return this.mute(false);
       requestMusic();
     },
-    shake() { started=true; away=false; start(true); },
+    shake() { if (enabled) { started=true; away=false; start(true); } },
     reward() {
       if (track) chime(true);
       else if (canPlay() && loop && context?.state==='running') accent(true);
     },
+    toggle() {
+      if (this.playing || this.starting) this.mute(true);
+      else this.play();
+    },
     mute(value) {
       const wasEnabled = enabled;
       enabled = !value;
-      if(!enabled && (Context || track))audioIssue='';
+      explicitMute = !enabled;
       try {
         const raw = JSON.stringify(enabled);
         localStorage.setItem(key,raw);
@@ -409,17 +509,19 @@
       } catch { readIssue = 'Sound setting changed for this visit only.'; }
       if (enabled && !wasEnabled) return requestMusic();
       if (enabled) away=false;
-      else wantsPlayback=false;
-      sync(); announce();
+      applySound(); announce();
     },
     volume(value) {
       if (!Number.isFinite(value)) return;
-      level = min(1,Math.max(0,value));
+      const next = min(1,Math.max(0,value));
+      if (next===level) return;
+      level = next;
+      saveMixer();
       if (!level) playbackSession(false);
       else if (canPlay() && wantsPlayback) playbackSession(true);
       mix(); announce();
     },
-    effects(value) { fx=!!value; mix(); announce(); },
+    effects(value) { fx=!!value; saveMixer(); mix(); announce(); },
     duck(value) { ducking=!!value; mix(); },
     leave() { away=true; ducking=false; rest(); }
   });

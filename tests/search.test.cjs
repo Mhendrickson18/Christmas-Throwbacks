@@ -59,7 +59,7 @@ function ui(t,fetch,url='http://localhost/'){
   const dom=new JSDOM('<div id="host"></div>',{url,runScripts:'outside-only'});
   const w=dom.window;w.fetch=fetch;w.TextEncoder=TextEncoder;
   const added=[],notices=[];
-  for(const name of ['identity','destinations','selection','data','search'])w.eval(source(name));
+  for(const name of ['identity','destinations','selection','season','data','search'])w.eval(source(name));
   const $=s=>w.document.querySelector(s),$$=s=>[...w.document.querySelectorAll(s)];
   const cleanup=w.findShow($('#host'),{added:id=>added.push(id),notify:x=>notices.push(x)});
   t.after(()=>{cleanup();w.close()});

@@ -54,10 +54,7 @@ body:has(dialog[open]){overflow:hidden}
 #sheet .shelf button{min-width:0}
 #sheet .shelf img{max-width:230px}
 #sheet .manage{margin-top:2em}
-.string{display:flex;flex-wrap:wrap;gap:6px;margin:.6rem 0 1.2rem}
-.string i{height:5px;width:5px;border-radius:50%;background:#91785d}
-.string i.lit{background:#fff3d2;box-shadow:0 0 6px 1px #ff9838}
-@media(max-width:480px){#sheet article{margin-top:.85rem;padding-top:1rem}.string{gap:5px}.string i{height:4px;width:4px}}
+@media(max-width:480px){#sheet article{margin-top:.85rem;padding-top:1rem}}
 #sheet .favorites{margin-top:.8em;border-block:1px solid #dbbd8338;padding-block:.2em}
 #sheet [data-do^="favorite:"][aria-pressed="true"]{color:#ffd59a}
 #services{max-width:30rem;margin-bottom:1rem}
@@ -66,3 +63,33 @@ body:has(dialog[open]){overflow:hidden}
 #services label{min-height:48px;cursor:pointer;flex:1}
 #services button{color:var(--brass)}
 #sheet{scroll-padding-top:4rem}
+#sheet:is([data-page=filters],[data-page=progress],[data-page=import],[data-page=seasonReset]){width:min(100%,36rem)}
+#filterForm label,.seasonRows button{display:flex;align-items:center;gap:.68em;cursor:pointer;min-height:46px}
+#filterForm input{margin:0;flex:none}
+#filterForm .stats{font-size:.85em;margin:.55em 0 1.2em}
+.streamers,.switches{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+.streamers label,.quick label,.seasonRows button{border-bottom:1px solid #e8c1792b}
+.streamers small{margin-left:auto}
+#sheet .filterActions{position:sticky;bottom:0;padding-block:.72em max(.72em,env(safe-area-inset-bottom));background:#091b15;box-shadow:0 -8px 20px #091b15}
+#sheet [disabled]{opacity:.6}
+#sheet[data-page=filters] .leaf{padding-bottom:0}
+#sheet .switches{position:sticky;top:61px;background:#0b211a;border-bottom:1px solid #b18e5060;margin-top:1rem}
+#sheet .switches [aria-pressed=true]{color:#ffda98;border-bottom:2px solid}
+#shareLink{width:100%;padding:.5em;font-size:1rem}
+#sheet .seasonRows button{width:100%;padding:.76em .14em;text-align:left;gap:1em}
+.seasonRows i{width:.58em;flex:none}
+.seasonRows span small{display:block;margin-bottom:.25em}
+.seasonRows button>small{margin-left:auto}
+@media(max-width:414px){
+  #sheet .filterActions{gap:.5em}
+  #sheet .filterActions button{font-size:.8rem;padding:.42em}
+}
+@media(max-width:374px){
+  .streamers{font-size:.84rem;gap:.22rem .7rem}
+  #filterForm .streamers label{gap:.35em}
+}
+#sheet .string {display:grid;grid-template-columns:repeat(25,1fr);gap:0;margin:.6rem 0 1.2rem}
+#sheet .string>* {display:grid;place-items:center;min-height:0;width:auto;height:20px;background:none}
+#sheet .string>*:nth-child(n+26){position:relative;left:50%}
+#sheet .string>*::before {content:'';height:6px;width:6px;border-radius:50%;background:#91785d}
+#sheet .string .lit::before {background:#fff3d2;box-shadow:0 0 6px 1px #ff9838}

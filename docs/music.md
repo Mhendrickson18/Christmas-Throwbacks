@@ -15,6 +15,16 @@ The masters are edited for background use. The preparation script trims the lead
 
 The embedded, mono excerpt uses the first 27 seconds of the opening performance with a two-second fade. It follows the app script in the HTML. The native player requests the full set only after a sound gesture. On a failed or stalled stream the app can play the excerpt without another request. Use **Retry full set** to try the main recording again. Only the globe and watched-light effects use generated notes.
 
+## Listening controls
+
+A new browser starts muted, including on the first shake. Tap **Music** or press **M** on the main card to start. Opening the menu after an explicit mute keeps it quiet until **Play music** or **Sound on** is selected. A saved opt-in allows a shake to start music on a later visit. Simply loading the page stays silent.
+
+The original `xmas-episodes-sound-v1` boolean stays in the legacy backup. The music volume and effects checkbox are local to the browser in `xmas-episodes-mix-v1`. Tabs listen for changes to both. A volume of zero silences the music alone. **Play music** restores 62% if the slider is at zero.
+
+Music fades over 300 ms on playback and intentional mute. Native audio follows the animation clock, and the fallback uses the Web Audio gain ramp. Reversing a fade starts from the current level. On devices that ignore media volume changes, use the hardware buttons. These devices pause the native track immediately on mute. A provider handoff or a hidden page always pauses the track immediately.
+
+## Reproduction
+
 To regenerate, save the two source MP3s under the filenames shown above in a temporary folder outside the repository. Run the following with Python, NumPy, SciPy, FFmpeg with libmp3lame, Node and Playwright. The script checks the original downloads by SHA-256 and selects only the audio streams. It excludes embedded art, malformed non-audio metadata and trailing padding. Encoder versions can affect the compressed bytes.
 
 ```sh
