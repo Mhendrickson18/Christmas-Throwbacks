@@ -1,5 +1,5 @@
 // macOS WebKit DSP check. No speakers, network, live storage or production files.
-// Drive the scheduler with virtual time, render actual WebKit audio nodes offline.
+// Decode the real recorded excerpt and render it with the shake cue offline.
 const fs=require('node:fs'), os=require('node:os'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const assert=require('node:assert/strict');
@@ -8,9 +8,9 @@ try{
  const code=fs.readFileSync(path.join(__dirname,'../src/sound.js'),'utf8');
  const page=`<html><head></head><body><script>
   const rate=44100,duration=24;
-  let now=0,tick,graph;
+  let graph;
+  window.jazzExcerpt='${fs.readFileSync(path.join(__dirname,"../assets/jazz-excerpt.mp3")).toString("base64")}';
   Object.defineProperty(document,'hidden',{value:false});
-  window.setInterval=fn=>{tick=fn;return 1};
   window.AudioContext=function(){
     graph=new OfflineAudioContext(2,duration*rate,rate);
     return new Proxy(graph,{
@@ -18,7 +18,6 @@ try{
      set(target,k,value){return Reflect.set(target,k,value,target)},
      get(target,k){
       if(k==='state')return 'running';
-      if(k==='currentTime')return now;
       const v=target[k];
       return typeof v==='function'?v.bind(target):v;
      }
@@ -27,8 +26,13 @@ try{
   ${code}
   async function check(){
     if(graph)throw Error('Loaded before shake');
-    jazz.shake();
-    for(now=.112;now<duration;now+=.112)tick();
+    await new Promise((resolve,reject)=>{
+      window.addEventListener('soundchange',()=>{
+        if(jazz.warning) reject(Error(jazz.warning));
+        else if(jazz.playing && jazz.excerpt) resolve();
+      });
+      jazz.shake();
+    });
     const audio=await graph.startRendering();
     const l=audio.getChannelData(0),r=audio.getChannelData(1);
     let peak=0,power=0,side=0;

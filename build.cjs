@@ -35,10 +35,13 @@ const preview=`
 <link rel="apple-touch-icon" sizes="180x180" href="${icon}">
 <link rel="icon" type="image/png" sizes="180x180" href="${icon}">
 `
+// Place the brief recorded fallback after boot. The main set only loads on a sound gesture.
+const excerpt=fs.readFileSync('assets/jazz-excerpt.mp3').toString('base64')
 const html=(style,init,head='')=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08140f"><meta name="referrer" content="no-referrer"><title>Christmas Throwbacks</title>${head}<style>${style}</style></head><body>
 ${read('src/home.html')}
 <dialog id="sheet" aria-labelledby="sheetTitle"></dialog><div id="notice" role="status" hidden></div><div id="toast" role="status" hidden></div>
-<script>${init};\n${js.replace(/<\/script/gi,'<\\/script')}</script></body></html>`
+<script>${init};\n${js.replace(/<\/script/gi,'<\\/script')}</script>
+<script>window.jazzExcerpt='${excerpt}'</script></body></html>`
 fs.writeFileSync('index.html',html(css,'window.asset=p=>p',preview))
 const embedded=Object.fromEntries(files.map(f=>[f,'data:image/webp;base64,'+fs.readFileSync(f).toString('base64')]))
 const song='assets/window-seat-december.mp3'

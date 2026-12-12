@@ -108,10 +108,10 @@ function sound(){
   $('volume').parentElement.hidden=jazz.deviceVolume
   $('deviceLevel').hidden=!jazz.deviceVolume
   $('musicPlay').disabled=!jazz.available||jazz.starting
-  $('musicPlay').textContent=jazz.playing?'Restart music':'Play music'
+  $('musicPlay').textContent=jazz.playing?(jazz.excerpt?'Retry full set':'Restart music'):'Play music'
   const status=!jazz.available?'Audio unavailable in this browser.':
     !jazz.enabled?'Sound is off.':!jazz.level?'Music volume is at zero.':
-    jazz.starting?'Starting music…':jazz.playing?'Playing “Window Seat, December”':'Music paused.'
+    jazz.starting?'Starting music…':jazz.playing?'Playing “'+jazz.title+'”'+(jazz.excerpt?' (short clip)':''):'Music paused.'
   if($('musicState').textContent!==status)$('musicState').textContent=status
  }
  const msg=[db.warning,jazz.warning].filter(Boolean).join(' ')
@@ -427,12 +427,13 @@ async function go(action,el){
  case 'screen':if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();return
  case 'sound':
  panel('sound','Music & sound','<p id="musicState" role="status"></p>'+
+   '<p><small>Performed by the U.S. Air Force Band’s Airmen of Note</small></p>'+
    '<button id="musicPlay" class="primary">Play music</button>'+
    '<label><input id="musicOn" type="checkbox"> Sound on</label>'+
    '<label>Music volume <input id="volume" type="range" min="0" max="1" step=".01"></label>'+
    '<p id="deviceLevel" hidden>Use your device’s volume buttons.</p>'+
    '<label><input id="effects" type="checkbox" '+(jazz.fx?'checked':'')+'> Shake and watched sounds</label>'+
-   (jazz.song&&!jazz.song.startsWith('data:')?'<p><a id="musicFile" target="_blank" rel="noopener">Open the song in a new tab</a></p>':'')+
+   (jazz.song&&!jazz.song.startsWith('data:')?'<p><a id="musicFile" target="_blank" rel="noopener">Open the full set in a new tab</a></p>':'')+
    actions(btn('ambient','Ambient mode')+(document.fullscreenEnabled?btn('screen','Toggle full screen'):'')))
  if($('musicFile')){
   $('musicFile').href=jazz.song

@@ -14,9 +14,9 @@ Vercel serves the checked-in site without a framework build. Test on a protected
 
 ## Music
 
-The hosted page requests assets/window-seat-december.mp3 only after a sound gesture with sound enabled. This is a 9-minute, 36-second recording of all three variations in src/sound.js. The player loops, pauses on a streaming handoff or when hidden, and can play without Web Audio. Web Audio provides the chimes and plays the score if the recording fails or stalls. The portable HTML embeds the same recording. The on/off preference still uses the original storage key.
+The [Airmen of Note set](docs/music.md) opens with “Good King Wenceslas and His Merry Band” and continues into “O Christmas Tree” at 3:59. The existing MP3 permalink serves the new recording. Tap Music or shake with sound enabled to play it. Playback loops and pauses on a streaming handoff or when hidden. The recorded 27-second backup and the two short sound effects use Web Audio. The portable HTML embeds the full set too. Music controls still use the original on/off preference.
 
-The checked-in MP3 requires no server-side rendering. Only when changing the score, run `python tools/render-score.py` with Playwright Chromium and FFmpeg including libmp3lame, review the result and rebuild. The renderer intercepts its virtual origin locally. Test with `python tests/music-browser.py chromium` and `python tests/music-browser.py webkit`. Physical audio routing and volume still require a device check.
+No server-side rendering or third-party music connections are needed. Test with `python tests/music-browser.py chromium` and `python tests/music-browser.py webkit`. Physical audio routing and volume still require a device check.
 
 ## Checks
 

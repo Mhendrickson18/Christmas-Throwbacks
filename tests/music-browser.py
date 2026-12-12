@@ -58,11 +58,11 @@ def serve(route):
     return route.fulfill(status=404, body="")
 
 
-def synth_fallback(browser):
+def excerpt_fallback(browser):
     context = browser.new_context(viewport={"width": 390, "height": 844},
                                   is_mobile=True, has_touch=True)
     context.route("**/*", serve)
-    context.route("**/*.mp3", lambda r: r.abort())
+    context.route("**/*.mp3*", lambda r: r.abort())
     context.add_init_script(monitor)
     errors = []
     page = context.new_page()
@@ -74,7 +74,8 @@ def synth_fallback(browser):
     assert page.evaluate("meters.length===0 && !jazz.playing")
     page.tap("#sound")
     page.wait_for_function("hasMusic() && jazz.playing")
-    assert "Playing" in page.inner_text("#musicState")
+    assert "Good King Wenceslas" in page.inner_text("#musicState")
+    assert page.evaluate("jazz.excerpt") and "short clip" in page.inner_text("#musicState")
     assert page.evaluate("db.backup()") == before
     page.tap("#effects")
     page.tap("#musicPlay")
@@ -137,7 +138,7 @@ def recording(browser, *, device=False):
     errors, downloads = [], []
     page = context.new_page()
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("request", lambda r: downloads.append(r.url) if r.url.endswith(".mp3") else None)
+    page.on("request", lambda r: downloads.append(r.url) if urlsplit(r.url).path.endswith(".mp3") else None)
     page.set_default_timeout(12000)
     page.goto(origin)
     first = page.inner_text("#episode")
@@ -145,12 +146,22 @@ def recording(browser, *, device=False):
     assert not downloads and page.evaluate("!tracks[0].src && !jazz.playing")
     page.tap("#sound")
     page.wait_for_function("isPlaying()")
-    assert downloads and page.evaluate("tracks[0].loop && tracks[0].duration>575 && tracks[0].duration<577")
+    assert downloads and page.evaluate("tracks[0].loop && Math.abs(tracks[0].duration-583.5)<.2")
     assert page.evaluate("db.backup()") == before
-    assert page.locator("#musicFile").get_attribute("href") == "assets/window-seat-december.mp3"
+    assert page.locator("#musicFile").get_attribute("href") == "assets/window-seat-december.mp3?v=watch-party"
     assert page.locator("#deviceLevel").is_visible() == device
     assert page.locator("#volume").is_visible() != device
     assert page.evaluate("meters.length===0")
+    assert "Good King Wenceslas" in page.inner_text("#musicState")
+    assert "Airmen of Note" in page.inner_text("#inside")
+    if not device:
+        # Verify the public label at the real transition, then return to the opener.
+        page.evaluate("tracks[0].currentTime=238.5")
+        page.wait_for_function("tracks[0].currentTime>239 && musicState.innerText.includes('O Christmas Tree')")
+        assert page.evaluate("isPlaying() && !jazz.excerpt")
+        page.evaluate("tracks[0].currentTime=583")
+        page.wait_for_function("tracks[0].currentTime<2 && isPlaying() && musicState.innerText.includes('Good King')")
+        print("PASS full-set transition and loop with correct performer and song labels")
     if not device:
         page.locator("#volume").press("Home")
         page.wait_for_function("tracks[0].muted && !jazz.playing")
@@ -202,7 +213,7 @@ def blocked_media(browser):
     page.wait_for_function("jazz.starting")
     page.wait_for_function("jazz.playing && hasMusic()")
     assert page.evaluate("!jazz.warning && !jazz.starting")
-    print("PASS stalled recording falls back to synthesized music")
+    print("PASS stalled recording falls back to a recorded excerpt")
     context.close()
 
     context = browser.new_context()
@@ -235,7 +246,7 @@ with sync_playwright() as driver:
     try:
         recording(browser)
         recording(browser, device=True)
-        synth_fallback(browser)
+        excerpt_fallback(browser)
         blocked_media(browser)
     finally:
         browser.close()
