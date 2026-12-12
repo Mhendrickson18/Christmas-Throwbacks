@@ -1,0 +1,132 @@
+{
+  "note": "Illustrative summaries from the supplied regression cases. Source IDs checked against TVmaze episode and run listings. Ordinary Day is synthetic and has no IDs. numberedMatches captures the existing live-filter logic, not a network request.",
+  "cases": [
+    {
+      "case": "unnumbered UK multipart",
+      "showId": 1292,
+      "rows": [
+        {
+          "name": "Christmas Special: Part 1",
+          "season": 2,
+          "number": null,
+          "airdate": "2003-12-26",
+          "id": 110285
+        },
+        {
+          "name": "Christmas Special: Part 2",
+          "season": 2,
+          "number": null,
+          "airdate": "2003-12-27",
+          "id": 110286
+        }
+      ],
+      "numberedMatches": 0,
+      "reviewedClasses": [
+        "christmas",
+        "christmas"
+      ]
+    },
+    {
+      "case": "numbered animated special",
+      "showId": 1119,
+      "rows": [
+        {
+          "name": "Oy to the World",
+          "season": 3,
+          "number": 14,
+          "summary": "Animated Christmas story",
+          "airdate": "1995-12-18",
+          "id": 103584
+        }
+      ],
+      "numberedMatches": 1,
+      "reviewedClasses": [
+        "christmas"
+      ]
+    },
+    {
+      "case": "keyword gap",
+      "showId": 540,
+      "rows": [
+        {
+          "name": "High Holidays",
+          "season": 11,
+          "number": 11,
+          "summary": "An unconventional Crane Yule",
+          "airdate": "2003-12-09",
+          "id": 49691
+        }
+      ],
+      "numberedMatches": 0,
+      "reviewedClasses": [
+        "christmas"
+      ]
+    },
+    {
+      "case": "feature special",
+      "showId": 517,
+      "rows": [
+        {
+          "name": "Psych: The Movie",
+          "season": 8,
+          "number": null,
+          "summary": "The friends reunite during the holidays",
+          "airdate": "2017-12-07",
+          "id": 1327417
+        }
+      ],
+      "numberedMatches": 0,
+      "reviewedClasses": [
+        "christmas_season"
+      ]
+    },
+    {
+      "case": "documentary keyword hit",
+      "showId": 1072,
+      "rows": [
+        {
+          "name": "Blackadder Rides Again",
+          "season": 4,
+          "number": null,
+          "summary": "A Christmas documentary reunion",
+          "airdate": "2008-12-25",
+          "id": 2633246
+        }
+      ],
+      "numberedMatches": 0,
+      "reviewedClasses": []
+    },
+    {
+      "case": "synthetic numbered incidental mention",
+      "showId": null,
+      "rows": [
+        {
+          "name": "Ordinary Day",
+          "season": 1,
+          "number": 2,
+          "summary": "He mentions a Christmas gift from years ago.",
+          "airdate": "2000-05-01"
+        }
+      ],
+      "numberedMatches": 1,
+      "reviewedClasses": []
+    },
+    {
+      "case": "separate Hanukkah classification",
+      "showId": 1119,
+      "rows": [
+        {
+          "name": "The Hanukkah Story",
+          "season": 6,
+          "number": 10,
+          "airdate": "1998-12-16",
+          "id": 103656
+        }
+      ],
+      "numberedMatches": 1,
+      "reviewedClasses": [
+        "hanukkah"
+      ]
+    }
+  ]
+}

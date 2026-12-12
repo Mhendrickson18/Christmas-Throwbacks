@@ -51,8 +51,7 @@
   }
   function lettering(g,ep) {
     const show=clean(ep.show.title), title=clean(ep.title);
-    const facts='Season '+ep.s+'    ·    '+(ep.n===2?'Episodes '+ep.e+' & '+(ep.e+1):'Episode '+ep.e)
-      +(ep.year?'    ·    '+ep.year:'');
+    const facts=ep.display || window.episodeIdentity.decorate(ep).display;
     const items=[
       block(g,show,'600 % '+sans,35,25,2,1.28,gold,0),
       block(g,title,'400 % '+serif,86,36,2,1.14,ivory,8),

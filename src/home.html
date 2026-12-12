@@ -3,9 +3,9 @@
     <div class="wordmark">Christmas Throwbacks</div>
     <nav aria-label="Collection and settings">
       <button id="browse" type="button" aria-haspopup="dialog">Browse shows</button>
-      <button id="find" type="button" aria-haspopup="dialog" aria-label="Find a show" title="Find a show">
+      <button id="find" type="button" aria-haspopup="dialog" aria-label="Find a show or episode" title="Find a show or episode">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><path d="m16 16 6 6"/></svg>
-        <span>Find a show</span>
+        <span>Find</span>
       </button>
       <button id="sound" type="button" aria-label="Sound" aria-pressed="true" aria-haspopup="dialog" title="Music and sound">
         <svg viewBox="0 0 28 24" aria-hidden="true">
@@ -46,6 +46,7 @@
     <button type="button" id="ambient" aria-label="Ambient mode" title="Ambient mode">
       <svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 9V4h5M19 4h5v5M24 15v5h-5M7 20H2v-5M13 6v12M7.8 9l10.4 6m-10.4 0 10.4-6"/></svg>
     </button>
+    <button id="undo" type="button" hidden>Undo watched</button>
     <output id="lights" aria-live="polite" aria-atomic="true">
       <span id="bulbs" aria-hidden="true"></span>
       <span id="count">0 of 49 lights</span>

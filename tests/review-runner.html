@@ -59,11 +59,13 @@ sizes.forEach(([w,h],i)=>{
 })
 function isolate(failCanvas){
   // Same-origin test fixture. Never read or write the actual family history.
+  for(const key of ['localStorage','sessionStorage']){
   const data=new Map()
   const mem={get length(){return data.size},key:i=>Array.from(data.keys())[i]??null,
     getItem:k=>data.get(String(k))??null, setItem:(k,v)=>data.set(String(k),String(v)),
     removeItem:k=>data.delete(String(k)),clear:()=>data.clear()}
-  Object.defineProperty(window,'localStorage',{value:mem})
+  Object.defineProperty(window,key,{value:mem})
+  }
   if(failCanvas)HTMLCanvasElement.prototype.getContext=()=>null
   window.testErrors=[]
   addEventListener('error',e=>testErrors.push(String(e.message)))
@@ -176,14 +178,16 @@ async function run(){
     const twice=db.all.find(e=>e.n===2)
     db.select(twice.id);await wait(120)
     get('watch').click();await wait(60)
-    check('Mark double',db.watched(twice.id)&&/\b2\b/.test(title('count')))
+    check('Explicit first part',!db.watched(twice.id)&&get('stream').href===db.links(twice,2)[0].url)
     get('watch').click();await wait(60)
+    check('Mark double',db.watched(twice.id)&&/\b2\b/.test(title('count')))
+    get('undo').click();await wait(60)
     check('Undo double',!db.watched(twice.id)&&/\b0\b/.test(title('count')))
     const state=()=>[db.pick.id,db.previous?.id,db.all.filter(e=>db.watched(e.id)).map(e=>e.id)].join('|')
     const before=state()
     get('ambient').click();await wait(400)
     check('Ambient starts',doc().body.classList.contains('ambient'))
-    win().dispatchEvent(new win().KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+    win().dispatchEvent(new (win().KeyboardEvent)('keydown',{key:'Escape',bubbles:true}))
     await wait(120)
     check('Ambient preserves state',before===state())
     if(doc().body.classList.contains('ambient'))get('ambient').click()

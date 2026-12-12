@@ -1,10 +1,10 @@
 # Christmas Throwbacks
 
-Shake the snow globe for a Christmas episode, choose a streaming service, and mark it watched after the credits. The first shake starts the original jazz score when sound is enabled. Browse shows opens the collection, progress lights, bingo and backup controls. Episode details include alternate links, narration and a picture to save or share. Streaming availability and subscriptions vary.
+Open tonight’s pick or shake the snow globe for another episode. Use the labeled link to visit a provider, viewing guide or search. Confirm after the credits to light the tree and get the next pick. A return alone does not mark anything watched. The first shake starts the original jazz score when sound is enabled. Browse shows opens the collection, progress lights, bingo and backup controls. Episode details include alternate links, narration and a picture to save or share. Streaming availability and subscriptions vary.
 
-Search by show name or include the premiere year in parentheses. Review the holiday matches before adding episodes. You can enter missing episodes manually. Search results use filtered and reformatted data from [TVmaze](https://www.tvmaze.com/api) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Find searches the collection locally by episode, show, part and number. For another show, search online by name or include the premiere year in parentheses. Review the holiday matches before adding episodes. You can enter missing episodes manually. Search results use filtered and reformatted data from [TVmaze](https://www.tvmaze.com/api) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-Progress is local to each browser and origin. Save a backup under Browse shows → Family settings before switching addresses. Restoring replaces local progress and preferences.
+Progress is local to each browser and origin. Save a backup under Browse shows → Family settings before switching addresses. Restoring replaces the original six backup records. New service choices, favorites and offer history are browser-local. Partial stories and open viewing cards are tab-local. Choose services in order in Family settings. Use Favorite show on the show or episode details page.
 
 ## Development
 
@@ -14,19 +14,14 @@ Vercel serves the checked-in site without a framework build. Test on a protected
 
 ## Checks
 
-Install jsdom locally for search tests. Run these commands from the repository root.
+See [Playback integration](docs/playback/INTEGRATION.md) for the complete check sequence, service-page refresh, data boundaries and release checklist. Do a full checkout for comparison tests. For a quick local check use Node 22 or later.
 
-    npm install --no-save --package-lock=false jsdom
-    node build.cjs
-    node --test tests/data.test.cjs tests/search.test.cjs
-    node tests/review-regression.cjs
-    node tests/optics.cjs
-    node tests/music.cjs
-
-The regression suite reads the original catalog from commit 0afe7f91. With a shallow checkout, set REVIEW_BASELINE to the original index.html path. On macOS with Command Line Tools, run the offscreen WebKit checks.
-
+    npm install --no-save --package-lock=false jsdom@26.1.0 @napi-rs/canvas@0.1.100
     mkdir -p proof
-    node tests/review-native.cjs
-    node tests/accept.cjs
+    node tools/pages.cjs --check
+    node build.cjs
+    node --test tests/*.test.cjs
+    node tests/review-regression.cjs
+    node tests/continuity.cjs
 
 The older test.py targets the previous interface. Automated checks do not establish speaker quality, subscription access, real-device performance or TV remote behavior.

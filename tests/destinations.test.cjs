@@ -1,0 +1,104 @@
+'use strict'
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
+const ledger=require('../docs/playback/destinations.json')
+const now=Date.parse('2026-12-12T17:00:00Z')
+const storage=new Map()
+const w={localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},addEventListener(){},dispatchEvent(){}}
+const ctx=vm.createContext({window:w,document:w,setTimeout(){},clearTimeout(){},CustomEvent,TextEncoder,Date:class extends Date{
+  constructor(...args){super(...(args.length?args:[now]))}
+  static now(){return now}
+}})
+for(const name of ['identity','destinations','selection','data'])
+ vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../src/'+name+'.js'),'utf8'),ctx)
+const {db,destinations:d}=w
+const episode=id=>db.all.find(e=>e.id===id)
+const apple='apple',party='the-office-2-10',family='modern-family-3-10'
+function get(id,services=[],part=1){
+ const e=episode(id)
+ return d.resolve(e,db.baseLinks(e),services,part)
+}
+test('all legacy URLs retained and each public target bound to reviewed story and part',()=>{
+ let exact=0,sub=0,parts=0
+ for(const ep of db.all){
+  const first=get(ep.id)
+  for(const old of db.baseLinks(ep))assert(first.some(r=>r.url===old.url),ep.id+' '+old.url)
+  if(first[0].level===1)exact++
+  if(first[0].access==='subscription'&&first[0].level===1)sub++
+  for(let part=1;part<=ep.n;part++){
+   const links=get(ep.id,[],part)
+   assert.equal(links.at(-1).provider,'justwatch')
+   assert.equal(new Set(links.map(l=>l.url)).size,links.length)
+   assert(!links.some(l=>/play now|included|watch free/i.test(l.label)))
+   parts++
+   for(const route of links.slice(0,-1)){
+    assert.equal(route.verified,true)
+    const row=ledger.records.find(r=>r.id===ep.id&&r.status==='verified'&&(r.part||1)===part&&r.url===route.url)
+    assert(row&&row.source&&row.observed)
+    if(row.kind==='episode'){
+     assert.equal(route.level,1)
+     if(row.providerEpisode!=null){
+      const display=ep.id==='seinfeld-4-12'?13:ep.id==='the-west-wing-3-9'?10:ep.e+part-1
+      assert.equal(row.providerEpisode,display,ep.id+' '+row.provider)
+     }
+    }
+   }
+  }
+ }
+ assert.equal(exact,47);assert.equal(sub,17);assert.equal(parts,49)
+})
+test('provider order and strength of fallback are visible',()=>{
+ assert.equal(get(family)[0].provider,'peacock')
+ const h=get(family,['hulu','peacock'])[0]
+ assert.equal(h.provider,'hulu');assert.equal(h.preferred,true);assert.equal(h.level,2)
+ assert.match(h.label,/collection/i)
+ assert.equal(get(family,['peacock','hulu'])[0].level,1)
+ assert.equal(get(party,['netflix'])[0].preferred,false)
+ assert.equal(get('raymond-3-12',['paramount'])[0].kind,'episode')
+ assert.equal(get('raymond-1-12',['paramount'])[0].kind,'season')
+ assert.equal(get('seinfeld-4-12',['netflix'])[0].kind,'series')
+ const a=get('seinfeld-4-12',['apple'])[0]
+ assert.equal(a.provider,apple);assert.equal(a.preferred,false);assert.match(a.label,/options/i)
+ const guide=get('the-nanny-3-14')[0]
+ assert.equal(guide.level,1);assert.equal(guide.access,'directory');assert.match(guide.label,/options/)
+ assert.equal(get('monk-4-9')[0].access,'ad-supported')
+ assert.equal(get('the-west-wing-3-9',['netflix'])[0].provider,'netflix')
+ assert(!get('the-nanny-3-14').some(r=>r.url.includes('/us/episode/')))
+ assert(!get('monk-4-9').some(r=>r.provider==='peacock'))
+})
+test('two complete multipart stories, part 2 never opens part 1',()=>{
+ for(const id of ['the-office-3-10','the-office-7-11']){
+  const first=get(id),second=get(id,[],2)
+  for(const provider of ['peacock','apple']){
+   const link=second.find(r=>r.provider===provider)
+   assert(link&&!first.some(r=>r.url===link.url));assert.match(link.label,/Part 2/)
+  }
+ }
+ assert.equal(get(party,[],2)[0].provider,'justwatch')
+})
+const ep=episode(party)
+const page={...ledger.records.find(r=>r.id===party&&r.provider==='Peacock'),part:1,provider:'peacock'}
+function ranked(patch={},region='US',date=now){
+ return d.rank(ep,[{...page,...patch}],['peacock'],1,date,region)
+}
+test('withdrawn, broken, wrong market, mismatched identity, unknown URL and stale pages',()=>{
+ for(const status of ['unavailable','broken','region-blocked','unverified','mismatch'])assert.equal(ranked({status}).length,0)
+ for(const patch of [{id:'other'},{part:2},{provider:'other'},{url:'http://www.peacocktv.com/'},{url:'https://www.peacocktv.com.example.org/'},{kind:'signup'}])assert.equal(ranked(patch).length,0)
+ assert.equal(ranked({},'CA').length,0)
+ for(const route of [ranked({checkedAt:'yesterday'})[0],ranked({},'US',now+91*86400000)[0]]){
+  assert.equal(route.level,6);assert(!route.verified&&!route.preferred);assert.match(route.label,/Check/)
+ }
+ assert.equal(ranked({kind:'providerSearch'})[0].level,4)
+})
+test('purchase and rental do not receive subscription priority',()=>{
+ for(const [access,label] of [['purchase',/Buy/],['rental',/Rent/]]){
+  const r=ranked({access})[0];assert.equal(r.preferred,false);assert.match(r.label,label)
+ }
+})
+test('unknown custom record gets escaped US lookup, never a guessed destination',()=>{
+ const title='A & B (2025) #2'
+ const r=d.resolve({id:'c-a-b-1-1',show:{title}},[{url:'https://www.peacocktv.com/watch-online/tv/bogus'}],['peacock'])
+ assert.equal(r.length,1);assert.equal(r[0].verified,false);assert.equal(r[0].level,5)
+ assert.equal(new URL(r[0].url).searchParams.get('q'),title)
+})

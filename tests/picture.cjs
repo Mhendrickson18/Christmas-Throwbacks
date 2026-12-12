@@ -22,7 +22,9 @@ const env={document:{createElement(){
 }},File,Blob,Image,setTimeout,clearTimeout,asset:s=>path.join(root,s)};
 env.window=env;
 const data={localStorage:{getItem:()=>null},addEventListener:noop};
-vm.runInNewContext(parse('data'),{window:data,document:data,setTimeout:noop,clearTimeout:noop});
+const state={window:data,document:data,setTimeout:noop,clearTimeout:noop,URL};
+for (const name of ['identity','destinations','selection','data']) vm.runInNewContext(parse(name),state);
+env.episodeIdentity=data.episodeIdentity;
 for (const name of ['globe','team-a','team-b','team-c','detail','picture']) {
   if (fs.existsSync(path.join(root,'src',name+'.js'))) vm.runInNewContext(parse(name),env);
 }
@@ -44,7 +46,11 @@ async function verify(ep,label) {
   assert(joined.includes(ep.title.replace(/'/g,'’').replace(/\s/g,'')));
   assert(joined.includes(ep.show.title.replace(/'/g,'’').replace(/\s/g,'')));
   assert(joined.includes('Season'+ep.s));
-  if (ep.n===2) assert(joined.includes('Episodes'+ep.e+'&'+(ep.e+1)));
+  if (ep.n===2) assert(joined.includes('Episodes'+ep.parts.map(p=>p.e).join('&')));
+  if (ep.id==='seinfeld-4-12') {
+    assert(joined.includes('Season4·Episode13·1992'));
+    assert(!joined.includes('Episode12'));
+  }
   let edge=0;
   for (const {line,x,y,size,width,max} of traces) {
     assert(y-size/2>=edge,'vertical collision at '+line);
@@ -58,6 +64,7 @@ async function verify(ep,label) {
   const ep=id=>data.db.all.find(e=>e.id===id);
   await verify(ep('the-office-2-10'),'party');
   await verify(ep('the-office-7-11'),'double');
+  await verify(ep('seinfeld-4-12'),'the-pick');
   await verify(ep('monk-6-10'),'long');
   await verify({show:{id:'c-test',custom:true,title:'W'.repeat(80)},id:'c-test-40-60',s:40,e:60,title:'W'.repeat(90),year:2055},'extreme');
   disableEncoding=true;

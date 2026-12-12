@@ -51,7 +51,7 @@ function tab(seed={},args={}){
   }
   proto.getItem=function(k){if(args.denied)throw Error('denied');return readRaw.call(this,k)}
   w.addEventListener('dbchange',e=>events.push(e.detail.reason))
-  w.eval(source('src/data.js'))
+  for(const name of ['identity','destinations','selection','data'])w.eval(source('src/'+name+'.js'))
   w.eval(source('src/sound.js'))
   const notify=k=>w.dispatchEvent(new w.StorageEvent('storage',{key:k?key(k):null,storageArea:storage}))
   return {w,d:w.db,j:w.jazz,read,put,raw,notify,writes,events,args}
@@ -60,7 +60,7 @@ check('Complete R3 episode identity, title, season, year, description, pairing, 
   const {d,writes}=tab()
   assert.equal(d.shows.length,9);assert.equal(d.all.length,rows.length)
   assert.equal(d.all.reduce((n,e)=>n+e.n,0),49)
-  assert.equal(d.pick.id,office);assert.equal(d.previous,null);assert.equal(writes.length,0)
+  assert.equal(d.pick.id,office);assert.equal(d.previous,null);same(writes.map(([k])=>k),[key('tonight'),key('offers')])
   for(const {s,row,id} of rows){
     const ep=d.all.find(x=>x.id===id)
     same([ep.show.title,ep.s,ep.e,ep.title,ep.year,ep.line,ep.pair,ep.note,ep.n],
@@ -76,13 +76,13 @@ check('Exact R3 primary and alternate episode, series and JustWatch destinations
     if(!destinations.length&&base.series[ep.show.id])destinations.push('https://tv.apple.com/us/show/'+base.series[ep.show.id])
     destinations.push('https://www.justwatch.com/us/search?q='+encodeURIComponent(ep.show.title))
     if(ep.id==='raymond-6-12')destinations.unshift('https://tv.apple.com/us/episode/seasons-greetings/umc.cmc.6w9uxxa2izw7f77edxhi339ry?showId=umc.cmc.6u71oc2i9xonb73wtftcd2lg6')
-    same(d.links(ep).map(x=>x.url),destinations)
+    same(d.baseLinks(ep).map(x=>x.url),destinations)
   }
 })
 check('Saved Office pick, previous across shows, no random draw on back, disabling current preserves prior',()=>{
   const {d,w,read}=tab({tonight:{date:zday(),id:second}})
   assert.equal(d.pick.id,second);d.select(first);d.enable(rows[0].s.id,false)
-  assert.equal(d.pick,null);assert.equal(d.previous.id,second)
+  assert(d.pick&&d.pick.show.id!==rows[0].s.id);assert.equal(d.previous.id,second)
   w.Math.random=()=>{throw Error('random draw while going back')};d.back()
   assert.equal(d.pick.id,second);assert.equal(read('tonight').id,second)
 })
@@ -129,7 +129,7 @@ check('Focus return after midnight expires pick once without clearing progress',
   const D=b.w.Date,t=new D();t.setDate(t.getDate()+1)
   b.w.Date=class extends D{constructor(...args){super(...(args.length?args:[t.getTime()]))}}
   b.w.dispatchEvent(new b.w.Event('focus'));b.w.dispatchEvent(new b.w.Event('pageshow'))
-  assert.equal(b.read('tonight'),null);assert(b.d.watched(office));assert.equal(b.writes.length,1)
+  assert.equal(b.read('tonight').id,b.d.pick.id);assert.notEqual(b.d.pick.id,second);assert(b.d.watched(office));assert.equal(b.writes.length,2)
 })
 check('Custom addition, casefolded append, duplicate and range rejection, actual saved-format reload',()=>{
   const b=tab()
@@ -181,17 +181,19 @@ check('Mute preference loads, persists, and tracks a second tab',()=>{
   assert.equal(b.j.enabled,false);b.j.mute(false);assert.equal(b.read('sound'),true)
   b.put('sound',false);b.notify('sound');assert.equal(b.j.enabled,false)
 })
-check('Every active subset draw prefers unseen, avoids repeats and keeps previous across 1,000 deterministic draws',()=>{
+check('Every active subset draw prefers unseen within unoffered options and keeps previous across 1,000 deterministic draws',()=>{
   const b=tab()
   let seed=7
   b.w.Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   for(let i=0;i<1000;i++){
     if(i%20===0){const s=b.d.shows[(i/20)%9];b.d.enable(s.id,s.off)}
     const old=b.d.pick?.id,pool=b.d.all.filter(e=>e.id!==old)
-    const unseen=pool.filter(e=>!b.d.watched(e.id))
+    const seen=new Set(b.read('offers')?.ids),remaining=pool.filter(e=>!seen.has(e.id))
+    const candidates=remaining.length?remaining:pool
+    const unseen=candidates.filter(e=>!b.d.watched(e.id))
     b.d.shake()
     if(!pool.length){assert.equal(b.d.pick?.id,old);continue}
-    assert((unseen.length?unseen:pool).some(e=>e.id===b.d.pick.id))
+    assert((unseen.length?unseen:candidates).some(e=>e.id===b.d.pick.id))
     assert.equal(b.d.previous?.id,old)
     b.d.mark(b.d.pick.id,i%4!==0)
   }

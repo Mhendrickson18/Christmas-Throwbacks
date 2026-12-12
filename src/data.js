@@ -220,7 +220,13 @@ const numeric=n=>typeof n==='string'&&/^\s*\d+\s*$/.test(n)?Number(n):n;
 const norm=s=>s.trim().replace(/\s+/g,' ').normalize('NFC').toLowerCase();
 const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
 const today=()=>dateKey(new Date());
-const keys=[KCUSTOM,KOFF,KEY,KTONIGHT], allKeys=[...keys,KSND,KBINGO];
+// The strict v1 backup stays portable. These three browser-local records
+// change independently (a favorite edit must not rewrite a service ranking).
+const KSERVICES='xmas-episodes-services-v1',KFAVORITES='xmas-episodes-favorites-v1',KOFFERS='xmas-episodes-offers-v1';
+const legacy=[KCUSTOM,KOFF,KEY,KTONIGHT], backupKeys=[...legacy,KSND,KBINGO];
+const keys=[...legacy,KSERVICES,KFAVORITES,KOFFERS],allKeys=[...keys,KSND,KBINGO];
+const maxRows=SHOWS.reduce((n,s)=>n+s.eps.length,0)+MAXSHOWS*MAXEPS;
+const supported=id=>window.destinations.services.some(service=>service.id===id);
 const keyName=k=>k.slice(14,-3);
 const invalid=msg=>{throw Error(msg)};
 function field(s,limit,optional=false){
@@ -266,8 +272,8 @@ function buildCatalog(custom,off){
   for(const item of [...SHOWS,...extras]){
     const show={...item,off:off.has(item.id),count:0};
     show.list=show.eps.map(([s,e,title,year=0,line='',pair='',note='',n=1])=>{
-      const id=show.id+'-'+s+'-'+e,se='Season '+s+', episode'+(n>1?'s ':' ')+e+(n>1?' and '+(e+1):'');
-      const ep={show,id,s,e,title,year,line,pair,note,n,se,when:se+(year?', '+year:'')};
+      const id=show.id+'-'+s+'-'+e;
+      const ep=window.episodeIdentity.decorate({show,id,s,e,title,year,line,pair,note,n});
       byId.set(id,ep);
       show.count+=n;
       if(!show.off)all.push(ep);
@@ -279,7 +285,7 @@ function buildCatalog(custom,off){
   }
   return {shows,all,byId};
 }
-function links(ep){
+function baseLinks(ep){
   const row=catalog.byId.get(ep?.id);
   if(!row)return [];
   const [apple,peacock]=own(streams,row.id)?streams[row.id]:[];
@@ -293,8 +299,23 @@ function links(ep){
   if(row.id==='raymond-6-12')list.unshift({label:prefix+'Apple TV',url:'https://tv.apple.com/us/episode/seasons-greetings/umc.cmc.6w9uxxa2izw7f77edxhi339ry?showId=umc.cmc.6u71oc2i9xonb73wtftcd2lg6'});
   return list;
 }
+function links(ep,part=1){
+  const row=catalog.byId.get(ep?.id);
+  return row?window.destinations.resolve(row,baseLinks(row),project(KSERVICES).slice(),part):[];
+}
 function validate(key,value,strict=false){
   if(key===KCUSTOM)return validateCustom(value,strict);
+  const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{1,96}$/.test(id);
+  if(key===KSERVICES||key===KFAVORITES){
+    if(!Array.isArray(value)||!value.every(key===KSERVICES?supported:validId))invalid('Invalid preference.');
+    return [...new Set(value)];
+  }
+  if(key===KOFFERS){
+    const list=ids=>Array.isArray(ids)&&ids.length<=maxRows&&ids.every(validId);
+    if(!exact(value,['ids','trail'])||!list(value.ids)||!list(value.trail)||
+      new Set(value.ids).size!==value.ids.length)invalid('Invalid offer history.');
+    return value;
+  }
   if(key===KOFF||key===KEY){
     if(!Array.isArray(value)||!value.every(s=>typeof s==='string'&&(!strict||/^[a-zA-Z0-9-]{1,96}$/.test(s))))invalid('Invalid history.');
     return [...new Set(value)];
@@ -321,12 +342,12 @@ function validate(key,value,strict=false){
   }
   invalid('Invalid saved setting.');
 }
-const empty=k=>k===KTONIGHT||k===KBINGO?null:k===KSND?true:[];
+const empty=k=>k===KOFFERS?{ids:[],trail:[]}:k===KTONIGHT||k===KBINGO?null:k===KSND?true:[];
 // raw is the last observed on-disk value. Failed membership edits carry only
 // the intended ID changes. A failed pick or custom update carries a precondition.
 const raw=new Map(),disk=new Map(),blocked=new Map(),pending=new Map();
-let catalog,custom=[],off=new Set(),watched=new Set(),pick=null,previous=null;
-let stamp=today(),clock,revision=0,recovery=null,boot=true;
+let catalog,custom=[],off=new Set(),watched=new Set(),pick=null,trail=[];
+let stamp=today(),clock,revision=0,recovery=null;
 const eligible=id=>{
   const ep=catalog.byId.get(id);
   return ep&&!ep.show.off?ep:null;
@@ -380,17 +401,53 @@ function project(k){
   }
   return op.value;
 }
-function rebuild(restore=false){
-  const last=pick?.id,prior=previous?.id;
+function offered(current){
+  const ids=project(KOFFERS).ids.filter(id=>catalog.byId.has(id)&&id!==current?.id);
+  if(current)ids.push(current.id);
+  return ids;
+}
+function recommend(current,random){
+  return window.episodeSelection.recommend({
+    rows:catalog.all,current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
+    favorites:new Set(project(KFAVORITES)),link:ep=>links(ep)[0]
+  });
+}
+// Keep navigation separate from pass membership. Popping a visit must not
+// return a rejected story to the pool. Bound the trail even across refills.
+function visits(ids,current){
+  const result=ids.filter(eligible).slice(-maxRows);
+  while(result.length&&result.at(-1)===current?.id)result.pop();
+  return result;
+}
+function place(next,{back=false,refill=false,temporary=false}={}){
+  const ids=refill?[]:offered(pick).filter(id=>id!==next.id);
+  ids.push(next.id);
+  trail=visits(back?trail.slice(0,-1):pick?[...trail,pick.id]:trail,next);
+  pick=next;
+  if(temporary)return;
+  scalar(KTONIGHT,{id:pick.id,date:stamp});
+  scalar(KOFFERS,{ids,trail});
+}
+function rebuild(){
   const newCustom=project(KCUSTOM),disabled=project(KOFF);
   if(!catalog||custom!==newCustom||json([...off])!==json(disabled)){
     custom=newCustom; off=new Set(disabled); catalog=buildCatalog(custom,off);
   }
   watched=new Set(project(KEY));
-  const chosen=project(KTONIGHT);
-  pick=restore?(chosen?.date===stamp?eligible(chosen.id):null):eligible(last);
-  previous=restore&&pick?.id!==last?null:eligible(prior);
-  if(boot){pick??=eligible('the-office-2-10')||catalog.all[0]||null; boot=false}
+  const chosen=project(KTONIGHT),history=project(KOFFERS);
+  const last=eligible(chosen?.id);
+  pick=last;
+  trail=last&&history.ids.at(-1)!==last.id?[]:visits(history.trail,last);
+  if(last&&chosen.date===stamp)return;
+  if(!catalog.all.length){
+    trail=[];
+    if(chosen)scalar(KTONIGHT,null);
+    return;
+  }
+  // The day changed, or the selection became unavailable. A singleton
+  // remains usable even when there is no alternative to shake to.
+  const result=recommend(last);
+  place(result?.next||last,{refill:result?.refill,temporary:blocked.size||recovery});
 }
 function commit(k){
   const op=pending.get(k);
@@ -400,8 +457,8 @@ function commit(k){
     // Do not orphan watch, eligibility or pick references for unsaved episodes.
     const diskShows=disk.get(KCUSTOM);
     const missing=unsaved.value.filter(sh=>!diskShows.some(old=>json(old)===json(sh)));
-    const ids=op.edits?[...op.edits.keys()]:[op.value?.id];
-    if(missing.some(sh=>ids.some(id=>k===KOFF?id===sh.id:sh.eps.some(ep=>id===sh.id+'-'+ep.s+'-'+ep.e))))return false;
+    const ids=op.edits?[...op.edits.keys()]:k===KOFFERS?op.value.ids:[op.value?.id];
+    if(missing.some(sh=>ids.some(id=>k===KOFF||k===KFAVORITES?id===sh.id:sh.eps.some(ep=>id===sh.id+'-'+ep.s+'-'+ep.e))))return false;
   }
   if(!op.edits&&op.before!==raw.get(k)){
     pending.delete(k);
@@ -409,6 +466,7 @@ function commit(k){
   }
   try{
     const storage=window.localStorage,value=project(k),text=json(value),before=raw.get(k);
+    if(k===KOFFERS&&(pending.has(KTONIGHT)||storage.getItem(KTONIGHT)!==raw.get(KTONIGHT)))return false;
     if(storage.getItem(k)!==before)return false;
     if(text!==before)storage.setItem(k,text);
     if(storage.getItem(k)!==text)return false;
@@ -462,37 +520,33 @@ function retirePending(){
   };
   for(const sh of custom){
     const same=incoming.find(other=>other.id===sh.id&&norm(other.title)===norm(sh.title));
-    if(!same)discard(KOFF,sh.id);
+    if(!same){discard(KOFF,sh.id);discard(KFAVORITES,sh.id)}
     for(const ep of sh.eps){
       if(same?.eps.some(other=>other.s===ep.s&&other.e===ep.e&&norm(other.title)===norm(ep.title)))continue;
       const id=sh.id+'-'+ep.s+'-'+ep.e;
       discard(KEY,id);
       if(pending.get(KTONIGHT)?.value?.id===id)pending.delete(KTONIGHT);
-      if(previous?.id===id)previous=null;
+      if(pending.get(KOFFERS)?.value.ids.includes(id))pending.delete(KOFFERS);
       if(pick?.id===id)pick=null;
     }
   }
 }
 function reconcile(){
-  const day=today(),midnight=day!==stamp,priorDay=stamp;
-  let changed=midnight,restore=midnight;
+  const day=today();
+  let changed=day!==stamp;
+  stamp=day;
   for(const k of keys){
     if(!load(k))continue;
     changed=true;
-    if(k===KTONIGHT)restore=true;
     // A newer scalar wins. Never replace another tab's complete catalog or pick.
     const op=pending.get(k);
+    if(k===KTONIGHT&&!blocked.has(k)&&op?.before!==raw.get(k))pending.delete(KOFFERS);
     if(op&&!op.edits&&!blocked.has(k)&&(op.before!==raw.get(k)||op.conflict)){
       if(k===KCUSTOM)rebaseCustom(op);
       else pending.delete(k);
     }
   }
-  if(midnight){
-    stamp=day; previous=null; pending.delete(KTONIGHT);
-    const old=disk.get(KTONIGHT);
-    if(!blocked.has(KTONIGHT)&&old?.date===priorDay&&old.id===pick?.id)scalar(KTONIGHT,null);
-  }
-  if(changed){retirePending();rebuild(restore); revision++}
+  if(changed){retirePending();rebuild();revision++}
   return changed;
 }
 function refresh(){if(reconcile())notify('refresh')}
@@ -504,33 +558,49 @@ function edit(k,id,on){
 function mark(id,on){
   refresh();
   if(!catalog.byId.has(id)||typeof on!=='boolean'||watched.has(id)===on)return false;
-  edit(KEY,id,on);rebuild();changed('mark');return true;
+  edit(KEY,id,on);watched=new Set(project(KEY));changed('mark');return true;
 }
 function enable(id,on){
   refresh();
   if(!catalog.shows.some(s=>s.id===id)||typeof on!=='boolean'||off.has(id)!==on)return false;
-  const prior=pick?.id;
   edit(KOFF,id,!on);rebuild();
-  if(prior&&!pick){
-    const saved=disk.get(KTONIGHT);
-    pending.delete(KTONIGHT);
-    if(saved?.date===stamp&&saved.id===prior)scalar(KTONIGHT,null);
-  }
   changed('enable');return true;
+}
+function favorite(id,on){
+  refresh();
+  if(typeof on!=='boolean'||!catalog.shows.some(s=>s.id===id)||project(KFAVORITES).includes(id)===on)return false;
+  edit(KFAVORITES,id,on);changed('preferences');return true;
+}
+function setServices(ids){
+  refresh();
+  if(!Array.isArray(ids)||!ids.every(supported))return false;
+  const services=[...new Set(ids)];
+  if(json(services)===json(project(KSERVICES)))return false;
+  scalar(KSERVICES,services);changed('preferences');return true;
 }
 function choose(id,reason){
   const next=eligible(id);
   if(!next||next.id===pick?.id)return false;
-  previous=pick;pick=next;
-  scalar(KTONIGHT,{id:next.id,date:stamp});
+  place(next,{back:reason==='back'});
   changed(reason);return true;
+}
+function dismiss(id){
+  refresh();
+  if(!pick||!eligible(id))return false;
+  const ids=offered(pick);
+  if(ids.includes(id))return false;
+  // A sheet result can be declined without becoming tonight's selection.
+  // Keep the actual selection last so a reload still recognizes its trail.
+  ids.splice(ids.length-1,0,id);
+  scalar(KOFFERS,{ids,trail});
+  changed('dismiss');return true;
 }
 function shake(){
   refresh();
-  const pool=catalog.all.filter(ep=>ep.id!==pick?.id);
-  if(!pool.length)return false;
-  const unseen=pool.filter(ep=>!watched.has(ep.id)),available=unseen.length?unseen:pool;
-  return choose(available[Math.floor(Math.random()*available.length)].id,'shake');
+  const result=recommend(pick,Math.random);
+  if(!result)return false;
+  place(result.next,result);
+  changed('shake');return true;
 }
 function retry(){
   reconcile();
@@ -538,7 +608,7 @@ function retry(){
   rebuild();changed('retry');
 }
 function reserved(id){
-  if(catalog.shows.some(sh=>sh.id===id)||off.has(id))return true;
+  if(catalog.shows.some(sh=>sh.id===id)||off.has(id)||project(KFAVORITES).includes(id))return true;
   const parent=epId=>epId?.replace(/-\d+-\d+$/,'');
   return parent(disk.get(KTONIGHT)?.id)===id||[...watched].some(epId=>parent(epId)===id);
 }
@@ -634,10 +704,7 @@ function transaction(reason,expected,build){
     reconcile();changed('refresh');
     return recovery?warning():'Unable to save. Your changes were not applied.';
   }
-  const prior=previous?.id;
   reconcile();
-  if(reason==='remove')previous=eligible(prior);
-  if(reason==='restore'){previous=null;rebuild(true)}
   changed(reason);return '';
 }
 function remove(id,expected=revision){
@@ -649,6 +716,9 @@ function remove(id,expected=revision){
     if(ids.has(disk.get(KTONIGHT)?.id))changes.set(KTONIGHT,null);
     if([...watched].some(x=>ids.has(x)))changes.set(KEY,[...watched].filter(x=>!ids.has(x)));
     if(off.has(id))changes.set(KOFF,[...off].filter(x=>x!==id));
+    if(project(KFAVORITES).includes(id))changes.set(KFAVORITES,project(KFAVORITES).filter(x=>x!==id));
+    const history=project(KOFFERS);
+    changes.set(KOFFERS,{ids:history.ids.filter(x=>!ids.has(x)),trail:history.trail.filter(x=>!ids.has(x))});
     changes.set(KCUSTOM,custom.filter(c=>c.id!==id));
     return changes;
   });
@@ -661,8 +731,8 @@ function parseBackup(text){
     invalid('Choose a backup file up to 1 MB.');
   let obj;
   try{obj=JSON.parse(text)}catch{invalid('This file is not valid JSON.')}
-  if(!exact(obj,['version','records'])||obj.version!==1||!exact(obj.records,allKeys))invalid('Unsupported backup format.');
-  const prepared=new Map(allKeys.map(k=>[k,validate(k,obj.records[k],true)]));
+  if(!exact(obj,['version','records'])||obj.version!==1||!exact(obj.records,backupKeys))invalid('Unsupported backup format.');
+  const prepared=new Map(backupKeys.map(k=>[k,validate(k,obj.records[k],true)]));
   const disabled=new Set(prepared.get(KOFF)),watch=new Set(prepared.get(KEY)),saved=prepared.get(KTONIGHT);
   const {shows,byId}=buildCatalog(prepared.get(KCUSTOM),disabled);
   if(saved){
@@ -677,10 +747,10 @@ function parseBackup(text){
 }
 function backup(){
   refresh();
-  if(!recovery&&(pending.size||blocked.size))invalid(warning());
+  if(!recovery&&legacy.some(k=>pending.has(k)||blocked.has(k)))invalid(warning());
   const source=recovery?.before||capture();
   const records={};
-  for(const k of allKeys){
+  for(const k of backupKeys){
     const rawValue=source.get(k);
     records[k]=rawValue===null?empty(k):validate(k,JSON.parse(rawValue));
   }
@@ -690,7 +760,17 @@ function backup(){
   return text;
 }
 function restore(text,expected=revision){
-  return transaction('restore',expected,()=>parseBackup(text).prepared);
+  return transaction('restore',expected,()=>{
+    const {prepared}=parseBackup(text);
+    // A restored collection starts its own pass. Do not transfer favorites
+    // between two different custom shows which happen to share an ID.
+    prepared.set(KOFFERS,null);
+    const incoming=prepared.get(KCUSTOM);
+    const retained=project(KFAVORITES).filter(id=>!id.startsWith('c-')||
+      custom.some(sh=>sh.id===id&&incoming.some(v=>v.id===id&&norm(v.title)===norm(sh.title))));
+    if(retained.length!==project(KFAVORITES).length)prepared.set(KFAVORITES,retained);
+    return prepared;
+  });
 }
 function boundary(){
   clearTimeout(clock);
@@ -702,13 +782,15 @@ function resume(){refresh();boundary()}
 reconcile();
 window.db=Object.freeze({
   get shows(){return catalog.shows},get all(){return catalog.all},
-  get pick(){return pick},get previous(){return previous},get warning(){return warning()},
+  get pick(){return pick},get previous(){return eligible(trail.at(-1))},get warning(){return warning()},
+  get services(){return project(KSERVICES).slice()},
+  get favorites(){return project(KFAVORITES).filter(id=>catalog.shows.some(s=>s.id===id))},
   get starters(){return START.slice()},get tropes(){return TROPES.slice()},
   get revision(){return revision},
   watched:id=>catalog.byId.has(id)&&watched.has(id),
   select(id){refresh();return choose(id,'select')},
-  back(){refresh();return choose(previous?.id,'back')},
-  links,shake,mark,enable,add,remove,retry,refresh,reset,backup,restore,matchShow,
+  back(){refresh();return choose(trail.at(-1),'back')},
+  links,baseLinks,setServices,favorite,shake,dismiss,mark,enable,add,remove,retry,refresh,reset,backup,restore,matchShow,
   validateBingo:value=>validate(KBINGO,value),
   inspectBackup:text=>parseBackup(text).counts
 });

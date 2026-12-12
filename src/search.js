@@ -92,15 +92,49 @@ const onShelf=title=>window.db.shows.find(s=>sameTitle(s.title,title));
 function matchLine(show){
   return [show.year||'Year unknown',show.network,show.country,show.language].filter(Boolean).join(' · ');
 }
-window.findShow=function(host,{added,notify},initialTitle=''){
+// Local folding and numbering must not change TVmaze's remake matching rules.
+const fold=value=>normal(value.normalize('NFD').replace(/\p{M}/gu,''));
+const localLimit=8;
+function collectionMatches(value){
+  const shows=[],episodes=[];
+  const number=value.match(/\bs(?:eason)?\s*(\d{1,2})\s*[,.-]?\s*e(?:p(?:isode)?)?\.?\s*(\d{1,2})\b/i)
+    ||value.match(/\b(\d{1,2})\s*x\s*(\d{1,2})\b/i);
+  const year=value.match(/\(((?:19|20)\d{2})\)/);
+  const requested=value.match(/\b(?:part|pt)\.?\s*([12])\b/i)||value.match(/\(([12])\)/);
+  let text=value;
+  for(const token of [number,year,requested])if(token)text=text.replace(token[0],' ');
+  const query=fold(text),words=text.split(/\s+/).map(fold).filter(Boolean);
+  if(!query&&!number&&!requested)return {shows,episodes};
+  const numbered=row=>row.s===+number[1]&&row.e===+number[2];
+  for(const show of window.db.shows){
+    if(year&&window.db.matchShow(show.title.replace(/\s*\(\d{4}\)$/,''),+year[1])?.id!==show.id)continue;
+    const series=fold(show.title);
+    if(!number&&!requested&&series.includes(query))shows.push(show);
+    for(const ep of show.list){
+      const aliases=ep.aliases||[],parts=ep.parts||[];
+      const part=(number||requested)&&parts.find(p=>(!number||numbered(p))&&(!requested||p.part===+requested[1]));
+      if(requested&&!part&&!fold(ep.title).includes(fold(requested[0])))continue;
+      if(number&&!part&&!numbered(ep.numbering||ep)&&!aliases.some(numbered))continue;
+      const titles=[ep.title,...aliases.map(a=>a.title),...parts.map(p=>p.title)].filter(Boolean).map(fold);
+      if(ep.classification==='festivus')titles.push('festivus');
+      if(!titles.some(title=>(series+title).includes(query)||words.every(w=>series.includes(w)||title.includes(w))))continue;
+      episodes.push({ep,part:part?.part,exact:titles.includes(query)});
+    }
+  }
+  episodes.sort((a,b)=>Number(b.exact)-Number(a.exact));
+  return {shows,episodes};
+}
+window.findShow=function(host,{added,notify,getLink},initialTitle=''){
   host.innerHTML=`<section class="lookup">
     <form class="query" role="search">
-      <label for="findTitle">Show title</label>
-      <div class="queryline"><input id="findTitle" name="title" type="search" maxlength="80" placeholder="Frasier" autocomplete="off" required>
-      <button class="primary" type="submit">Search</button></div>
-      <p class="hint">For a remake, try adding the year. Frasier (1993), for example.</p>
+      <label for="findTitle">Search your collection</label>
+      <input id="findTitle" name="title" type="search" maxlength="180" placeholder="Noël or The Office S2 E10" autocomplete="off" required>
+      <div class="shelfmatch"></div>
+      <div class="external">
+        <button class="primary" type="submit">Search TVmaze</button>
+        <p class="hint">To add a show, search online by show title. For a remake, try Frasier (1993).</p>
+      </div>
     </form>
-    <div class="shelfmatch"></div>
     <p class="feedback" role="status"></p>
     <div class="found"></div>
     <details class="manualEntry">
@@ -117,7 +151,7 @@ window.findShow=function(host,{added,notify},initialTitle=''){
         <button class="primary" type="submit">Add episode</button>
       </form>
     </details>
-    <p class="credit">Search sends the show title to <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">TVmaze</a>.
+    <p class="credit">Online search sends your query to <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">TVmaze</a>.
     Episode data filtered and reformatted under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
   </section>`;
   const root=host.querySelector('.lookup'),$=s=>root.querySelector(s);
@@ -125,16 +159,45 @@ window.findShow=function(host,{added,notify},initialTitle=''){
   const details=$('.manualEntry'),manual=$('.manualForm'),notice=$('.manualNotice'),m=manual.elements;
   let controller=null,generation=0,stopped=false,activeQuery='',variations=false,manualTitle='';
   function cancel(){generation++;controller?.abort();controller=null}
-  function cleanup(){stopped=true;cancel()}
+  function cleanup(){stopped=true;cancel();window.removeEventListener('dbchange',refreshLocal)}
   function current(n){return !stopped&&n===generation&&host.contains(root)}
-  function local(){
-    const q=normal(field.value);
+  function local(expanded=false){
+    const {shows,episodes}=collectionMatches(field.value);
     matches.replaceChildren();
-    if(!q)return;
-    const known=window.db.shows.filter(s=>normal(s.title).includes(q)).slice(0,4);
-    if(!known.length)return;
-    matches.append(node('p','In your collection','kicker'));
-    for(const sh of known)matches.append(button(sh.title,()=>added(sh.id),'known'));
+    if(!field.value.trim())return;
+    const summary=node('p',shows.length||episodes.length?'In your collection':'No matches in your collection','kicker');
+    summary.setAttribute('role','status');
+    matches.append(summary);
+    for(const sh of shows){
+      const b=button(sh.title,()=>added(sh.id),'known');
+      b.dataset.show=sh.id;matches.append(b);
+    }
+    for(const {ep,part} of expanded?episodes:episodes.slice(0,localLimit)){
+      const link=getLink?.(ep,part)||window.db.links(ep,part)[0];
+      const a=node('a','','localEpisode');
+      a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
+      a.dataset.episode=ep.id;a.dataset.part=String(link.part||part||1);
+      const info=node('span','');
+      info.append(node('strong',ep.title),node('small',ep.show.title+' · '+(ep.display||ep.when)));
+      const note=ep.aliases?.length||ep.classification==='festivus'?ep.displayNote:'';
+      if(note)info.append(node('small',note));
+      const label=ep.n===2&&!/part [12]/i.test(link.label)?'Part '+a.dataset.part+' · '+link.label:link.label;
+      a.append(info,node('span',label,'destination'));
+      a.setAttribute('aria-label',[ep.title,ep.show.title,ep.display||ep.when,note,label+' (opens in a new tab)'].filter(Boolean).join(' · '));
+      matches.append(a);
+    }
+    if(!expanded&&episodes.length>localLimit)matches.append(button('Show all '+episodes.length+' episodes',()=>{
+      local(true);matches.querySelectorAll('.localEpisode')[localLimit].focus();
+    },'moreMatches'));
+  }
+  function refreshLocal(ev){
+    if(!['preferences','refresh','enable','remove','restore','retry'].includes(ev.detail.reason))return;
+    const active=document.activeElement?.closest('.localEpisode,.known,.moreMatches');
+    local(matches.querySelectorAll('.localEpisode').length>localLimit);
+    if(active&&!active.isConnected){
+      const target=[...matches.querySelectorAll('a,button')].find(el=>el.dataset.episode===active.dataset.episode&&el.dataset.show===active.dataset.show);
+      (target||field).focus({preventScroll:true});
+    }
   }
   function save(title,eps,location){
     if(stopped)return;
@@ -238,6 +301,13 @@ window.findShow=function(host,{added,notify},initialTitle=''){
     if(m.show.value===manualTitle&&!m.episodeTitle.value&&!m.season.value&&!m.episode.value&&!m.year.value)m.show.value='';
     manualTitle='';
   });
+  // Enter goes to the first local result. Only the explicit online action sends a query.
+  field.addEventListener('keydown',ev=>{
+    if(ev.key!=='Enter'||ev.isComposing)return;
+    ev.preventDefault();
+    (matches.querySelector('button,a')||form.querySelector('[type=submit]')).focus();
+  });
+  window.addEventListener('dbchange',refreshLocal);
   form.addEventListener('submit',e=>{e.preventDefault();search(null)});
   details.addEventListener('toggle',()=>{if(details.open)prefill(manualTitle||field.value.trim())});
   manual.addEventListener('submit',e=>{

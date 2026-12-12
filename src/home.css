@@ -307,3 +307,58 @@ button:disabled { cursor: default }
   #stream::before, #bulbs i.lit { forced-color-adjust: none; background: LinkText }
   #bulbs i { border: 1px solid CanvasText }
 }
+#undo { color: #ffda98; margin-left: auto; font-size: .93em }
+@media (max-width: 384px) {
+  .hearth { gap: .62em }
+  #undo { font-size: .88em }
+}
+.hearth:has(#undo:not([hidden])) #lights { gap: .8em }
+@media (max-width: 475px) {
+  .hearth:has(#undo:not([hidden])) { gap: .5em }
+  .hearth:has(#undo:not([hidden])) #bulbs { gap: .4em }
+  .hearth:has(#undo:not([hidden])) #bulbs i:nth-child(n+4) { display: none }
+}
+@media (max-width: 338px), (min-width: 535px) and (max-width: 725px) and (min-aspect-ratio: 11/10) {
+  .hearth:has(#undo:not([hidden])) #bulbs { display: none }
+}
+/* Keep the follow-up controls in reach on short phones. */
+@media (max-width: 534px) and (max-height: 765px) {
+  .heirloom { --diameter: min(94vw, 39svh); --head: 3.25rem; --hit: 44px }
+  #stage { padding-top: 0 }
+  .screening { margin-top: .82em }
+  .picks { margin-top: .27em }
+  .hearth { padding-block: .1em max(.2em, env(safe-area-inset-bottom)) }
+}
+@media (max-width: 340px) and (max-height: 579px) {
+  .heirloom { --diameter: min(94vw, 33svh) }
+}
+#stream[data-kind="options"]::before {
+  width: .8em; height: .8em;
+  clip-path: polygon(24% 0,100% 0,100% 76%,83% 76%,83% 30%,12% 100%,0 88%,70% 17%,24% 17%);
+}
+/* An added show can have an 80-character name and a 90-character title.
+   Keep the handoff visible. Details and assistive text retain both in full. */
+#stage[data-compact] :is(#showName,#episode) {
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; overflow: hidden;
+}
+#stage[data-compact] #showName { width: 100%; letter-spacing: .11em; font-size: .88em }
+#stage[data-compact] #episode { font-size: 1.88em; line-height: 1.09 }
+@media (max-width: 375px) and (max-height: 650px) {
+  #stage[data-compact] #episode { font-size: 1.53em }
+}
+@media (min-width: 535px) and (min-height: 541px) and (max-height: 840px) and (max-aspect-ratio: 11/10) {
+  .heirloom { --diameter: 38svh; --head: 3.5rem; --hit: 44px }
+  #stage { font-size: 1rem; padding: 0 }
+  #stage #episode { font-size: min(7.6vw, 6svh) }
+  .screening { margin-top: .82em }
+  .picks { margin-top: .27em }
+  .hearth { padding-block: .1em max(.2em,env(safe-area-inset-bottom)) }
+}
+@media (min-width: 535px) and (max-height: 345px) {
+  #stage #episode { font-size: 1.52rem }
+  .screening, .picks { margin-top: .14em }
+}
+@media (min-width: 635px) and (max-width: 849px) and (min-height: 841px) and (max-aspect-ratio: 11/10) {
+  .heirloom { --diameter: min(94vw, 44svh) }
+}
