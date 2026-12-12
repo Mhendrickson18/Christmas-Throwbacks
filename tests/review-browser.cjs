@@ -1,0 +1,11 @@
+/* Regenerate after building the portable app. Only the test copy gets test instrumentation. */
+const fs = require('node:fs')
+const path = require('node:path')
+const root = path.resolve(__dirname,'..')
+const app = fs.readFileSync(path.join(root,'Christmas-Throwbacks.html'),'utf8')
+if (!/<head[\s>]/i.test(app)) throw Error('A complete HTML document is required')
+const safe = JSON.stringify(app).replace(/</g, '\\u003c')
+const page = fs.readFileSync(path.join(__dirname,'review-runner.html'),'utf8').replace('/*PAYLOAD*/null',()=>safe)
+const file = path.join(root,'proof','review-browser.html')
+fs.writeFileSync(file,page)
+console.log(file)

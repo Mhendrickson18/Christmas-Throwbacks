@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .vercel/
 .DS_Store
+node_modules/
+Christmas-Throwbacks.html
+proof/

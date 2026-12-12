@@ -1,0 +1,54 @@
+<div class="heirloom">
+  <header class="mast">
+    <div class="wordmark">Christmas Throwbacks</div>
+    <nav aria-label="Collection and settings">
+      <button id="browse" type="button" aria-haspopup="dialog">Browse shows</button>
+      <button id="find" type="button" aria-haspopup="dialog" aria-label="Find a show" title="Find a show">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><path d="m16 16 6 6"/></svg>
+        <span>Find a show</span>
+      </button>
+      <button id="sound" type="button" aria-label="Sound" aria-pressed="true" aria-haspopup="dialog" title="Music and sound">
+        <svg viewBox="0 0 28 24" aria-hidden="true">
+          <path d="M7 8H2Q1 8 1 9V15Q1 16 2 16H7L13 21.5Q14 22 14 21V3Q14 2 13 2.5ZM7 8V16"/>
+          <path class="waves" d="M18.5 8Q22 12 18.5 16M23 3.5Q30 12 23 20.5"/>
+          <path class="quiet" d="m19 8 7 8m0-8-7 8"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+  <main class="evening">
+    <button type="button" id="globe" aria-label="Shake the snow globe for another episode">
+      <canvas id="world" width="1200" height="1320" aria-hidden="true"></canvas>
+    </button>
+    <section id="stage" aria-labelledby="episode">
+      <button id="showName" type="button" aria-haspopup="dialog" title="Browse this show">The Office</button>
+      <div aria-live="polite" aria-atomic="true">
+        <h1 id="episode">Christmas Party</h1>
+        <p id="meta">Season 2   ·   Episode 10   ·   2005</p>
+      </div>
+      <div class="screening">
+        <a id="stream" target="_blank" rel="noopener noreferrer">Open on Peacock</a>
+        <button id="watch" type="button" aria-pressed="false">We watched it</button>
+      </div>
+      <div class="picks">
+        <button id="shake" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v5h6M2.4 8.7A9.35 9.35 0 1 1 5 19"/></svg>
+          Shake again
+        </button>
+        <button id="previous" type="button" disabled>Previous pick</button>
+        <button id="more" type="button" aria-label="Episode details and more options" title="Episode details and more options" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><path d="M11 11h1v6m-1.5 0h3M12 7.2v.4" stroke-width="1.7"/></svg>
+        </button>
+      </div>
+    </section>
+  </main>
+  <footer class="hearth">
+    <button type="button" id="ambient" aria-label="Ambient mode" title="Ambient mode">
+      <svg viewBox="0 0 26 24" aria-hidden="true"><path d="M2 9V4h5M19 4h5v5M24 15v5h-5M7 20H2v-5M13 6v12M7.8 9l10.4 6m-10.4 0 10.4-6"/></svg>
+    </button>
+    <output id="lights" aria-live="polite" aria-atomic="true">
+      <span id="bulbs" aria-hidden="true"></span>
+      <span id="count">0 of 49 lights</span>
+    </output>
+  </footer>
+</div>

@@ -1,0 +1,47 @@
+.lookup { margin-inline:auto; max-width:42rem; overflow-wrap:anywhere; padding-block:.4rem 2rem }
+.lookup :is(form,fieldset) { padding:0; margin:0; border:none; min-width:0 }
+.lookup label, .lookup summary, .lookup legend { display:block; color:var(--cream); font-weight:600 }
+.lookup input:not([type=checkbox]) {
+  display:block; width:100%; min-width:0; min-height:48px; margin-top:.35rem;
+  background:#0003; border:1px solid #cbbe9b85; color:var(--cream);
+  border-radius:.42rem; font:inherit; font-size:max(16px,1em); padding:.6em .75em;
+}
+.lookup input::placeholder { color:#cebfaa; opacity:.86 }
+.lookup .queryline { display:flex; align-items:stretch; gap:.6em; margin-top:.38em }
+.lookup .queryline input { margin-top:0 }
+.lookup button { min-height:48px; max-width:100% }
+.lookup button.primary { padding:.68em 1.2em }
+.lookup button:disabled { opacity:.64 }
+.lookup .hint, .lookup .credit, .lookup .version span, .lookup .choice small {
+  display:block; color:var(--muted); font-weight:400; font-size:.9em; margin:.24rem 0 .5rem; line-height:1.45;
+}
+.lookup .hint { margin-top:.6rem }
+.lookup .feedback, .lookup .manualNotice, .lookup .selectionMessage { margin-block:1rem; color:#f3d19d }
+.lookup :is(.feedback,.manualNotice,.selectionMessage,.shelfmatch):empty { display:none }
+.lookup .kicker { color:var(--brass); margin:1.35em 0 .3em; font-size:.84em; letter-spacing:.08em; text-transform:uppercase }
+.lookup .known, .lookup .versionsBack, .lookup .credit a { color:#f4d5a6; text-decoration:underline; text-underline-offset:.2em }
+.lookup .known { margin-inline-end:1.25rem }
+.lookup :is(.version,.choice) {
+  display:flex; align-items:center; gap:.85rem; width:100%; text-align:left; min-height:52px;
+  border-top:1px solid #e0c39a33; padding:.9em .2em; cursor:pointer; border-radius:0;
+}
+.lookup .version { display:block }
+.lookup .version span, .lookup .choice small { margin-bottom:0 }
+.lookup :is(.choice,.version):hover { background:#deb5690b }
+.lookup .choice:has(input:checked) { background:#d6b27910 }
+.lookup .choice input[type=checkbox] { accent-color:#eec384; width:1.2rem; height:1.2rem; margin:.2rem; flex:none }
+.lookup .found h3 { font:400 clamp(1.7rem,4vw,2.4rem)/1.1 var(--serif); margin:.6rem 0 .28rem }
+.lookup .found legend { margin:1.25rem 0 .5rem }
+.lookup .manualEntry { margin-top:1.5em; border-top:1px solid #e0c39a45 }
+.lookup .manualEntry summary { display:list-item; min-height:52px; cursor:pointer; padding-block:1rem; color:#f3d5a7 }
+.lookup .manualForm { display:grid; gap:.85rem; padding-bottom:1rem }
+.lookup .manualForm button { justify-self:start }
+.lookup .numbers { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:.6rem }
+.lookup .numbers label { min-width:0 }
+.lookup .credit { margin-top:1em }
+@media (max-width:420px) {
+  .lookup .numbers { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .lookup .numbers label:last-child { grid-column:span 2 }
+  .lookup .queryline { gap:.48em }
+  .lookup button.primary { padding-inline:.85em }
+}

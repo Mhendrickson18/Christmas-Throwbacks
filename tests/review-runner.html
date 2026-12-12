@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private review · Christmas Throwbacks</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191b1d;color:#f6f4eb;font:13px system-ui}header{display:flex;align-items:center;gap:5px;padding:5px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:#303438;border:1px solid #646565;padding:5px;border-radius:4px}button:hover,[aria-current]{background:#355c4a}
+main{position:relative;overflow:hidden}iframe{display:block;margin:auto;border:none;background:#000;transform-origin:top left;position:absolute}
+body.crop header,body.crop footer{display:none}body.crop main{height:100vh}footer{padding:5px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-height:70vh;overflow:auto}
+dialog{width:min(95vw,1000px);background:#151916;color:#eee;border:1px solid #787872}
+</style>
+<header><span id="sizes"></span><select aria-label="Episode" id="pick"></select>
+<button id="run">Run tests</button><button id="reset">Reset</button><button id="crop">Clean view (Esc)</button>
+<button id="report">Report</button><button id="fault">No canvas</button></header>
+<main><iframe id="scene" allow="fullscreen" title="Christmas Throwbacks test window"></iframe></main>
+<footer id="info" aria-live="polite"></footer>
+<dialog id="results"><button onclick="this.parentElement.close()">Close</button>
+<button id="save">Save JSON</button>
+<pre id="output"></pre></dialog>
+<script>
+'use strict'
+const app=/*PAYLOAD*/null
+const $=s=>document.querySelector(s)
+const sizes=[[320,568],[390,844],[430,932],[768,1024],[1440,900],[1920,1080],[3840,2160]]
+const frame=$('#scene'), win=()=>frame.contentWindow, doc=()=>frame.contentDocument
+const get=id=>doc().getElementById(id)
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const title=id=>get(id)?.textContent.trim()
+let size=4,scale=1,busy=false,log=[],lastMessage=''
+function emit(...args){ log.push(args); $('#output').textContent=log.map(row=>JSON.stringify(row)).join('\n') }
+function status(message){
+  lastMessage=message
+  $('#info').textContent=sizes[size].join(' × ')+' CSS pixels · preview '+Math.round(scale*100)+'% · isolated test storage · '+message
+}
+function adjust(){
+  const [w,h]=sizes[size]
+  const room=document.body.classList.contains('crop')?innerHeight:innerHeight-$('header').offsetHeight-43
+  scale=Math.min(1, Math.max(50,room)/h,innerWidth/w)
+  frame.width=w;frame.height=h
+  frame.style.transform='scale('+scale+')'
+  frame.style.left=Math.floor((innerWidth-w*scale)/2)+'px'
+  $('main').style.height=Math.ceil(scale*h)+'px'
+  Array.from($('#sizes').children).forEach((b,i)=>b.toggleAttribute('aria-current',size===i))
+  status(lastMessage)
+}
+function resize(i){size=i;adjust()}
+function clean(value){document.body.classList.toggle('crop',value);adjust()}
+window.addEventListener('resize',adjust)
+const onkey=e=>{if(e.key==='Escape'&&document.body.classList.contains('crop'))clean(false)}
+window.addEventListener('keydown',onkey)
+$('#crop').onclick=()=>clean(true)
+sizes.forEach(([w,h],i)=>{
+  const button=document.createElement('button')
+  button.textContent=w;button.title=w+' × '+h
+  button.onclick=()=>resize(i)
+  $('#sizes').append(button)
+})
+function isolate(failCanvas){
+  // Same-origin test fixture. Never read or write the actual family history.
+  const data=new Map()
+  const mem={get length(){return data.size},key:i=>Array.from(data.keys())[i]??null,
+    getItem:k=>data.get(String(k))??null, setItem:(k,v)=>data.set(String(k),String(v)),
+    removeItem:k=>data.delete(String(k)),clear:()=>data.clear()}
+  Object.defineProperty(window,'localStorage',{value:mem})
+  if(failCanvas)HTMLCanvasElement.prototype.getContext=()=>null
+  window.testErrors=[]
+  addEventListener('error',e=>testErrors.push(String(e.message)))
+  addEventListener('unhandledrejection',e=>testErrors.push(String(e.reason)))
+}
+async function boot(fault=false){
+  if(!app)throw Error('Build with node tests/review-browser.cjs first')
+  const fragment='<script>('+isolate.toString()+')('+fault+')<\/script>'
+  const ready=new Promise(resolve=>frame.onload=resolve)
+  frame.srcdoc=app.replace(/<head[^>]*>/i,head=>head+fragment)
+  await ready
+  win().addEventListener('keydown',onkey,true)
+  const db=win().db
+  $('#pick').replaceChildren()
+  for (const ep of db?.all??[]){
+    const opt=new Option(ep.show.title+' · '+ep.title,ep.id)
+    $('#pick').append(opt)
+  }
+  $('#pick').value=db?.pick?.id??''
+  adjust()
+  status((fault?'Canvas disabled. ':'')+(title('episode')??'No episode')+' · '+(win().testErrors?.join(' | ')||'Ready'))
+}
+$('#pick').onchange=e=>win().db.select(e.target.value)
+$('#reset').onclick=()=>{if(!busy) boot()}
+$('#fault').onclick=()=>{if(!busy) boot(true)}
+$('#report').onclick=()=>$('#results').showModal()
+$('#save').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}))
+  link.download='review-measurements.json';link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+function metrics(){
+  const [w,h]=sizes[size]
+  const rects={},issues=[]
+  for(const id of ['browse','find','sound','globe','showName','episode','meta','stream','watch','shake','previous','more','lights','ambient']){
+    const el=get(id)
+    if(!el) {issues.push('missing '+id);continue}
+    const {x,y,width,height}=el.getBoundingClientRect()
+    rects[id]=[x,y,width,height,parseFloat(win().getComputedStyle(el).fontSize)].map(Math.round)
+    if(!width||!height)issues.push('hidden '+id)
+    if(x< -1||x+width>w+1||y< -1||y+height>h+1)issues.push('out of frame '+id)
+    if(el.scrollWidth>el.clientWidth+2&&el.clientWidth)issues.push('content wider '+id)
+    if(['stream','watch','shake','globe','browse','find'].includes(id)&&width&&height){
+      const hit=doc().elementFromPoint(x+width/2,y+height/2)
+      if(!hit||!el.contains(hit))issues.push('obscured '+id)
+    }
+  }
+  return {viewport:[win().innerWidth,win().innerHeight],fit:scale,scroll:[doc().documentElement.scrollWidth,doc().documentElement.scrollHeight],issues,rects}
+}
+async function frames(ms){
+  const stamps=[]
+  await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(Error('No animation frame before timeout')),ms+5000)
+    function sample(t){
+      stamps.push(t)
+      if(t-stamps[0]<ms)win().requestAnimationFrame(sample)
+      else{ clearTimeout(timeout);resolve() }
+    }
+    win().requestAnimationFrame(sample)
+  })
+  const times=stamps.slice(1).map((v,i)=>v-stamps[i]).sort((a,b)=>a-b)
+  return {ms:Math.round(stamps.at(-1)-stamps[0]),callbacks:times.length,
+    callbackHz:Math.round(1000*times.length/(stamps.at(-1)-stamps[0])),
+    p95ms:+times[Math.floor(times.length*.95)].toFixed(2),maxMs:+times.at(-1).toFixed(2)}
+}
+function picture(){
+  const canvas=get('world'),result=doc().createElement('canvas')
+  result.width=72;result.height=80
+  const ctx=result.getContext('2d')
+  ctx.drawImage(canvas,0,0,72,80)
+  const px=ctx.getImageData(0,0,72,80).data
+  let code=1,solid=0
+  for(let i=0;i<px.length;i++){
+    code=(Math.imul(code,31)+px[i])|0
+    if((i&3)===3&&px[i]>64)solid++
+  }
+  return {hash:code,coverage:Math.round(100*solid/5760)}
+}
+async function run(){
+  if(busy)return
+  busy=true;log=[]
+  try{
+    resize(4);await boot()
+    const db=win().db
+    if(!db?.pick)throw Error('No initial selection')
+    emit('Environment',navigator.userAgent,devicePixelRatio,'Reduced motion',win().matchMedia('(prefers-reduced-motion: reduce)').matches)
+    emit('Method','Browser. Scripted DOM activation. Test storage. rAF callback frequency measures browser scheduling, not canvas paints, audio or device performance.')
+    let failures=0
+    const check=(name,value)=>{emit(value?'PASS':'FAIL',name);if(!value)failures++}
+    const initial=db.pick.id
+    await doc().fonts?.ready
+    check('Opening pick',initial==='the-office-2-10')
+    check('Collection',db.shows.length===9&&db.all.reduce((n,e)=>n+e.n,0)===49)
+    for(let i=0;i<sizes.length;i++){
+      resize(i);status('Measuring viewport');await wait(290)
+      emit('Geometry',metrics())
+    }
+    resize(4);await wait(410)
+    status('Checking initial motion')
+    emit('Before shake',picture())
+    emit('Idle callback sample',await frames(1300))
+    const start=performance.now()
+    get('shake').click()
+    emit('Shake handler ms',Math.round(performance.now()-start))
+    emit('Shake callback sample',await frames(1800))
+    check('Shake selects a different episode',db.pick.id!==initial)
+    get('previous').click();await wait(330)
+    check('Previous restores selection',db.pick.id===initial&&title('episode').includes('Christmas Party'))
+    const twice=db.all.find(e=>e.n===2)
+    db.select(twice.id);await wait(120)
+    get('watch').click();await wait(60)
+    check('Mark double',db.watched(twice.id)&&/\b2\b/.test(title('count')))
+    get('watch').click();await wait(60)
+    check('Undo double',!db.watched(twice.id)&&/\b0\b/.test(title('count')))
+    const state=()=>[db.pick.id,db.previous?.id,db.all.filter(e=>db.watched(e.id)).map(e=>e.id)].join('|')
+    const before=state()
+    get('ambient').click();await wait(400)
+    check('Ambient starts',doc().body.classList.contains('ambient'))
+    win().dispatchEvent(new win().KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+    await wait(120)
+    check('Ambient preserves state',before===state())
+    if(doc().body.classList.contains('ambient'))get('ambient').click()
+    for(const sh of db.shows){
+      status('Inspecting '+sh.title)
+      db.select(sh.list[0].id);await wait(1050)
+      const image=picture()
+      emit('World',sh.id,title('episode'),image)
+      check(sh.title+' nonempty canvas and expected title',image.coverage>30&&title('episode').replaceAll('’',"'")===sh.list[0].title.replaceAll('’',"'"))
+    }
+    for(const [i,ep] of db.all.entries()){
+      status('Checking episode '+(i+1)+' of '+db.all.length)
+      db.select(ep.id);await wait(75)
+      if(!get('stream').href||!title('episode')||!win().details?.[ep.id])emit('REVIEW',ep.id,'missing link, title or detail')
+    }
+    db.select(initial);await wait(600)
+    if(win().makePicture){
+      for(const ep of [db.pick,{id:'c-stress-1-1',title:'W'.repeat(90),show:{id:'c-stress',title:'W'.repeat(80),custom:true},s:1,e:1,n:1,year:2026}]){
+        status('Validating exported picture')
+        try{
+          const file=await win().makePicture(ep)
+          const image=await createImageBitmap(file)
+          emit('Picture',ep.id,file.type,file.size,image.width,image.height)
+          check('Saved PNG dimensions '+ep.id,file.type==='image/png'&&image.width===1080&&image.height===1350)
+          image.close()
+        }catch(e){emit('Picture error',String(e));check('Picture export '+ep.id,false)}
+      }
+    }else emit('REVIEW','No makePicture API found')
+    emit('Browser errors',win().testErrors)
+    check('No caught runtime errors',win().testErrors.length===0)
+    status('Completed with '+failures+' failed assertions. Inspect geometry and world images separately.')
+    emit('Summary',lastMessage)
+  }catch(e){emit('ERROR',String(e),win()?.testErrors);status('Stopped at '+e)}
+  finally{
+    busy=false;$('#results').showModal()
+  }
+}
+$('#run').onclick=run
+const mode=location.hash.slice(1)
+const preset=sizes.findIndex(([w])=>w===Number(mode))
+resize(preset<0?4:preset)
+if(preset>=0)clean(true)
+if(mode==='run')run()
+else boot(mode==='fault').catch(e=>status(String(e)))
+</script>
+</html>
