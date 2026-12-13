@@ -9,6 +9,7 @@ window.createFilters=function({$,panel,esc,notify}){
   if(!db.pool().length)notify(db.all.length?'No matching picks. Change filters or include watched episodes.':'Add a show to your rotation in Browse shows.')
   else $('stream').focus({preventScroll:true})
  }
+ const reset=()=>apply()
  function open(){
   const f=db.filters
   const flag=(name,title)=>'<label><input type="checkbox" name="'+name+'" '+(f[name]?'checked':'')+'>'+title+'</label>'
@@ -51,7 +52,7 @@ window.createFilters=function({$,panel,esc,notify}){
   }
   host.onchange=preview
   $('filterForm').onsubmit=ev=>{ev.preventDefault();if(!$('applyFilters').disabled)apply(read())}
-  $('clearFilters').onclick=()=>apply()
+  $('clearFilters').onclick=reset
   preview()
  }
  function draw(){
@@ -61,8 +62,13 @@ window.createFilters=function({$,panel,esc,notify}){
   $('filterCount').textContent=total?String(total):''
   $('filters').setAttribute('aria-label','Filters'+(total?' · '+total+' active':'')+' · My Streamers · '+label(n,f))
   $('filters').classList.toggle('active',!!total)
+  // Swap controls only if clearing filters can restore a pick.
+  const exhausted=!n&&total>0&&db.all.length>0
+  $('resetFilters').hidden=!exhausted
+  $('shake').hidden=exhausted
   $('shake').disabled=!n
  }
  $('filters').onclick=open
+ $('resetFilters').onclick=reset
  return {open,draw}
 }

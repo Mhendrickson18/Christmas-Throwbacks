@@ -340,7 +340,10 @@ $('shake').onclick=shake
 $('previous').onclick=()=>{
  if(canSkip())return skip()
  const restoreFocus=document.activeElement===$('previous')
- if(db.back()&&restoreFocus&&$('previous').hidden)$('shake').focus({preventScroll:true})
+ if(db.back()&&restoreFocus&&$('previous').hidden){
+  const next=$('shake').hidden?$('resetFilters'):$('shake')
+  next.focus({preventScroll:true})
+ }
 }
 $('partAction').onclick=switchPart
 function mark(e,on,part){

@@ -164,6 +164,7 @@ button:disabled { cursor: default }
 .picks { margin-top: .75em; gap: 2em }
 #shake { gap: .62em; letter-spacing: inherit }
 #shake svg { width: 1.5em; stroke-width: 1.25 }
+#resetFilters { color: #ffda98; font-weight: 550; text-decoration: underline; text-underline-offset: .2em }
 #previous, #more, #ambient { color: var(--muted) }
 #previous:disabled, #shake:disabled { color: #b5a78f }
 #more { margin-left: auto; margin-right: -.28em }
@@ -885,6 +886,7 @@ body:has(dialog[open]){overflow:hidden}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v5h6M2.4 8.7A9.35 9.35 0 1 1 5 19"/></svg>
           Shake again
         </button>
+        <button id="resetFilters" type="button" hidden>Reset filters</button>
         <button id="previous" type="button" aria-keyshortcuts="ArrowLeft" hidden disabled>Previous pick</button>
         <button id="partAction" type="button" hidden></button>
         <button id="more" type="button" aria-label="Episode details and more options" title="Episode details and more options" aria-haspopup="dialog">
@@ -4731,6 +4733,7 @@ window.createFilters=function({$,panel,esc,notify}){
   if(!db.pool().length)notify(db.all.length?'No matching picks. Change filters or include watched episodes.':'Add a show to your rotation in Browse shows.')
   else $('stream').focus({preventScroll:true})
  }
+ const reset=()=>apply()
  function open(){
   const f=db.filters
   const flag=(name,title)=>'<label><input type="checkbox" name="'+name+'" '+(f[name]?'checked':'')+'>'+title+'</label>'
@@ -4773,7 +4776,7 @@ window.createFilters=function({$,panel,esc,notify}){
   }
   host.onchange=preview
   $('filterForm').onsubmit=ev=>{ev.preventDefault();if(!$('applyFilters').disabled)apply(read())}
-  $('clearFilters').onclick=()=>apply()
+  $('clearFilters').onclick=reset
   preview()
  }
  function draw(){
@@ -4783,9 +4786,14 @@ window.createFilters=function({$,panel,esc,notify}){
   $('filterCount').textContent=total?String(total):''
   $('filters').setAttribute('aria-label','Filters'+(total?' · '+total+' active':'')+' · My Streamers · '+label(n,f))
   $('filters').classList.toggle('active',!!total)
+  // Swap controls only if clearing filters can restore a pick.
+  const exhausted=!n&&total>0&&db.all.length>0
+  $('resetFilters').hidden=!exhausted
+  $('shake').hidden=exhausted
   $('shake').disabled=!n
  }
  $('filters').onclick=open
+ $('resetFilters').onclick=reset
  return {open,draw}
 }
 
@@ -5944,7 +5952,10 @@ $('shake').onclick=shake
 $('previous').onclick=()=>{
  if(canSkip())return skip()
  const restoreFocus=document.activeElement===$('previous')
- if(db.back()&&restoreFocus&&$('previous').hidden)$('shake').focus({preventScroll:true})
+ if(db.back()&&restoreFocus&&$('previous').hidden){
+  const next=$('shake').hidden?$('resetFilters'):$('shake')
+  next.focus({preventScroll:true})
+ }
 }
 $('partAction').onclick=switchPart
 function mark(e,on,part){

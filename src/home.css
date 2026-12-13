@@ -143,6 +143,7 @@ button:disabled { cursor: default }
 .picks { margin-top: .75em; gap: 2em }
 #shake { gap: .62em; letter-spacing: inherit }
 #shake svg { width: 1.5em; stroke-width: 1.25 }
+#resetFilters { color: #ffda98; font-weight: 550; text-decoration: underline; text-underline-offset: .2em }
 #previous, #more, #ambient { color: var(--muted) }
 #previous:disabled, #shake:disabled { color: #b5a78f }
 #more { margin-left: auto; margin-right: -.28em }

@@ -15,7 +15,7 @@ def verify(page):
             return {controls:visible.length, above:actions.every(r => r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight)}
         }""")
         assert bounds['controls'] <= 9 and bounds['above'], bounds
-        assert page.is_hidden('#previous') and page.is_hidden('#filterCount')
+        assert page.is_hidden('#previous') and page.is_hidden('#filterCount') and page.is_hidden('#resetFilters')
     initial = page.get_attribute("#stream", "data-episode")
     page.click("#shake")
     assert page.get_attribute("#stream", "data-episode") != initial
@@ -111,13 +111,28 @@ def verify(page):
     page.check('input[value="netflix"]')
     page.click("#applyFilters")
     assert page.evaluate("db.pool().length === 1")
+    last = page.get_attribute("#stream", "data-episode")
+    assert page.is_visible("#shake") and page.is_hidden("#resetFilters")
     page.click("#watch")
-    assert page.inner_text("#filterCount") == "2" and page.is_disabled("#shake")
+    assert page.inner_text("#filterCount") == "2" and page.is_hidden("#shake")
+    assert page.is_visible("#resetFilters") and page.inner_text("#resetFilters") == "Reset filters"
+    assert not page.is_visible("#sheet")
+    page.tap("#resetFilters")
+    assert page.is_hidden("#resetFilters") and page.is_visible("#shake") and page.is_enabled("#shake")
+    assert page.is_hidden("#filterCount") and page.is_hidden("#sheet")
+    assert page.evaluate("""id => db.watched(id) && db.pool().includes(db.pick) &&
+        !db.filters.vibes.length && !db.filters.services.length && !cheer.active() &&
+        stream.dataset.episode === db.pick.id && document.activeElement === stream""", last)
+    # Reload with a saved filter that now has zero eligible picks.
+    page.evaluate("db.setFilters({...db.filters,vibes:['Animated'],services:['netflix']})")
+    page.reload()
+    assert page.is_visible("#resetFilters") and page.is_hidden("#shake")
     page.click("#filters")
     assert page.is_visible("#clearFilters") and page.inner_text("#clearFilters") == "Reset filters"
-    page.click("#clearFilters")
-    assert page.evaluate("!db.filters.vibes.length && db.pool().includes(db.pick)")
-    print("PASS incompatible choices and exhausted filters both recover through the filter panel")
+    page.keyboard.press("Escape")
+    page.tap("#resetFilters")
+    assert page.evaluate("!db.filters.vibes.length && db.pool().includes(db.pick) && !sheet.open")
+    print("PASS incompatible choices in Filters and one-tap picker reset after exhaustion and reload")
 
 
 if __name__ == "__main__":
