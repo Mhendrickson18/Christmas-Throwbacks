@@ -37,17 +37,41 @@ test('Cheer, favorites, service and precision shift the odds while even an unkno
     assert.deepEqual(chances({rows,affinity:ep=>ep.id==='a'?invalid:1},20),[10,10])
 })
 
-test('Recent series and refill rejections are discouraged without excluding the only remaining option',()=>{
+test('A favorite with preferred service and exact cheer still yields to another show',()=>{
+  const current=story('one','doctor-who'),previous=story('two','doctor-who')
+  const rows=[story('third','doctor-who'),story('other')]
+  const input={rows,current,favorites:new Set(['doctor-who']),
+    affinity:ep=>ep.id==='other' ? .18 : 1,
+    link:ep=>ep.id==='other'?undefined:{level:1,verified:true,preferred:true}}
+  assert.deepEqual(chances(input),[0,1200])
+  assert.deepEqual(chances({...input,previous,offered:['other','third','one']}),[0,1200])
+  assert.equal(pick(input).next,rows[1])
+})
+
+test('A refill still discounts dismissed cards, and a lone series can advance',()=>{
   const current=story('one','series'),previous=story('two','series')
-  const rows=[story('third','series'),story('other')]
-  const once=chances({rows,current})
-  const twice=chances({rows,current,previous})
-  assert(once[0]<once[1]&&twice[0]<once[0]&&twice[0]>0)
+  const rows=[story('third'),story('other')]
   const refill=chances({rows,current,offered:['other','third','one']})
-  assert(refill[0]<once[0])
+  assert(refill[0]>0&&refill[0]<refill[1])
   assert.equal(pick({rows:[current,previous],current,previous,offered:['two','one']},()=>0).next,previous)
   assert.equal(pick({rows:[current],current},()=>0),null)
   assert.equal(pick({rows:[]},()=>0),null)
+})
+
+test('Save enough alternatives to separate a large series all the way to the final card',()=>{
+  for(const gap of [1,2]){
+    const rows=Array.from({length:gap*3},(_,i)=>story('other'+i))
+    for(let i=0;i<4;i++)rows.push(story('ep'+i,'doctor-who'))
+    const offered=[],history=[]
+    while(offered.length<rows.length){
+      const {next}=pick({rows,offered,current:history.at(-1),previous:history.at(-2),
+        affinity:e=>e.show.id==='doctor-who' ? .001 : 1},()=>0)
+      assert.equal(next.show.id==='doctor-who',offered.length%(gap+1)===0)
+      offered.push(next.id)
+      history.push(next)
+    }
+    assert.equal(new Set(offered).size,rows.length)
+  }
 })
 
 test('A seeded pass never repeats, ignores dismissed cards and completes fresh choices before reruns',()=>{
