@@ -46,3 +46,7 @@
  .moodHeading{margin:.45rem 0}
  #sheet #tuningHint{margin-top:.5rem}
 }
+@media (pointer:coarse), (max-width:849px) {
+  .tuning:has(#rule:not([hidden])) { margin-block:0 }
+  .tuning:has(#rule:not([hidden])) :is(#tune,#rule) { min-height:44px }
+}

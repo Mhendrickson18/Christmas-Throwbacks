@@ -74,7 +74,6 @@ def excerpt_fallback(browser):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(6500)
     page.goto(origin)
-    first = page.inner_text("#episode")
     before = page.evaluate("collection()")
     assert page.evaluate("meters.length===0 && jazz.state==='muted' && !jazz.explicitMute")
     page.tap("#sound")
@@ -90,6 +89,8 @@ def excerpt_fallback(browser):
     page.tap("#musicOn")
     page.wait_for_function("meters.at(-1).context.state==='suspended'")
     page.reload()
+    # Each reload picks a fresh episode. Music must leave that pick alone.
+    first = page.evaluate("db.pick.id")
     page.tap("#sound")
     assert page.evaluate("jazz.explicitMute && !jazz.enabled && meters.length===0")
     assert not page.locator("#effects").is_checked()
@@ -99,7 +100,7 @@ def excerpt_fallback(browser):
     page.wait_for_function("!jazz.level && !jazz.playing && !hasMusic()")
     page.tap("#musicPlay")
     page.wait_for_function("jazz.playing && hasMusic() && jazz.level>0")
-    assert page.inner_text("#episode") == first
+    assert page.evaluate("db.pick.id") == first
     print("PASS saved mute, explicit unmute, zero volume and Play music")
     page.tap("button[data-do=close]")
     with page.expect_popup() as popup:
@@ -108,12 +109,13 @@ def excerpt_fallback(browser):
     page.bring_to_front()
     page.tap("#sound")
     page.wait_for_function("jazz.playing && hasMusic()")
-    assert page.inner_text("#episode") == first
+    assert page.evaluate("db.pick.id") == first
     assert page.evaluate("!db.watched(db.pick.id)")
     page.reload()
+    first = page.evaluate("db.pick.id")
     page.tap("#globe")
     page.wait_for_function("jazz.playing && hasMusic()")
-    assert page.inner_text("#episode") != first
+    assert page.evaluate("db.pick.id") != first
     assert not errors, errors
     print("PASS reopen after provider handoff, first shake still starts music")
     context.close()
@@ -149,7 +151,6 @@ def recording(browser, *, device=False):
     page.on("request", lambda r: downloads.append(r.url) if urlsplit(r.url).path.endswith(".mp3") else None)
     page.set_default_timeout(12000)
     page.goto(origin)
-    first = page.inner_text("#episode")
     before = page.evaluate("collection()")
     assert not downloads and page.evaluate("!tracks[0].src && jazz.state==='muted'")
     assert page.get_attribute("#sound", "data-muted") == "true"
@@ -195,13 +196,15 @@ def recording(browser, *, device=False):
     page.tap("#musicOn")
     page.wait_for_function("tracks[0].paused && !jazz.enabled")
     page.reload()
+    # Each reload picks a fresh episode. Music must leave that pick alone.
+    first = page.evaluate("db.pick.id")
     page.tap("#sound")
     assert page.evaluate("!tracks[0].src && !jazz.enabled && jazz.explicitMute")
     if not device:
         assert page.evaluate("Math.abs(jazz.level-.61)<.001")
     page.tap("#musicOn")
     page.wait_for_function("isPlaying()")
-    assert page.inner_text("#episode") == first
+    assert page.evaluate("db.pick.id") == first
     page.tap("button[data-do=close]")
     with page.expect_popup() as popup:
         page.tap("#stream")
@@ -210,15 +213,16 @@ def recording(browser, *, device=False):
     page.bring_to_front()
     page.tap("#sound")
     page.wait_for_function("isPlaying()")
-    assert page.inner_text("#episode") == first
+    assert page.evaluate("db.pick.id") == first
     assert page.evaluate("!db.watched(db.pick.id)")
     page.reload()
+    first = page.evaluate("db.pick.id")
     assert page.evaluate("jazz.state==='paused' && !tracks[0].src")
     page.tap("#globe")
     page.wait_for_function("isPlaying()")
     if not device:
         page.wait_for_function("meters.length===1 && meters[0].context.state==='running'")
-    assert page.inner_text("#episode") != first
+    assert page.evaluate("db.pick.id") != first
     assert not errors, errors
     print("PASS native playback, restart, mute, provider handoff, shake",
           "(no Web Audio, hardware volume)" if device else "(standard)")

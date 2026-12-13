@@ -2,37 +2,63 @@
 // titles, query parameters or prior navigation are copied into it.
 window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
  const {lights,encode,unpack}=window.season
- const bulbs=$('bulbs'),tip=$('bulbName')
+ const compact=matchMedia('(pointer: coarse), (max-width: 849px)')
+ const ratio=bits=>bits.size+' / '+lights.length
+ const description=bits=>'Season progress · '+bits.size+' of '+lights.length+' lights watched'
  const title=({id,part})=>{
   const e=byId(id)
   return e.show.title+' · '+e.title+(e.n===2?' · Part '+part:'')
  }
  let signature=''
  function draw(){
-  const bits=db.lightBits(),count=bits.size+' of '+lights.length+' lights'
-  $('count').textContent=count
-  $('lights').toggleAttribute('data-empty',!bits.size)
-  $('emptyLights').hidden=!!bits.size
-  $('emptyLights').textContent=count
-  $('lights').setAttribute('aria-label',count+' · Season progress')
-  const key=[...bits].join(',')+'/'
+  const bits=db.lightBits(),count=ratio(bits)
+  if($('count').textContent!==count)$('count').textContent=count
+  const key=[...bits].join(',')+'/'+compact.matches
   if(key===signature)return
   signature=key
-  tip.hidden=true
-  fill(bulbs,tip,bits)
+  $('lights').toggleAttribute('data-empty',!bits.size)
+  $('emptyLights').hidden=!!bits.size
+  if(!bits.size)$('emptyLights').textContent='Season progress · '+count
+  $('lights').setAttribute('aria-label',description(bits))
+  fill($('bulbs'),$('bulbName'),bits)
+  if($('collectionBulbs'))fill($('collectionBulbs'),$('collectionHint'),bits)
  }
  function fill(strip,hint,bits=db.lightBits()){
+  // On phones the entire string is a second hit area for the progress
+  // button. The Lit list provides full-size targets for individual jumps.
+  const home=strip.id==='bulbs'
+  const trigger=home?$('lights'):$('sheet').querySelector('[data-do="progress"]')
+  if(!home){
+   trigger.id='collectionProgress'
+   trigger.textContent='Season progress · '+ratio(bits)
+   trigger.setAttribute('aria-label',description(bits))
+  }
+  hint.hidden=true
+  if(compact.matches!==(strip instanceof HTMLLabelElement)){
+   const next=document.createElement(compact.matches?'label':'div')
+   next.id=strip.id
+   next.className=strip.className
+   if(next instanceof HTMLLabelElement){
+    next.htmlFor=trigger.id
+    next.setAttribute('aria-hidden','true')
+   }else{
+    next.setAttribute('role','group')
+    next.setAttribute('aria-label','Season lights')
+   }
+   strip.replaceWith(next)
+   strip=next
+  }
   strip.style.setProperty('--bulbs',lights.length)
   strip.style.setProperty('--half',Math.ceil(lights.length/2))
   strip.style.setProperty('--third',Math.ceil(lights.length/3))
   let cursor=0
   strip.replaceChildren(...lights.map(row=>{
    const lit=bits.has(row.bit)
-   const el=document.createElement(lit?'button':'i')
-   if(lit){
-    el.setAttribute('type','button')
+   const el=document.createElement(lit&&!compact.matches?'button':'i')
+   if(lit)el.className='lit'
+   if(el instanceof HTMLButtonElement){
+    el.type='button'
     el.tabIndex=cursor++===0?0:-1
-    el.className='lit'
     el.setAttribute('aria-label','Open '+title(row))
     el.onclick=()=>{hint.hidden=true;jump(row)}
     el.onpointerenter=el.onfocus=()=>{
@@ -89,7 +115,8 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
      (ep.n===2?' · Part '+row.part:'')+'</span><small>'+row.runtime+'m</small></button>'
    }).join('')||(lit?'<p>No lights yet. Mark an episode watched to light the first one.</p>':'<p>All '+lights.length+' lights are shining!</p>'))+'</div>','')
   host.dataset.list=lit?'lit':'unlit'
-  if(tab!==undefined)host.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  const selected=host.querySelector('.switches [aria-pressed=true]')
+  if(tab!==undefined&&selected instanceof HTMLButtonElement)selected.focus({preventScroll:true})
  }
  function reset(){
   const rev=db.revision
@@ -134,7 +161,11 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   finishImport(clear)
   return true
  }
- $('lights').onclick=()=>progress()
+ compact.addEventListener('change',draw)
+ $('lights').onclick=()=>{
+  if(!$('lights').offsetWidth)$('emptyLights').focus({preventScroll:true})
+  progress()
+ }
  return {draw,fill,progress,importLink,actions:{
   progress:()=>progress(),lit:()=>progress(true),unlit:()=>progress(false),
   light:id=>jump(lights[Number(id)]),sync:share,seasonReset:reset

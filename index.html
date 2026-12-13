@@ -94,7 +94,9 @@ button:disabled { cursor: default }
   .mast #notice[hidden]~nav #sound span { display: inline }
 }
 #sound svg { width: 1.72em }
-#sound[data-muted="true"] .waves, #sound[data-muted="false"] .quiet { display: none }
+#sound :is(.waves,.paused,.starting), #sound:is([data-state=playing],[data-state=paused],[data-state=starting]) .quiet { display: none }
+#sound[data-state=playing] .waves, #sound[data-state=paused] .paused, #sound[data-state=starting] .starting { display: inline }
+#sound .paused, #sound .starting { stroke-width: 2.5 }
 .evening {
   display: flex; align-items: center;
   min-height: max(26rem, 100vh);
@@ -250,7 +252,11 @@ button:disabled { cursor: default }
 #filters { gap: .54em; justify-self: start }
 #filters #pool { color: var(--muted); font-weight: 400; border-left: 1px solid #bda47e7a; padding-left: .65em }
 #filters.active svg { filter: drop-shadow(0 0 .23rem #fa7f1d) }
-#lights { grid-column: 4; justify-self: end; gap: .15em; text-shadow: 0 2px 6px #130a05 }
+#lights { grid-column: 4; justify-self: end; gap: .28em; text-shadow: 0 2px 6px #130a05 }
+.progressLabel { white-space: nowrap }
+#count { white-space: nowrap; font-variant-numeric: tabular-nums; color: #ffda98 }
+.mast nav button, .hearth button:not(.lit) { min-block-size: max(44px,var(--hit)); min-inline-size: max(44px,var(--hit)) }
+#bulbs[for], #collectionBulbs[for] { cursor: pointer; min-height: 44px; touch-action: manipulation }
 #lights svg { width: .95em }
 #ambient { margin-left: -.5em }
 #bulbs {
@@ -370,6 +376,7 @@ button:disabled { cursor: default }
   #filters { gap: .42em }
   #filters #pool { display: none }
   #ambient { margin-left: -.68em }
+  #lights svg { display: none }
 }
 @media (max-width: 635px) {
   .wordmark { max-width: 5.1em }
@@ -385,6 +392,10 @@ button:disabled { cursor: default }
   .screening, .picks { gap: .7em }
   .hearth { font-size: .82rem }
 }
+@media (max-width: 355px) {
+  #lights { flex-direction: column; gap: 0; align-items: end }
+  .progressLabel span { display: none }
+}
 @media (max-height: 725px) and (max-width: 534px) {
   .heirloom { --head: 3rem }
   #stage { padding: 0; font-size: .93rem }
@@ -396,12 +407,18 @@ button:disabled { cursor: default }
   #stage .screening { margin-top: .48em }
   #stage .picks { margin-top: 0 }
   #bulbs > * { height: 11px }
-  .hearth { padding-top: 0 }
+  .hearth { padding-block: 0 env(safe-area-inset-bottom) }
 }
 @media (max-width: 355px) {
+  #stream { padding-block: .22em }
   #sheet .episodeHook, #decision .episodeHook { font-size: .925rem; line-height: 1.22 }
   #decision .episodeVibes { gap: .16rem }
   #decision .episodeVibes > span { padding-inline: .35em }
+}
+/* Leave room for the extra Undo row on short, two-part cards. */
+@media (max-width: 355px) and (max-height: 600px) {
+  #stage:has(#partAction:not([hidden])) #showLabel { margin-block: 0 }
+  #stage:has(#partAction:not([hidden])) #meta { margin-top: 0 }
 }
 /* Landscape phones use the two-column composition. */
 @media (min-width: 535px) and (max-height: 615px), (min-width: 535px) and (max-width: 849px) and (min-aspect-ratio: 11/10) {
@@ -430,11 +447,20 @@ button:disabled { cursor: default }
   #episode[data-size] { font-size: 1.22rem }
   #stage { font-size: .8rem }
   #hook { max-width: 100% }
+  .picks:has(#partAction:not([hidden])) { flex-wrap: nowrap; gap: .32em }
   #vibes { margin: 0 }
   #bulbs > * { height: 11px }
 }
 @media (forced-colors: active) {
   #bulbs .lit::after { forced-color-adjust: none; background: LinkText }
+}
+/* Keep the progress hit area out of the picks on short landscape screens. */
+@media (min-width: 535px) and (max-height: 460px) {
+  .heirloom:has(#bulbs[for]) .evening { padding-bottom: calc(44px + env(safe-area-inset-bottom)) }
+  .hearth:has(#bulbs[for]) { grid-template-columns: auto auto minmax(0,1fr) auto; column-gap: .6em }
+  #bulbs[for] { grid-area: 1 / 3; --columns: var(--third) }
+  #bulbs[for] > i { height: 14px }
+  #bulbs[for] > i::after { width: min(5px, 85%) }
 }
 
 body:has(dialog[open]){overflow:hidden}
@@ -449,7 +475,7 @@ body:has(dialog[open]){overflow:hidden}
 #sheet p{max-width:64ch;color:#e4d8c3;line-height:1.55}
 #sheet article{margin-top:1.6rem;padding-top:1.5rem;border-top:1px solid #dbbd8338}
 #sheet small,.clue{color:var(--brass);letter-spacing:.04em}
-#sheet button,#sheet a,#notice button{cursor:pointer;color:inherit;min-height:44px;font:500 .94rem var(--sans);text-decoration:none}
+#sheet button,#sheet a,#notice button{cursor:pointer;color:inherit;min-height:44px;min-width:44px;font:500 .94rem var(--sans);text-decoration:none}
 #sheet .actions>*{display:inline-flex;align-items:center;padding:.6em .25em;text-align:left}
 #sheet #musicFile{display:inline-flex;align-items:center;color:var(--brass);text-decoration:underline;text-underline-offset:.2em}
 #sheet .primary{display:inline-flex;align-items:center;background:var(--cream);color:#10241a;padding:.75em 1em;border-radius:6px;font-weight:650}
@@ -460,7 +486,10 @@ body:has(dialog[open]){overflow:hidden}
 .shelf strong{font-size:clamp(1.2rem,2.45vw,1.7rem);margin:0}
 .shelf img{width:90%;aspect-ratio:10/11;filter:drop-shadow(0 12px 9px #0007)}
 .shelf button:hover img{filter:drop-shadow(0 0 22px #e4953840)}
-#inside>label{display:flex;align-items:center;flex-wrap:wrap;gap:1em;margin:1.5em 0}
+#inside>label:not(.string){display:flex;align-items:center;flex-wrap:wrap;gap:1em;margin:1em 0;min-height:44px}
+#sheet #volume,#sheet #restore{min-height:44px}
+#sheet #volume{margin:0;flex:1 1 8rem}
+#sheet #restore::file-selector-button{min-height:44px}
 #sheet input{accent-color:var(--brass);max-width:100%}
 #sheet input[type=checkbox]{height:20px;width:20px}
 #toast,#message{position:fixed;z-index:8;bottom:3rem;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#f9edd4;color:#11241a;padding:.8em 1em;border-radius:8px;box-shadow:0 5px 32px #0006}
@@ -482,7 +511,13 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:849px),(max-aspect-ratio:11/10){#toast{left:50%;top:23%;max-width:88vw}}
 @media(min-width:535px) and (max-height:540px),(min-width:535px) and (max-width:849px) and (min-aspect-ratio:11/10){#toast{left:24%;max-width:42vw}}
 #message{position:relative;top:auto;bottom:auto;left:0;transform:none;max-width:100%;margin-bottom:.75em}
-@media(max-width:640px){#sheet{width:100%;height:100dvh;max-height:100dvh;max-width:none;border:none;border-radius:0}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.leaf{padding-top:1.3rem}#sheet .rail{font-size:1rem}}
+@media(max-width:640px){
+ #sheet{width:100%;height:100dvh;max-height:100dvh;max-width:none;border:none;border-radius:0;--safe-top:env(safe-area-inset-top)}
+ .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .leaf{padding-top:1.3rem;padding-bottom:max(3rem,env(safe-area-inset-bottom))}
+ #sheet .rail{font-size:1rem;padding-top:calc(.5rem + var(--safe-top))}
+ #sheet .rail,.leaf{padding-inline:max(5%,env(safe-area-inset-left),env(safe-area-inset-right))}
+}
 #sheet .queryline button{flex:none;white-space:nowrap}
 #sheet .queryline input{flex:1 1 0;width:0}
 #sheet .rail button{font-size:1rem}
@@ -501,7 +536,9 @@ body:has(dialog[open]){overflow:hidden}
 #services>div{border-top:1px solid #dbbd8338;justify-content:space-between}
 #services label{min-height:48px;cursor:pointer;flex:1}
 #services button{color:var(--brass)}
-#sheet{scroll-padding-top:4rem}
+#sheet{scroll-padding-top:calc(4rem + var(--safe-top,0px))}
+#sheet[data-page=filters]{scroll-padding-bottom:5rem}
+#sheet[data-page=progress]{scroll-padding-top:calc(7rem + var(--safe-top,0px))}
 #sheet:is([data-page=filters],[data-page=progress],[data-page=import],[data-page=seasonReset]){width:min(100%,36rem)}
 #filterForm label,.seasonRows button{display:flex;align-items:center;gap:.68em;cursor:pointer;min-height:46px}
 #filterForm input{margin:0;flex:none}
@@ -522,9 +559,10 @@ body:has(dialog[open]){overflow:hidden}
 #sheet .filterActions{position:sticky;bottom:0;padding-block:.72em max(.72em,env(safe-area-inset-bottom));background:#091b15;box-shadow:0 -8px 20px #091b15}
 #sheet [disabled]{opacity:.6}
 #sheet[data-page=filters] .leaf{padding-bottom:0}
-#sheet .switches{position:sticky;top:61px;background:#0b211a;border-bottom:1px solid #b18e5060;margin-top:1rem}
+#sheet .switches{position:sticky;top:calc(61px + var(--safe-top,0px));background:#0b211a;border-bottom:1px solid #b18e5060;margin-top:1rem}
+#sheet:has(#notice:not([hidden])) .switches{position:static}
 #sheet .switches [aria-pressed=true]{color:#ffda98;border-bottom:2px solid}
-#shareLink{width:100%;padding:.5em;font-size:1rem}
+#shareLink{width:100%;padding:.5em;font-size:1rem;min-height:44px}
 #sheet .seasonRows button{width:100%;padding:.76em .14em;text-align:left;gap:1em}
 .seasonRows i{width:.58em;flex:none}
 .seasonRows span small{display:block;margin-bottom:.25em}
@@ -592,6 +630,7 @@ body:has(dialog[open]){overflow:hidden}
 .lookup .numbers { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:.6rem }
 .lookup .numbers label { min-width:0 }
 .lookup .credit { margin-top:1em }
+.lookup .credit a { display:inline-flex; align-items:center }
 @media (max-width:420px) {
   .lookup .numbers { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .lookup .numbers label:last-child { grid-column:span 2 }
@@ -599,6 +638,7 @@ body:has(dialog[open]){overflow:hidden}
   .lookup .destination { text-align:left }
   .lookup button.primary { padding-inline:.85em }
 }
+.lookup label[for=findTitle] { display:flex; align-items:center; min-height:44px; cursor:text }
 
 .tuning {display:flex;align-items:center;gap:.7em;margin:.15em 0 0}
 .heirloom #tune,.heirloom #rule {font-size:.78em;min-height:2.65em;color:#f0ca87;gap:.32em}
@@ -647,6 +687,10 @@ body:has(dialog[open]){overflow:hidden}
  #station{font-size:1.25rem}
  .moodHeading{margin:.45rem 0}
  #sheet #tuningHint{margin-top:.5rem}
+}
+@media (pointer:coarse), (max-width:849px) {
+  .tuning:has(#rule:not([hidden])) { margin-block:0 }
+  .tuning:has(#rule:not([hidden])) :is(#tune,#rule) { min-height:44px }
 }
 
 /* A small family court order on warm stationery. */
@@ -803,11 +847,13 @@ body:has(dialog[open]){overflow:hidden}
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><path d="m16 16 6 6"/></svg>
         <span>Find</span>
       </button>
-      <button id="sound" type="button" aria-label="Play music and open sound settings" data-muted="true" aria-haspopup="dialog" title="Play music and open sound settings" aria-keyshortcuts="M">
+      <button id="sound" type="button" aria-label="Music off · Play music and open sound settings" aria-pressed="false" data-muted="true" aria-haspopup="dialog" title="Music off · Play music and open sound settings" aria-keyshortcuts="M">
         <svg viewBox="0 0 28 24" aria-hidden="true">
           <path d="M7 8H2Q1 8 1 9V15Q1 16 2 16H7L13 21.5Q14 22 14 21V3Q14 2 13 2.5ZM7 8V16"/>
           <path class="waves" d="M18.5 8Q22 12 18.5 16M23 3.5Q30 12 23 20.5"/>
           <path class="quiet" d="m19 8 7 8m0-8-7 8"/>
+          <path class="paused" d="M19 8v8m6-8v8"/>
+          <path class="starting" d="M18 12h.6m3 0h.6m3 0h.6"/>
         </svg>
         <span>Music</span>
       </button>
@@ -864,9 +910,10 @@ body:has(dialog[open]){overflow:hidden}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
       <span>Filters</span><span id="filterCount" hidden></span><span id="pool"></span>
     </button>
-    <span id="emptyLights" class="mobileOnly"></span>
+    <span id="emptyLights" class="mobileOnly" role="status" tabindex="-1"></span>
     <button id="lights" type="button" aria-haspopup="dialog" title="Season progress">
-      <span id="count" aria-live="polite" aria-atomic="true">Season progress</span>
+      <span class="progressLabel">Season progress<span aria-hidden="true"> · </span></span>
+      <span id="count" aria-live="polite" aria-atomic="true"></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>
   </footer>
@@ -4747,37 +4794,63 @@ window.createFilters=function({$,panel,esc,notify}){
 // titles, query parameters or prior navigation are copied into it.
 window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
  const {lights,encode,unpack}=window.season
- const bulbs=$('bulbs'),tip=$('bulbName')
+ const compact=matchMedia('(pointer: coarse), (max-width: 849px)')
+ const ratio=bits=>bits.size+' / '+lights.length
+ const description=bits=>'Season progress · '+bits.size+' of '+lights.length+' lights watched'
  const title=({id,part})=>{
   const e=byId(id)
   return e.show.title+' · '+e.title+(e.n===2?' · Part '+part:'')
  }
  let signature=''
  function draw(){
-  const bits=db.lightBits(),count=bits.size+' of '+lights.length+' lights'
-  $('count').textContent=count
-  $('lights').toggleAttribute('data-empty',!bits.size)
-  $('emptyLights').hidden=!!bits.size
-  $('emptyLights').textContent=count
-  $('lights').setAttribute('aria-label',count+' · Season progress')
-  const key=[...bits].join(',')+'/'
+  const bits=db.lightBits(),count=ratio(bits)
+  if($('count').textContent!==count)$('count').textContent=count
+  const key=[...bits].join(',')+'/'+compact.matches
   if(key===signature)return
   signature=key
-  tip.hidden=true
-  fill(bulbs,tip,bits)
+  $('lights').toggleAttribute('data-empty',!bits.size)
+  $('emptyLights').hidden=!!bits.size
+  if(!bits.size)$('emptyLights').textContent='Season progress · '+count
+  $('lights').setAttribute('aria-label',description(bits))
+  fill($('bulbs'),$('bulbName'),bits)
+  if($('collectionBulbs'))fill($('collectionBulbs'),$('collectionHint'),bits)
  }
  function fill(strip,hint,bits=db.lightBits()){
+  // On phones the entire string is a second hit area for the progress
+  // button. The Lit list provides full-size targets for individual jumps.
+  const home=strip.id==='bulbs'
+  const trigger=home?$('lights'):$('sheet').querySelector('[data-do="progress"]')
+  if(!home){
+   trigger.id='collectionProgress'
+   trigger.textContent='Season progress · '+ratio(bits)
+   trigger.setAttribute('aria-label',description(bits))
+  }
+  hint.hidden=true
+  if(compact.matches!==(strip instanceof HTMLLabelElement)){
+   const next=document.createElement(compact.matches?'label':'div')
+   next.id=strip.id
+   next.className=strip.className
+   if(next instanceof HTMLLabelElement){
+    next.htmlFor=trigger.id
+    next.setAttribute('aria-hidden','true')
+   }else{
+    next.setAttribute('role','group')
+    next.setAttribute('aria-label','Season lights')
+   }
+   strip.replaceWith(next)
+   strip=next
+  }
   strip.style.setProperty('--bulbs',lights.length)
   strip.style.setProperty('--half',Math.ceil(lights.length/2))
   strip.style.setProperty('--third',Math.ceil(lights.length/3))
   let cursor=0
   strip.replaceChildren(...lights.map(row=>{
    const lit=bits.has(row.bit)
-   const el=document.createElement(lit?'button':'i')
-   if(lit){
-    el.setAttribute('type','button')
+   const el=document.createElement(lit&&!compact.matches?'button':'i')
+   if(lit)el.className='lit'
+   if(el instanceof HTMLButtonElement){
+    el.type='button'
     el.tabIndex=cursor++===0?0:-1
-    el.className='lit'
     el.setAttribute('aria-label','Open '+title(row))
     el.onclick=()=>{hint.hidden=true;jump(row)}
     el.onpointerenter=el.onfocus=()=>{
@@ -4834,7 +4907,8 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
      (ep.n===2?' · Part '+row.part:'')+'</span><small>'+row.runtime+'m</small></button>'
    }).join('')||(lit?'<p>No lights yet. Mark an episode watched to light the first one.</p>':'<p>All '+lights.length+' lights are shining!</p>'))+'</div>','')
   host.dataset.list=lit?'lit':'unlit'
-  if(tab!==undefined)host.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  const selected=host.querySelector('.switches [aria-pressed=true]')
+  if(tab!==undefined&&selected instanceof HTMLButtonElement)selected.focus({preventScroll:true})
  }
  function reset(){
   const rev=db.revision
@@ -4879,7 +4953,11 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   finishImport(clear)
   return true
  }
- $('lights').onclick=()=>progress()
+ compact.addEventListener('change',draw)
+ $('lights').onclick=()=>{
+  if(!$('lights').offsetWidth)$('emptyLights').focus({preventScroll:true})
+  progress()
+ }
  return {draw,fill,progress,importLink,actions:{
   progress:()=>progress(),lit:()=>progress(true),unlit:()=>progress(false),
   light:id=>jump(lights[Number(id)]),sync:share,seasonReset:reset
@@ -5526,7 +5604,7 @@ window.createCheerPanel=function({$,panel,draw}){
 ;
 (() => {
 'use strict'
-const $=id=>document.getElementById(id), sheet=$('sheet'), globe=createGlobe($('world'))
+const $=id=>document.getElementById(id), sheet=/** @type {HTMLDialogElement} */ ($('sheet')), globe=createGlobe($('world'))
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const byShow=id=>db.shows.find(s=>s.id===id), byId=id=>db.shows.flatMap(s=>s.list).find(e=>e.id===id)
 const total=list=>list.reduce((n,e)=>n+e.n,0)
@@ -5636,18 +5714,20 @@ document.addEventListener('pointerdown',ev=>{
 })
 function sound(){
  const speaker=$('sound')
- const label=({muted:jazz.explicitMute||!jazz.level?'Music muted · Open sound settings':'Play music and open sound settings',
+ const state=jazz.state
+ const label=({muted:jazz.explicitMute||!jazz.level?'Music muted · Open sound settings':'Music off · Play music and open sound settings',
   playing:'Music playing · Open sound settings',starting:'Starting music · Open sound settings',
-  paused:'Play music and open sound settings',unavailable:'Music unavailable · Open sound settings'})[jazz.state]
+  paused:'Music paused · Play music and open sound settings',unavailable:'Music unavailable · Open sound settings'})[state]
  speaker.title=label
  speaker.setAttribute('aria-label',label)
- speaker.dataset.muted=String(!jazz.playing&&!jazz.starting)
- speaker.dataset.state=jazz.state
+ speaker.setAttribute('aria-pressed',String(state==='playing'))
+ speaker.dataset.muted=String(state!=='playing'&&state!=='starting')
+ speaker.dataset.state=state
  if(!jazz.enabled)stopSpeech()
  if($('musicOn')){
   $('musicOn').checked=jazz.enabled
   $('effects').checked=jazz.fx
-  $('volume').value=jazz.level
+  $('volume').value=String(jazz.level)
   $('volume').parentElement.hidden=jazz.deviceVolume
   $('deviceLevel').hidden=!jazz.deviceVolume
   $('musicPlay').disabled=!jazz.available||jazz.starting
@@ -5987,10 +6067,8 @@ function panel(id,title,html='',back='browse',story=null){
 }
 sheet.onclose=()=>{
  if(sheet.open)return
- const fromFind=page==='find'
  moveNotice(mast);release();page=''
  if(afterImport){afterImport();afterImport=null;route()}else hash()
- if(fromFind)$('stream').focus({preventScroll:true})
 }
 sheet.onclick=ev=>{
  const el=ev.target.closest('[data-do]')
@@ -6172,34 +6250,39 @@ function ambient(on){
  document.querySelector('.heirloom').toggleAttribute('inert',on)
  if(!on)($('ambient').offsetWidth?$('ambient'):$('sound')).focus({preventScroll:true})
 }
+const modified=ev=>ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||ev.shiftKey
+const editing=node=>node instanceof HTMLElement&&(node.isContentEditable||
+ !!node.closest('input,textarea,select,[role="textbox"]'))
+const blocked=ev=>document.querySelector('dialog[open]')||editing(ev.target)||editing(document.activeElement)
 let wakeUntil=0
 for(const type of ['pointerdown','keydown','wheel','click','pointermove'])window.addEventListener(type,ev=>{
  if(type==='click'&&performance.now()<wakeUntil){ev.preventDefault();ev.stopImmediatePropagation();wakeUntil=0;return}
  if(type==='pointerdown')wakeUntil=0
  if(!document.body.classList.contains('ambient'))return
+ if(type==='keydown'&&blocked(ev))return
  ev.preventDefault();ev.stopImmediatePropagation();ambient(false)
  if(type==='pointerdown')wakeUntil=performance.now()+750
 },{capture:true,passive:false})
+// Give native dialogs a reliable return target even on browsers that don't
+// focus a button on tap. Navigating within the same sheet keeps its opener.
+document.addEventListener('click',ev=>{
+ if(!(ev.target instanceof Element))return
+ const opener=ev.target.closest('[aria-haspopup="dialog"],[data-do^="court:"],[data-do="showdown"]')
+ if(opener instanceof HTMLElement)opener.focus({preventScroll:true})
+},true)
+
+// Search inputs can consume Escape to clear text. Handle one dismissal per
+// press before nested dialogs' local key handlers stop propagation.
 document.addEventListener('keydown',ev=>{
- if(!(ev.target instanceof HTMLElement)||ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||
-    ev.target.isContentEditable||ev.target.matches('input:not([type=checkbox]),select,textarea'))return
- if(!sheet.open&&!ev.shiftKey){
-  const key=ev.key.toLowerCase()
-  const action=key==='m'?()=>jazz.toggle():key==='w'?()=>$('watch').click():
-   key==='arrowleft'?()=>$('previous').click():
-   key===' '&&!ev.target.closest('button,summary')?shake:null
-  if(action){ev.preventDefault();if(!ev.repeat)action();return}
- }
- if(!ev.defaultPrevented&&ev.key==='Enter'&&ev.target.matches('input[data-service]')){
-  ev.preventDefault();if(!ev.repeat)ev.target.click()
-  return
- }
- if(ev.repeat&&ev.key==='Enter'&&ev.target.matches('button,a')){ev.preventDefault();return}
- if(ev.defaultPrevented||!ev.key.startsWith('Arrow')||ev.target.matches('input:not([type=checkbox]),select,textarea')||ev.metaKey||ev.altKey)return
- if(!sheet.open&&document.activeElement===document.body){
-  ev.preventDefault();$('stream').focus();return
- }
- const nodes=[...(sheet.open?sheet:document.querySelector('.heirloom')).querySelectorAll('button:enabled,a[href],input,summary')].filter(n=>n.tabIndex>=0&&n.getClientRects().length)
+ if(ev.key!=='Escape'||modified(ev))return
+ const top=document.activeElement?.closest('dialog[open]')||[...document.querySelectorAll('dialog[open]')].at(-1)
+ if(!(top instanceof HTMLDialogElement))return
+ ev.preventDefault()
+ if(!ev.repeat)top.close()
+},true)
+
+function navigate(ev,root){
+ const nodes=[...root.querySelectorAll('button:enabled,a[href],input:enabled,summary')].filter(n=>n.tabIndex>=0&&n.getClientRects().length)
  const i=nodes.indexOf(document.activeElement),dir=['ArrowUp','ArrowLeft'].includes(ev.key)?-1:1
  if(nodes.length){
   ev.preventDefault()
@@ -6212,6 +6295,32 @@ document.addEventListener('keydown',ev=>{
   }
   ;(target||nodes[(i+dir+nodes.length)%nodes.length]).focus()
  }
+}
+// Keep TV remote navigation local to the current sheet. Only the service
+// checklist opts into Enter and directional navigation from a form control.
+sheet.addEventListener('keydown',ev=>{
+ const target=ev.target
+ if(modified(ev)||!(target instanceof HTMLElement)||!sheet.open)return
+ if(target.matches('input[data-service]')){
+  if(ev.key==='Enter'){ev.preventDefault();if(!ev.repeat)target.click();return}
+ }else if(editing(target))return
+ if(ev.repeat&&ev.key==='Enter'&&target.matches('button,a'))ev.preventDefault()
+ if(ev.key.startsWith('Arrow'))navigate(ev,sheet)
+})
+document.addEventListener('keydown',ev=>{
+ const target=ev.target
+ if(modified(ev)||!(target instanceof HTMLElement)||blocked(ev))return
+ const key=ev.key.toLowerCase()
+ const action=key==='m'?()=>jazz.toggle():key==='w'?()=>$('watch').click():
+  key==='arrowleft'?()=>$('previous').click():
+  key===' '&&!target.closest('button,summary')?shake:null
+ if(action){ev.preventDefault();if(!ev.repeat)action();return}
+ if(ev.repeat&&ev.key==='Enter'&&target.matches('button,a'))ev.preventDefault()
+ if(!ev.key.startsWith('Arrow'))return
+ if(document.activeElement===document.body){
+  ev.preventDefault();$('stream').focus();return
+ }
+ navigate(ev,document.querySelector('.heirloom'))
 })
 for(const id of ['browse','find','sound','ambient'])$(id).onclick=()=>go(id)
 $('showName').onclick=()=>current()?show(current().show.id):browse()

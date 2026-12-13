@@ -47,6 +47,7 @@
 .lookup .numbers { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:.6rem }
 .lookup .numbers label { min-width:0 }
 .lookup .credit { margin-top:1em }
+.lookup .credit a { display:inline-flex; align-items:center }
 @media (max-width:420px) {
   .lookup .numbers { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .lookup .numbers label:last-child { grid-column:span 2 }
@@ -54,3 +55,4 @@
   .lookup .destination { text-align:left }
   .lookup button.primary { padding-inline:.85em }
 }
+.lookup label[for=findTitle] { display:flex; align-items:center; min-height:44px; cursor:text }

@@ -1,6 +1,6 @@
 (() => {
 'use strict'
-const $=id=>document.getElementById(id), sheet=$('sheet'), globe=createGlobe($('world'))
+const $=id=>document.getElementById(id), sheet=/** @type {HTMLDialogElement} */ ($('sheet')), globe=createGlobe($('world'))
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const byShow=id=>db.shows.find(s=>s.id===id), byId=id=>db.shows.flatMap(s=>s.list).find(e=>e.id===id)
 const total=list=>list.reduce((n,e)=>n+e.n,0)
@@ -110,18 +110,20 @@ document.addEventListener('pointerdown',ev=>{
 })
 function sound(){
  const speaker=$('sound')
- const label=({muted:jazz.explicitMute||!jazz.level?'Music muted · Open sound settings':'Play music and open sound settings',
+ const state=jazz.state
+ const label=({muted:jazz.explicitMute||!jazz.level?'Music muted · Open sound settings':'Music off · Play music and open sound settings',
   playing:'Music playing · Open sound settings',starting:'Starting music · Open sound settings',
-  paused:'Play music and open sound settings',unavailable:'Music unavailable · Open sound settings'})[jazz.state]
+  paused:'Music paused · Play music and open sound settings',unavailable:'Music unavailable · Open sound settings'})[state]
  speaker.title=label
  speaker.setAttribute('aria-label',label)
- speaker.dataset.muted=String(!jazz.playing&&!jazz.starting)
- speaker.dataset.state=jazz.state
+ speaker.setAttribute('aria-pressed',String(state==='playing'))
+ speaker.dataset.muted=String(state!=='playing'&&state!=='starting')
+ speaker.dataset.state=state
  if(!jazz.enabled)stopSpeech()
  if($('musicOn')){
   $('musicOn').checked=jazz.enabled
   $('effects').checked=jazz.fx
-  $('volume').value=jazz.level
+  $('volume').value=String(jazz.level)
   $('volume').parentElement.hidden=jazz.deviceVolume
   $('deviceLevel').hidden=!jazz.deviceVolume
   $('musicPlay').disabled=!jazz.available||jazz.starting
@@ -461,10 +463,8 @@ function panel(id,title,html='',back='browse',story=null){
 }
 sheet.onclose=()=>{
  if(sheet.open)return
- const fromFind=page==='find'
  moveNotice(mast);release();page=''
  if(afterImport){afterImport();afterImport=null;route()}else hash()
- if(fromFind)$('stream').focus({preventScroll:true})
 }
 sheet.onclick=ev=>{
  const el=ev.target.closest('[data-do]')
@@ -646,34 +646,39 @@ function ambient(on){
  document.querySelector('.heirloom').toggleAttribute('inert',on)
  if(!on)($('ambient').offsetWidth?$('ambient'):$('sound')).focus({preventScroll:true})
 }
+const modified=ev=>ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||ev.shiftKey
+const editing=node=>node instanceof HTMLElement&&(node.isContentEditable||
+ !!node.closest('input,textarea,select,[role="textbox"]'))
+const blocked=ev=>document.querySelector('dialog[open]')||editing(ev.target)||editing(document.activeElement)
 let wakeUntil=0
 for(const type of ['pointerdown','keydown','wheel','click','pointermove'])window.addEventListener(type,ev=>{
  if(type==='click'&&performance.now()<wakeUntil){ev.preventDefault();ev.stopImmediatePropagation();wakeUntil=0;return}
  if(type==='pointerdown')wakeUntil=0
  if(!document.body.classList.contains('ambient'))return
+ if(type==='keydown'&&blocked(ev))return
  ev.preventDefault();ev.stopImmediatePropagation();ambient(false)
  if(type==='pointerdown')wakeUntil=performance.now()+750
 },{capture:true,passive:false})
+// Give native dialogs a reliable return target even on browsers that don't
+// focus a button on tap. Navigating within the same sheet keeps its opener.
+document.addEventListener('click',ev=>{
+ if(!(ev.target instanceof Element))return
+ const opener=ev.target.closest('[aria-haspopup="dialog"],[data-do^="court:"],[data-do="showdown"]')
+ if(opener instanceof HTMLElement)opener.focus({preventScroll:true})
+},true)
+
+// Search inputs can consume Escape to clear text. Handle one dismissal per
+// press before nested dialogs' local key handlers stop propagation.
 document.addEventListener('keydown',ev=>{
- if(!(ev.target instanceof HTMLElement)||ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||
-    ev.target.isContentEditable||ev.target.matches('input:not([type=checkbox]),select,textarea'))return
- if(!sheet.open&&!ev.shiftKey){
-  const key=ev.key.toLowerCase()
-  const action=key==='m'?()=>jazz.toggle():key==='w'?()=>$('watch').click():
-   key==='arrowleft'?()=>$('previous').click():
-   key===' '&&!ev.target.closest('button,summary')?shake:null
-  if(action){ev.preventDefault();if(!ev.repeat)action();return}
- }
- if(!ev.defaultPrevented&&ev.key==='Enter'&&ev.target.matches('input[data-service]')){
-  ev.preventDefault();if(!ev.repeat)ev.target.click()
-  return
- }
- if(ev.repeat&&ev.key==='Enter'&&ev.target.matches('button,a')){ev.preventDefault();return}
- if(ev.defaultPrevented||!ev.key.startsWith('Arrow')||ev.target.matches('input:not([type=checkbox]),select,textarea')||ev.metaKey||ev.altKey)return
- if(!sheet.open&&document.activeElement===document.body){
-  ev.preventDefault();$('stream').focus();return
- }
- const nodes=[...(sheet.open?sheet:document.querySelector('.heirloom')).querySelectorAll('button:enabled,a[href],input,summary')].filter(n=>n.tabIndex>=0&&n.getClientRects().length)
+ if(ev.key!=='Escape'||modified(ev))return
+ const top=document.activeElement?.closest('dialog[open]')||[...document.querySelectorAll('dialog[open]')].at(-1)
+ if(!(top instanceof HTMLDialogElement))return
+ ev.preventDefault()
+ if(!ev.repeat)top.close()
+},true)
+
+function navigate(ev,root){
+ const nodes=[...root.querySelectorAll('button:enabled,a[href],input:enabled,summary')].filter(n=>n.tabIndex>=0&&n.getClientRects().length)
  const i=nodes.indexOf(document.activeElement),dir=['ArrowUp','ArrowLeft'].includes(ev.key)?-1:1
  if(nodes.length){
   ev.preventDefault()
@@ -686,6 +691,32 @@ document.addEventListener('keydown',ev=>{
   }
   ;(target||nodes[(i+dir+nodes.length)%nodes.length]).focus()
  }
+}
+// Keep TV remote navigation local to the current sheet. Only the service
+// checklist opts into Enter and directional navigation from a form control.
+sheet.addEventListener('keydown',ev=>{
+ const target=ev.target
+ if(modified(ev)||!(target instanceof HTMLElement)||!sheet.open)return
+ if(target.matches('input[data-service]')){
+  if(ev.key==='Enter'){ev.preventDefault();if(!ev.repeat)target.click();return}
+ }else if(editing(target))return
+ if(ev.repeat&&ev.key==='Enter'&&target.matches('button,a'))ev.preventDefault()
+ if(ev.key.startsWith('Arrow'))navigate(ev,sheet)
+})
+document.addEventListener('keydown',ev=>{
+ const target=ev.target
+ if(modified(ev)||!(target instanceof HTMLElement)||blocked(ev))return
+ const key=ev.key.toLowerCase()
+ const action=key==='m'?()=>jazz.toggle():key==='w'?()=>$('watch').click():
+  key==='arrowleft'?()=>$('previous').click():
+  key===' '&&!target.closest('button,summary')?shake:null
+ if(action){ev.preventDefault();if(!ev.repeat)action();return}
+ if(ev.repeat&&ev.key==='Enter'&&target.matches('button,a'))ev.preventDefault()
+ if(!ev.key.startsWith('Arrow'))return
+ if(document.activeElement===document.body){
+  ev.preventDefault();$('stream').focus();return
+ }
+ navigate(ev,document.querySelector('.heirloom'))
 })
 for(const id of ['browse','find','sound','ambient'])$(id).onclick=()=>go(id)
 $('showName').onclick=()=>current()?show(current().show.id):browse()
