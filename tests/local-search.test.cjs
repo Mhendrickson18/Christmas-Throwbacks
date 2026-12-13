@@ -126,3 +126,16 @@ test('Classics, animation formats, Christmas Day specials and Glee resolve witho
   assert.equal(type('Glee').length,4)
   assert.deepEqual(calls,[])
 })
+
+test('Snow days, holiday shorts and the Belchers resolve locally',t=>{
+  const {type,calls}=setup(t)
+  for(const [query,id] of [
+    ["Bob's Burgers S4E8",'bobs-burgers-4-8'],
+    ['Better Off Sled','bobs-burgers-9-10'],
+    ['snowdog','christmas-classics-snowdog'],
+    ['Pluto','christmas-classics-pluto-tree'],
+    ['Shaun the Sheep','christmas-classics-shaun-flight'],
+    ['Guardians of the Galaxy','christmas-classics-guardians-holiday']
+  ])assert.deepEqual(type(query),[id])
+  assert.deepEqual(calls,[])
+})

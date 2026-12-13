@@ -1633,6 +1633,189 @@
       "note": "Apple TV US lists S5 E8, 40 minutes and TV-14. Disney confirms all 121 episodes on Disney+ and Hulu. Both links are series pages. Apple is an episode options page, not Apple TV+ access.",
       "bit": 85,
       "subscriptionSource": "https://www.disneyplus.com/explore/articles/teen-dramas"
+    },
+    {
+      "id": "christmas-classics-snowdog",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "The Snowman and the Snowdog",
+      "year": 2012,
+      "s": null,
+      "e": null,
+      "runtime": 24,
+      "hook": "Billy saves the last of the snow for a puppy with two mismatched socks for ears.",
+      "vibes": [
+        "Warm",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Raymond Briggs",
+        "snow dog",
+        "Billy",
+        "animation",
+        "animated",
+        "snow day"
+      ],
+      "plate": "christmas-classics-snowdog",
+      "prop": null,
+      "source": "https://www.justwatch.com/us/movie/the-snowman-and-the-snowdog",
+      "note": "JustWatch US lists the 24-minute sequel and Fandango at Home with ads. Fandango lists the title.",
+      "bit": 86,
+      "premiseSource": "https://www.thesnowman.com/the-snowman-and-the-snowdog/"
+    },
+    {
+      "id": "bobs-burgers-4-8",
+      "part": 1,
+      "showId": "bobs-burgers",
+      "title": "Christmas in the Car",
+      "year": 2013,
+      "s": 4,
+      "e": 8,
+      "runtime": 20,
+      "hook": "The Belchers go looking for a Christmas tree and end up outrunning a giant candy cane.",
+      "vibes": [
+        "Chaotic",
+        "Absurd"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Belchers",
+        "candy cane truck",
+        "family road trip",
+        "animation",
+        "animated"
+      ],
+      "plate": "bobs-burgers-4-8",
+      "prop": null,
+      "source": "https://tv.apple.com/us/episode/christmas-in-the-car/umc.cmc.6l457fsxp5d0t1kldsykdeb5v?showId=umc.cmc.3olbaqod91ep5l0xrqhtmiz0q",
+      "note": "Apple TV US lists S4 E8, 20 minutes and TV-14. Hulu lists this episode in its holiday collection.",
+      "bit": 87,
+      "subscriptionSource": "https://www.hulu.com/hub/bobs_burgers_holiday_episodes"
+    },
+    {
+      "id": "bobs-burgers-9-10",
+      "part": 1,
+      "showId": "bobs-burgers",
+      "title": "Better Off Sled",
+      "year": 2018,
+      "s": 9,
+      "e": 10,
+      "runtime": 20,
+      "hook": "The kids defend their sledding hill while Bob races to knit three scarves by Christmas.",
+      "vibes": [
+        "Chaotic",
+        "Nostalgic"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Belchers",
+        "snowballs",
+        "sledding",
+        "snow day",
+        "Louise",
+        "animation",
+        "animated"
+      ],
+      "plate": "bobs-burgers-9-10",
+      "prop": null,
+      "source": "https://tv.apple.com/us/episode/better-off-sled/umc.cmc.6barktgltdon6yv9rsegvv65n?showId=umc.cmc.3olbaqod91ep5l0xrqhtmiz0q",
+      "note": "Apple TV US lists S9 E10, 20 minutes and TV-14. Hulu lists this episode in its holiday collection.",
+      "bit": 88,
+      "subscriptionSource": "https://www.hulu.com/hub/bobs_burgers_holiday_episodes"
+    },
+    {
+      "id": "christmas-classics-pluto-tree",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Pluto’s Christmas Tree",
+      "year": 1952,
+      "s": null,
+      "e": null,
+      "runtime": 7,
+      "hook": "Mickey brought home a beautiful tree, and Pluto is the only one who noticed the tenants.",
+      "vibes": [
+        "Classic",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Christmas short",
+        "Chip and Dale",
+        "Chip n Dale",
+        "Mickey Mouse",
+        "Disney",
+        "animation",
+        "animated"
+      ],
+      "plate": "christmas-classics-pluto-tree",
+      "prop": null,
+      "source": "https://www.disneyplus.com/browse/entity-fe535c7d-c4aa-421a-8d3b-708e37947418",
+      "note": "Disney+ lists the 1952 short at seven minutes, TV-Y7.",
+      "bit": 89
+    },
+    {
+      "id": "christmas-classics-shaun-flight",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Shaun the Sheep: The Flight Before Christmas",
+      "year": 2021,
+      "s": null,
+      "e": null,
+      "runtime": 30,
+      "hook": "Shaun goes looking for a bigger stocking and comes back one lamb short.",
+      "vibes": [
+        "Absurd",
+        "Kid-Friendly"
+      ],
+      "format": "Stop-motion",
+      "tags": [
+        "Aardman",
+        "Timmy",
+        "Mossy Bottom Farm",
+        "claymation",
+        "animation",
+        "animated"
+      ],
+      "plate": "christmas-classics-shaun-flight",
+      "prop": null,
+      "source": "https://www.netflix.com/title/81193166",
+      "note": "Netflix lists 2021 and TV-Y. Apple lists the same special at 30 minutes under its later 2023 release.",
+      "bit": 90,
+      "runtimeSource": "https://tv.apple.com/us/movie/shaun-the-sheep-the-flight-before-christmas/umc.cmc.2i0le0pntaj6blej34egxhhqk"
+    },
+    {
+      "id": "christmas-classics-guardians-holiday",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "The Guardians of the Galaxy Holiday Special",
+      "year": 2022,
+      "s": null,
+      "e": null,
+      "runtime": 44,
+      "hook": "Drax and Mantis find the perfect gift for Peter Quill, but nobody asked Kevin Bacon.",
+      "vibes": [
+        "Absurd",
+        "Warm"
+      ],
+      "format": "Special",
+      "tags": [
+        "Marvel",
+        "MCU",
+        "GOTG",
+        "Knowhere",
+        "Drax",
+        "Mantis",
+        "Kevin Bacon",
+        "Peter Quill",
+        "space"
+      ],
+      "plate": "christmas-classics-guardians-holiday",
+      "prop": null,
+      "source": "https://www.disneyplus.com/browse/entity-1a15fe60-3236-4242-a699-a4e3392cf112",
+      "note": "Disney+ lists the 2022 Marvel special at 44 minutes, TV-14.",
+      "bit": 91,
+      "premiseSource": "https://lumiere-a.akamaihd.net/v1/documents/gotg_holiday_special_production_overview_11-16-22_32ef6da5.pdf"
     }
   ]
 }

@@ -142,8 +142,8 @@ function captureWorld(){
 }
 if(want('worlds')){
   const out=[]
-  for(let i=0;i<=12;i++){
-    const script=i<12?'db.select(db.shows['+i+'].list[0].id)':"db.add({title:'Winter',eps:[{s:1,e:1,title:'December'}]});db.select(db.all.at(-1).id)"
+  for(let i=0;i<=13;i++){
+    const script=i<13?'db.select(db.shows['+i+'].list[0].id)':"db.add({title:'Winter',eps:[{s:1,e:1,title:'December'}]});db.select(db.all.at(-1).id)"
     const r=render(390,844,{script,delay:.55,out:path.join(dir,'review-world-'+i+'.png'),after:'return ('+captureWorld+')()'})
     out.push(r)
   }
@@ -182,7 +182,7 @@ if(want('art')){
   const r=render(1344,2712,{setup:quiet,script:captureWorld+';('+scenes+')()',delay:18,out:'proof/review-art.png',after:'return {rows:window.qaRows,done:window.qaDone}'})
   console.log('Artwork',r.result.rows.length,'issues',r.result.rows.filter(a=>a.identicalTo||!a.link||!a.titleMatch||!a.detail||a.coverage<35).map(a=>a.episode),r.errors)
   save('art',r)
-  if(!r.result.done || r.errors.length || r.result.rows.length!==84 || r.result.rows.some(a=>a.identicalTo||!a.link||!a.titleMatch||!a.detail||a.coverage<35))throw Error('Incomplete or inconsistent artwork run')
+  if(!r.result.done || r.errors.length || r.result.rows.length!==90 || r.result.rows.some(a=>a.identicalTo||!a.link||!a.titleMatch||!a.detail||a.coverage<35))throw Error('Incomplete or inconsistent artwork run')
 }
 function interact(){
   const $=id=>document.getElementById(id), q=s=>document.querySelector(s)
@@ -242,7 +242,7 @@ function interact(){
       await wait(110)
       const item=db.all.find(e=>e.show.title==='A Winter Night')
       check('Add by hand',item?.title==='Home'&&item?.year===2025)
-      check('Custom count',document.getElementById('count').textContent.includes('of 86 lights'))
+      check('Custom count',document.getElementById('count').textContent.includes('of 92 lights'))
     }
     window.qaDone=true
   })().catch(e=>qaErrors.push(String(e)))
@@ -269,7 +269,7 @@ function extended(){
   const out=window.qaRows=[],check=(name,v)=>out.push({name,pass:!!v})
   jazz.mute(true)
   $('browse').click()
-  check('Twelve shelves',document.querySelectorAll('.shelf button').length===12)
+  check('Thirteen shelves',document.querySelectorAll('.shelf button').length===13)
   doIt('show:the-office')
   check('First episode provider available after selecting a show',q('article a').href===db.links(db.pick)[0].url)
   localStorage.setItem('xmas-episodes-watched-v1','["the-office-2-10"]')
@@ -287,7 +287,7 @@ function extended(){
   doIt('browse');doIt('starters')
   check('All starters',document.querySelectorAll('article').length===db.starters.length)
   doIt('browse');doIt('next')
-  check('Up next all shows',document.querySelectorAll('article').length===12)
+  check('Up next all shows',document.querySelectorAll('article').length===13)
   doIt('browse');doIt('bingo')
   const cells=[...document.querySelectorAll('.tiles button')]
   check('Sixteen bingo squares',cells.length===16)
@@ -305,9 +305,9 @@ function extended(){
   db.add({title:'Snowdrift',eps:[{s:1,e:8,title:'The Party'}]})
   const custom=db.shows.at(-1).id
   $('browse').click();doIt('show:'+custom);doIt('remove:'+custom)
-  check('Removal requires confirmation',!!$('yes')&&db.shows.length===13)
+  check('Removal requires confirmation',!!$('yes')&&db.shows.length===14)
   $('yes').click()
-  check('Custom show removed',db.shows.length===12)
+  check('Custom show removed',db.shows.length===13)
   window.qaDone=true
 }
 if(want('extended')){

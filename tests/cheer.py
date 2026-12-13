@@ -18,7 +18,7 @@ with sync_playwright() as pw:
         assert first.startswith('https://') and first==p.get_attribute('#stream','href')
         assert p.evaluate("""()=>{
           const ids=new Set(season.lights.map(row=>row.id))
-          return ids.size===84&&[...ids].every(id=>{
+          return ids.size===90&&[...ids].every(id=>{
             const ep=db.all.find(e=>e.id===id), info=cheerData[id]
             return info.level>=1&&info.level<=5&&info.moods.length&&
              info.moods.every(k=>Object.hasOwn(cheer.moods,k))&&
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
             }""",[mood,opener]),mood
         p.tap('#tune')
         p.tap('#anyCheer')
-        assert p.evaluate('!cheer.active()&&db.pool().length===84')
+        assert p.evaluate('!cheer.active()&&db.pool().length===90')
         p.tap('#tune')
         p.tap('[data-level="1"]')
         p.tap('[data-mood="kids"]')
@@ -56,7 +56,7 @@ with sync_playwright() as pw:
         p.tap('#watch');p.wait_for_timeout(480);p.tap('#watch')
         assert p.is_visible('#resetFilters')
         p.tap('#resetFilters')
-        assert p.evaluate('db.pool().length===82&&!cheer.active()')
+        assert p.evaluate('db.pool().length===88&&!cheer.active()')
         p.evaluate("db.select('the-west-wing-3-9')")
         p.wait_for_timeout(480)
         p.tap('#watch')

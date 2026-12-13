@@ -58,8 +58,8 @@ function tab(seed={},args={}){
 }
 check('Complete R3 episode identity, title, season, year, description, pairing, note, count and bonus parity',()=>{
   const {d,writes}=tab()
-  assert.equal(d.shows.length,12);assert.equal(d.all.length,rows.length+37)
-  assert.equal(d.all.reduce((n,e)=>n+e.n,0),86)
+  assert.equal(d.shows.length,13);assert.equal(d.all.length,rows.length+43)
+  assert.equal(d.all.reduce((n,e)=>n+e.n,0),92)
   assert(d.pool().includes(d.pick));assert.equal(d.previous,null);same(writes.map(([k])=>k),[key('tonight'),key('offers')])
   for(const {s,row,id} of rows){
     const ep=d.all.find(x=>x.id===id)
@@ -138,7 +138,7 @@ check('Custom addition, casefolded append, duplicate and range rejection, actual
   assert(b.d.add({title,eps:[z]}));assert(b.d.add({title,eps:[{...z,e:61}]}))
   assert(b.d.add({title:'The Office',eps:[z]}))
   const c=tab({custom:b.read('custom')})
-  assert.equal(c.d.shows.length,13);same(c.d.shows.at(-1).list.map(e=>e.e),[2,10])
+  assert.equal(c.d.shows.length,14);same(c.d.shows.at(-1).list.map(e=>e.e),[2,10])
   assert.equal(c.d.all.at(-1).year,0)
   for(const s of c.d.shows.filter(s=>!s.custom))c.d.enable(s.id,false)
   c.d.shake();assert(c.d.pick.show.custom)
@@ -167,7 +167,7 @@ check('Custom removal rejected when a newer record arrives after confirmation be
   const b=tab()
   b.d.add({title:'Winter',eps:[{s:1,e:1,title:'New'}]})
   const rev=b.d.revision
-  b.put('watched',[first]);assert(b.d.remove('c-winter',rev));assert.equal(b.d.shows.length,13)
+  b.put('watched',[first]);assert(b.d.remove('c-winter',rev));assert.equal(b.d.shows.length,14)
 })
 check('Custom removal rolls back pick and watch writes after partial failure',()=>{
   const b=tab()

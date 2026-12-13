@@ -79,7 +79,7 @@ test('Old backup restores exact keys, undated marks, disabled and custom shows, 
   assert.equal(db.inspectBackup(text).watched,6);
   assert.equal(db.restore(text),'');
   assert.deepEqual(JSON.parse(db.backup()),{version:1,records});
-  assert.equal(db.shows.length,13);
+  assert.equal(db.shows.length,14);
   assert.equal(db.pick.id,'seinfeld-4-12');
   assert.equal(db.pick.e,12);
   assert.equal(db.pick.numbering.e,13);
@@ -98,9 +98,9 @@ test('Old backup restores exact keys, undated marks, disabled and custom shows, 
 
 test('One pick per Office story, explicit verified parts, provider aliases remain local',()=>{
   const db=shelf(), find=id=>db.all.find(e=>e.id===id);
-  assert.equal(db.shows.length,12);
-  assert.equal(db.all.length,84);
-  assert.equal(db.all.reduce((n,e)=>n+e.n,0),86);
+  assert.equal(db.shows.length,13);
+  assert.equal(db.all.length,90);
+  assert.equal(db.all.reduce((n,e)=>n+e.n,0),92);
   for(const [id,season,nums,ids] of [
     ['the-office-3-10',3,[10,11],[47677,47678]],
     ['the-office-7-11',7,[11,12],[47776,47777]]

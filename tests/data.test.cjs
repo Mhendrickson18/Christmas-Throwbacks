@@ -46,7 +46,7 @@ test('Golden built-ins, ordered starter IDs, tropes, exact URLs, weighted lights
   links:db.all.slice(0,47).map(e=>db.baseLinks(e).map(l=>l.url).filter(url=>url!=='https://tv.apple.com/us/episode/seasons-greetings/umc.cmc.6w9uxxa2izw7f77edxhi339ry?showId=umc.cmc.6u71oc2i9xonb73wtftcd2lg6'))
  };
  assert.equal(crypto.createHash('sha256').update(json(golden)).digest('hex'),'5efa1a1d522711c78982d0e0dd332cef13fff29e8cb5fc1efde1554329b3071b');
- assert.equal(db.shows.length,12); assert.equal(db.all.length,84); assert.equal(db.all.reduce((n,e)=>n+e.n,0),86);
+ assert.equal(db.shows.length,13); assert.equal(db.all.length,90); assert.equal(db.all.reduce((n,e)=>n+e.n,0),92);
  assert.equal(db.all.filter(e=>db.baseLinks(e)[0].label.includes('Peacock')).length,13);
  assert.equal(db.all.filter(e=>db.baseLinks(e).some(l=>l.url.includes('/us/episode/'))).length,42);
  assert.equal(db.all.filter(e=>db.baseLinks(e)[0].label.includes('series')).length,5);
@@ -145,21 +145,21 @@ test('Custom validation, manual appends, same-title remake, capacity and exact l
   const title=i?'Family '+i:'The Office (2001)';
   assert.equal(db.add({title,eps:Array.from({length:i?16:14},(_,j)=>item(title,j+(i?1:3)).eps[0])}),'');
  }
- assert.equal(db.all.length,276);assert.equal(db.all.reduce((n,e)=>n+e.n,0),278);
+ assert.equal(db.all.length,282);assert.equal(db.all.reduce((n,e)=>n+e.n,0),284);
  assert(db.add(item('Over capacity')));assert(db.add(item('Family 1',17)));
 });
 test('Stale removal is rejected. A confirmed removal drops only its related records',()=>{
  const {db,state:a}=app();db.add(item());const c=db.shows.at(-1),ep=c.list[0];
  db.select(ep.id);db.mark(ep.id,true);const rev=db.revision;
- a.set(W,[ep.id,first]);assert(db.remove(c.id,rev));assert.equal(db.shows.length,13);
+ a.set(W,[ep.id,first]);assert(db.remove(c.id,rev));assert.equal(db.shows.length,14);
  assert.equal(db.remove(c.id,db.revision),'');assert.deepEqual(a.read(W),[first]);
- assert(db.pick&&!db.pick.show.custom);assert.equal(db.previous.id,office);assert.equal(db.shows.length,12);
+ assert(db.pick&&!db.pick.show.custom);assert.equal(db.previous.id,office);assert.equal(db.shows.length,13);
 });
 test('Partial custom removal rolls back until every affected record matches',()=>{
  const {state:a,db}=app();db.add(item());const c=db.shows.at(-1),ep=c.list[0];
  db.mark(ep.id,true);db.enable(c.id,false);const before=[...a.records];
  a.fail=k=>k===C;assert(db.remove(c.id));assert.deepEqual([...a.records],before);
- assert.equal(db.shows.length,13);assert(db.watched(ep.id));assert.equal(db.warning,'');
+ assert.equal(db.shows.length,14);assert(db.watched(ep.id));assert.equal(db.warning,'');
 });
 test('Failed rollback names damaged keys, blocks destructive changes and exposes a recovery backup',()=>{
  const {state:a,db}=app();db.add(item());const c=db.shows.at(-1),ep=c.list[0];db.mark(ep.id,true);
@@ -185,7 +185,7 @@ test('Pending custom addition rebases alongside another tab. Only saved episodes
  a.fail=k=>k===C;assert.equal(db.add(item('North')),'');const n=db.shows.at(-1);
  db.mark(n.list[0].id,true);assert.equal(a.count(W),0);
  other.add(item('South'));a.trigger('storage',{key:C});
- assert(db.warning);assert.equal(db.shows.length,14);
+ assert(db.warning);assert.equal(db.shows.length,15);
  a.fail=()=>false;db.retry();assert.equal(db.warning,'');
  assert.deepEqual(a.read(C).map(s=>s.title),['South','North']);assert.deepEqual(a.read(W),[n.list[0].id]);
 });
@@ -347,10 +347,10 @@ test('Dismiss a sheet result without changing tonight, the Previous stack, progr
  assert(!a.db.dismiss('not-an-episode'));assert.equal(a.draws,1);assert.equal(a.count(W),0);
  assert.equal(a.count(T),1);assert.equal(a.db.pick.id,office);assert.equal(a.db.previous,null);
  const b=app({},a.records).state,seen=new Set([office,first]);
- for(let i=0;i<82;i++){
+ for(let i=0;i<88;i++){
   assert(b.db.shake());assert(!seen.has(b.db.pick.id));seen.add(b.db.pick.id);
  }
- assert.equal(seen.size,84);assert.equal(b.draws,82);
+ assert.equal(seen.size,90);assert.equal(b.draws,88);
  const c=app().state;
  assert(c.db.select(double));assert(c.db.dismiss(first));
  const d=app({},c.records).db;
@@ -372,7 +372,7 @@ test('Disabled choices stay outside the pass. Dismissing the final option allows
  assert(two.dismiss(alternative.id));assert(two.shake());assert.equal(two.pick.id,alternative.id);
 });
 test('A single subscribed series can repeat once, then yields to another show even across reloads',()=>{
- const a=app({[R]:['netflix'],[O]:['the-west-wing']}).state;
+ const a=app({[R]:['netflix'],[O]:['the-west-wing','christmas-classics']}).state;
  assert.equal(a.db.pick.show.id,'seinfeld');assert(a.db.shake());
  assert.equal(a.db.pick.show.id,'seinfeld');assert(a.db.links(a.db.pick)[0].preferred);
  const b=app({},a.records).db;
@@ -391,10 +391,10 @@ test('Permanent original and extended light order, complete sourced cards and ex
  const entries=db.all.flatMap(e=>(e.parts.length?e.parts:[e]).map((item,i)=>({
   id:e.id,part:i+1,hook:item.hook,runtime:item.runtime,vibes:copy(item.vibes)
  })));
- assert.equal(entries.length,86);assert.equal(notes.length,86);
- assert.equal(new Set(entries.map(e=>e.hook)).size,86);
+ assert.equal(entries.length,92);assert.equal(notes.length,92);
+ assert.equal(new Set(entries.map(e=>e.hook)).size,92);
  const positions=entries.map(e=>e.id+'#'+e.part);
- assert.equal(crypto.createHash('sha256').update(positions.join(',')).digest('hex'),'54d941c4ed9224ee804ee9bed4ccb0620bad6b0ca44e1c4f2012f834424c0db8');
+ assert.equal(crypto.createHash('sha256').update(positions.slice(0,86).join(',')).digest('hex'),'54d941c4ed9224ee804ee9bed4ccb0620bad6b0ca44e1c4f2012f834424c0db8');
  const signature=positions.slice(0,49).join(',');
  assert.equal(crypto.createHash('sha256').update(signature).digest('hex'),'9ff6b56abf626cdcf671b958f320b5efc2a3b4102e6dd8a62cf37dd1662ff094');
  for(const [bit,item] of entries.entries()){
@@ -409,7 +409,7 @@ test('Permanent original and extended light order, complete sourced cards and ex
 });
 
 test('Subscription constraints override a different preference, preserve every alternative, and persist',()=>{
- for(const [service,n] of Object.entries({peacock:18,hulu:12,netflix:12,paramount:12,prime:9,disney:10,max:0,appletvplus:2})){
+ for(const [service,n] of Object.entries({peacock:18,hulu:14,netflix:13,paramount:12,prime:9,disney:12,max:0,appletvplus:2})){
   const {state:a,db}=app({[R]:['peacock','hulu']});
   const original=db.all.map(e=>db.links(e).map(l=>l.url).sort());
   assert(db.setFilters({...db.filters,services:[service]}));
@@ -427,7 +427,7 @@ test('Subscription constraints override a different preference, preserve every a
   }
   if(!n)assert(!b.shake());
   assert.deepEqual(copy(b.all.map(e=>b.links(e).map(l=>l.url).sort())),copy(original));
-  assert(b.setFilters());assert.equal(b.pool().length,84);
+  assert(b.setFilters());assert.equal(b.pool().length,90);
  }
 });
 test('No automatic reruns through exhaustion, persisted filters, empty filters, manual history and reset',()=>{
@@ -442,10 +442,12 @@ test('No automatic reruns through exhaustion, persisted filters, empty filters, 
  assert(!db.shake());assert(!app({},a.records).db.shake());
  assert(db.setFilters({...db.filters,reruns:true}));assert.equal(db.pool().length,6);
  assert(db.shake());assert(db.watched(db.pick.id));
- assert(db.setFilters());assert.equal(db.pool().length,78);
+ assert(db.setFilters());assert.equal(db.pool().length,84);
  assert(db.setFilters({...db.filters,kids:true}));assert(db.pool().length>0);
  assert(db.pool().every(e=>e.vibes.includes('Kid-Friendly')));
- assert(db.setFilters({...db.filters,services:['netflix']}));assert(!db.shake());
+ assert(db.setFilters({...db.filters,services:['netflix']}));
+ assert.deepEqual(copy(db.pool().map(e=>e.id)),['christmas-classics-shaun-flight']);
+ assert(db.setFilters({...db.filters,quick:true}));assert(!db.shake());
  assert(!db.setFilters({...db.filters,services:['apple']}));assert(!db.setFilters({kids:'on'}));
  assert.equal(db.add(item()),'');assert.equal(db.pool().length,0);
  db.setFilters();assert(db.pool().some(e=>e.show.custom));
@@ -510,8 +512,8 @@ test('Custom titles from before expansion keep their own IDs, backups and marks 
  assert.equal(db.pick.id,old);assert.equal(db.warning,'')
  assert(db.watched(old));assert(!db.watched('glee-2-10'))
  assert(!db.pool().some(e=>e.show.custom||e.id==='glee-2-10'))
- assert.equal(db.pool().length,83)
- assert.equal(db.pool({...db.filters,reruns:true}).length,84)
+ assert.equal(db.pool().length,89)
+ assert.equal(db.pool({...db.filters,reruns:true}).length,90)
  const backup=db.backup(),restored=app().db
  assert.equal(restored.restore(backup),'');assert.equal(restored.backup(),backup)
  assert.equal(restored.pick.line,'Our own note')
@@ -526,12 +528,17 @@ test('Extended lights are append-only and old snapshots only cover their origina
  const {encode,unpack,lights}=context.window.season
  for(const {bit,id} of lights){
   const one=new Set([bit]),v2=unpack(encode(one))
-  assert.equal(v2.count,86);assert.deepEqual([...v2.bits],[bit])
+  assert.equal(v2.count,92);assert.deepEqual([...v2.bits],[bit])
   assert.equal(db.applyLights(one,'replace'),'')
   assert.deepEqual([...db.lightBits()],[bit],id)
   assert.equal(db.applyLights(new Set(),'replace',db.revision,49),'')
   assert.deepEqual([...db.lightBits()],bit<49?[]:[bit])
  }
+ const old86=unpack(encode(new Set([0,49,85]),86))
+ assert.equal(old86.count,86)
+ assert.equal(db.applyLights(new Set([3,86,91]),'replace'),'')
+ assert.equal(db.applyLights(new Set(old86.bits),'replace',db.revision,old86.count),'')
+ assert.deepEqual([...db.lightBits()],[0,49,85,86,91])
  assert(db.applyLights(new Set([49]),'replace',db.revision,49))
- for(const invalid of ['v2.49.AAAAAAAAAA','v2.0.','v2.87.AAAAAAAAAAAAAAA','v2.86.______________8','v2.086.AAAAAAAAAAAAAAA','v2.86.AAAAAAAAAAAAAAB'])assert.equal(unpack(invalid),null)
+ for(const invalid of ['v2.49.AAAAAAAAAA','v2.0.','v2.93.AAAAAAAAAAAAAAAA','v2.86.______________8','v2.086.AAAAAAAAAAAAAAA','v2.86.AAAAAAAAAAAAAAB'])assert.equal(unpack(invalid),null)
 })

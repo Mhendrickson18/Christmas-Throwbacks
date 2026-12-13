@@ -1,4 +1,4 @@
-// Lights 50–86 each carry their story detail inside the plate.
+// Lights 50–92 each carry their story detail inside the plate.
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm')
@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto')
 const { createCanvas, loadImage } = require('@napi-rs/canvas')
 const root = path.resolve(__dirname, '..')
 
-test('Lights 50–86 have distinct, self-contained plates with the original glass silhouette', async () => {
+test('Lights 50–92 have distinct, self-contained plates with the original glass silhouette', async () => {
   const window = {}
   for (const name of ['season','globe','team-a','team-b','team-c','detail']) {
     vm.runInNewContext(fs.readFileSync(path.join(root,'src',name+'.js'),'utf8'), {window})
@@ -21,7 +21,7 @@ test('Lights 50–86 have distinct, self-contained plates with the original glas
   }
   const reference = await read('the-office')
   const interiors = new Set()
-  for (const row of window.season.lights.slice(49,86)) {
+  for (const row of window.season.lights.slice(49)) {
     const ep = {...row,show:{id:row.showId}}
     assert.equal(window.globePlate(ep),ep.id)
     assert.equal(ep.prop,null,ep.id)
@@ -35,7 +35,7 @@ test('Lights 50–86 have distinct, self-contained plates with the original glas
     assert.ok(!interiors.has(digest),'Duplicate miniature '+ep.id)
     interiors.add(digest)
   }
-  assert.equal(interiors.size,37)
+  assert.equal(interiors.size,43)
 })
 
 test('The catalog fallback for a null prop is transparent', async () => {

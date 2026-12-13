@@ -109,7 +109,7 @@ test('17 selected entries require an explicit reduction. Missing data and hostil
   const many=Array.from({length:17},(_,i)=>ep('Christmas '+i,i+1));
   const {w,$,$$,send}=ui(t,async path=>response(path.includes('search/')?[hit('Show',1,2001)]:[...many,ep('Christmas<script>',18)]));
   send('Show');await next();assert.equal($$('.choice').length,17);assert.equal($('script'),null);
-  $$('.choice input').forEach(input=>input.click());assert($('.found .primary').disabled);assert.equal(w.db.shows.length,12);
+  $$('.choice input').forEach(input=>input.click());assert($('.found .primary').disabled);assert.equal(w.db.shows.length,13);
   $('.choice input').click();$('.found .primary').click();assert.equal(w.db.shows.at(-1).count,16);
 });
 test('HTTPS uses same-origin endpoint. HTTP 429 and empty results leave manual entry available',async t=>{
@@ -127,13 +127,13 @@ test('Same-run Office stays on the shelf while the 2001 remake can be chosen. Ma
   assert(w.db.add({title:'The Office (2005)',eps:[{s:2,e:10,title:'Christmas Party'}]}));
   send('The Office (2001)');await next();
   assert.equal($('.found h3').textContent,'The Office (2001)');$('.choice input').click();$('.found .primary').click();
-  assert.equal(w.db.shows.length,13);
+  assert.equal(w.db.shows.length,14);
 });
 test('Static HTTPS with missing server route falls back to direct CORS. Existing yearless custom episode is detected',async t=>{
   const {w,$,send}=ui(t,async (path,options)=>{assert.equal(options.credentials,path.startsWith('/')?'same-origin':'omit');return path.startsWith('/')?{ok:false,status:404}:response(path.includes('search/')?[hit('Show',1,1995)]:[ep('Christmas')])},'https://static.example/');
   w.db.add({title:'Show',eps:[{s:2,e:1,title:'Christmas',year:1999}]});
   send('Show (1995)');await next();assert.equal($('.found h3').textContent,'Show');
-  assert($('.choice input').disabled);assert.equal(w.db.shows.length,13);
+  assert($('.choice input').disabled);assert.equal(w.db.shows.length,14);
 });
 
 test('Protected HTTPS preview uses its own session for both search and episode selection',async t=>{

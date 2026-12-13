@@ -46,7 +46,7 @@ test('all legacy URLs retained and each public target bound to reviewed story an
    }
   }
  }
- assert.equal(exact,84);assert.equal(sub,36);assert.equal(parts,86)
+ assert.equal(exact,90);assert.equal(sub,39);assert.equal(parts,92)
 })
 test('provider order and strength of fallback are visible',()=>{
  assert.equal(get(family)[0].provider,'peacock')
@@ -106,14 +106,14 @@ test('unknown custom record gets escaped US lookup, never a guessed destination'
 
 test('All new reviewed public targets survive generation, allowlisting and route resolution',()=>{
  const additions=db.all.filter(ep=>ep.show.collection)
- assert.equal(additions.length,37)
+ assert.equal(additions.length,43)
  for(const e of additions){
   const urls=get(e.id).slice(0,-1).map(r=>r.url)
   const rows=ledger.records.filter(r=>r.id===e.id&&r.status==='verified'&&!r.exclude)
   assert(rows.length)
   assert.deepEqual([...urls].sort(),rows.map(r=>r.url).sort(),e.id)
   assert(e.format&&e.runtime&&e.hook)
-  if(e.show.id!=='glee'){
+  if(!['glee','bobs-burgers'].includes(e.show.id)){
    assert.equal(e.s,null);assert.equal(e.e,null)
    assert(!/Season|Episode/.test(e.display))
   }
@@ -127,10 +127,10 @@ test('All new reviewed public targets survive generation, allowlisting and route
  assert.equal(get('doctor-who-2010',['appletvplus'])[0].preferred,false)
 })
 
-test('All 86 default destinations are specific to the installment, including each player and guide',()=>{
+test('All 92 default destinations are specific to the installment, including each player and guide',()=>{
  const rows=require('../docs/playback/episodes.json').episodes.map(ep=>get(ep.id,[],ep.part)[0])
- assert.equal(rows.length,86)
- assert.equal(new Set(rows.map(row=>row.url)).size,86)
+ assert.equal(rows.length,92)
+ assert.equal(new Set(rows.map(row=>row.url)).size,92)
  assert(rows.every(row=>row.verified&&row.kind==='episode'))
  assert.equal(rows.filter(row=>row.access==='directory').length,1)
  for(const row of rows.slice(6,14)) assert.match(row.url,/^https:\/\/www\.paramountplus\.com\/shows\/video\//)
@@ -164,5 +164,26 @@ test('Prime season cards needing another channel or purchase stay out of base su
   const route=get(ep.id,['prime']).find(row=>row.provider==='prime')
   assert(!route.preferred)
   assert.match(route.label,/Prime Video S\d+ · (Paramount\+|Peacock Premium Plus) or buy/)
+ }
+})
+
+test('Lights 87–92 open the reviewed editions and keep collections separate from episodes',()=>{
+ const additions=require('../docs/playback/episodes.json').episodes.slice(86)
+ assert.deepEqual(additions.map(row=>[row.id,get(row.id)[0].provider]),[
+  ['christmas-classics-snowdog','fandango'],['bobs-burgers-4-8','apple'],
+  ['bobs-burgers-9-10','apple'],['christmas-classics-pluto-tree','disney'],
+  ['christmas-classics-shaun-flight','netflix'],['christmas-classics-guardians-holiday','disney']
+ ])
+ for(const ep of additions){
+  const item=episode(ep.id)
+  assert.equal(get(ep.id)[0].kind,'episode')
+  if(ep.showId==='bobs-burgers'){
+   const preferred=get(ep.id,['hulu'])[0]
+   assert.equal(preferred.kind,'collection')
+   assert.match(preferred.label,/Hulu collection/)
+   assert.equal(item.s,ep.s)
+   assert.equal(item.e,ep.e)
+  }
+  assert.equal(item.vibes.includes('Kid-Friendly'),[86,89,90].includes(ep.bit))
  }
 })

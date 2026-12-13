@@ -229,7 +229,7 @@ const defaults=()=>({services:[],quick:false,kids:false,reruns:false});
 const keys=[...legacy,KSERVICES,KFAVORITES,KOFFERS,KFILTERS],allKeys=[...keys,KSND,KBINGO];
 // Keep legacy SHOWS separate. Older backups may already contain a custom
 // Doctor Who or Glee with different IDs, numbering and watched history.
-const shelves=[['christmas-classics','Christmas Classics'],['doctor-who','Doctor Who'],['glee','Glee']]
+const shelves=[['christmas-classics','Christmas Classics'],['doctor-who','Doctor Who'],['glee','Glee'],['bobs-burgers',"Bob's Burgers"]]
   .map(([id,title])=>({id,title,bonus:[],collection:true,
     eps:window.season.additions.filter(row=>row.showId===id)
       .map(row=>[row.s,row.e,row.title,row.year,row.hook,'',row.displayNote,1,row])}));
@@ -273,6 +273,8 @@ function validateCustom(input,strict=false){
     return {id,title,hue,motif,eps:validateEpisodes(v.eps,strict)};
   });
 }
+// A returning shelf can receive new lights without reordering older picks.
+const pickOrder=new Map(window.season.lights.filter(e=>e.part===1).map(e=>[e.id,e.bit]));
 function buildCatalog(custom,off){
   const extras=custom.map(c=>({id:c.id,title:c.title,motif:c.motif,hue:c.hue,custom:true,bonus:[],
     eps:c.eps.map(e=>[e.s,e.e,e.title,e.year,e.line,e.pair])}));
@@ -294,6 +296,8 @@ function buildCatalog(custom,off){
     show.from=years.length?Math.min(...years):0; show.to=years.length?Math.max(...years):0;
     shows.push(show);
   }
+  const order=ep=>pickOrder.get(ep.id)??window.season.lights.length;
+  all.sort((a,b)=>order(a)-order(b));
   // Exact matches on a pre-existing family shelf stay independently editable.
   // Deduplicate only the automatic draw, never merge or rewrite watched IDs.
   const duplicates=new Map();
@@ -722,7 +726,7 @@ function idFor(title){
 // Modern_Family, Everybody_Loves_Raymond, The_Nanny, Coach_(TV_series),
 // Seinfeld, The_Office_(American_TV_series), The_West_Wing, Psych, Monk_(TV_series).
 const premieres=new Map([['modern-family',2009],['raymond',1996],['the-nanny',1993],['coach',1989],
-  ['seinfeld',1989],['the-office',2005],['the-west-wing',1999],['psych',2006],['monk',2002],['doctor-who',2005],['glee',2009]]);
+  ['seinfeld',1989],['the-office',2005],['the-west-wing',1999],['psych',2006],['monk',2002],['doctor-who',2005],['glee',2009],['bobs-burgers',2011]]);
 function matchShow(title,year,episodes=[]){
   const split=s=>norm(s).match(/^(.*?)(?:\s*\((\d{4})\))?$/);
   const [,base,qualifier]=split(title);

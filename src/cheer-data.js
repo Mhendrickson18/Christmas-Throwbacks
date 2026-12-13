@@ -102,5 +102,12 @@
   rate('glee-4-10', 4, 'feels', 'music')
   rate('glee-5-8', 4, 'laugh', 'adults', 'music')
 
+  rate('christmas-classics-snowdog', 5, 'feels', 'nostalgia', 'kids')
+  rate('bobs-burgers-4-8', 3, 'laugh', 'adults')
+  rate('bobs-burgers-9-10', 2, 'laugh', 'adults')
+  rate('christmas-classics-pluto-tree', 5, 'laugh', 'nostalgia', 'kids')
+  rate('christmas-classics-shaun-flight', 5, 'laugh', 'kids')
+  rate('christmas-classics-guardians-holiday', 4, 'laugh', 'feels', 'music', 'adults')
+
   window.cheerData = Object.freeze(cards)
 })()

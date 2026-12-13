@@ -1,8 +1,14 @@
-# Christmas Classics, Doctor Who and Glee
+# Christmas Classics, Doctor Who, Glee and Bob’s Burgers
 
-Browse shows opens with three new shelves. Find accepts titles, years and terms such as “claymation”, “cartoons”, “Heat Miser” and “Dr Who”. The shelves participate in ordinary shakes, preferences and progress. Each light from 50 through 86 uses its own 1200 × 1320 WebP at `assets/<id>.webp`. A `plate` equal to the episode ID and a null `prop` mean the scene already includes its story detail.
+Browse shows opens with four featured shelves. Find accepts titles, years and terms such as “claymation”, “cartoons”, “Heat Miser” and “Dr Who”. The shelves participate in ordinary shakes, preferences and progress. Each light from 50 through 92 uses its own 1200 × 1320 WebP at `assets/<id>.webp`. A `plate` equal to the episode ID and a null `prop` mean the scene already includes its story detail.
 
-The 18 classics are editorial choices for a holiday collection. These include broadcast specials, puppetry, stop motion and animated shorts including the theatrical Mickey’s Christmas Carol. This is not a sales or ratings ranking. Doctor Who includes 15 Christmas Day specials from 2005–2017 and 2023–2024. The End of Time notes its New Year continuation. Glee includes four Christmas episodes from seasons 2–5.
+The 22 classics are editorial choices for a holiday collection. These include broadcast specials, puppetry, stop motion and animated shorts including the theatrical Mickey’s Christmas Carol. This is not a sales or ratings ranking. Doctor Who includes 15 Christmas Day specials from 2005–2017 and 2023–2024. The End of Time notes its New Year continuation. Glee includes four Christmas episodes from seasons 2–5. Bob’s Burgers includes two TV-14 episodes. The 2011 premiere year follows [Hulu’s series history](https://press.hulu.com/shows/bobs-burgers-on-the-fort-day-of-christmas/).
+
+## Lights 87 through 92
+
+The Snowman and the Snowdog, Christmas in the Car, Better Off Sled, Pluto’s Christmas Tree, Shaun the Sheep and the Guardians holiday special follow the existing 86 lights. Browse groups the four standalone entries under Christmas Classics. The selection pool and light strip retain their original order. Replacing progress with an 86-light snapshot keeps any marks on the six later entries.
+
+The Bob’s Burgers links open individual Apple TV options pages or Hulu’s holiday collection. The family filter includes the snowdog, Pluto and Shaun specials. At 30 minutes, Shaun falls outside Quick watch.
 
 ## Data and maintenance
 

@@ -159,7 +159,7 @@ async function run(){
     const initial=db.pick.id
     await doc().fonts?.ready
     check('Opening pick',db.pool().includes(db.pick)&&get('stream').href===db.links(db.pick)[0].url)
-    check('Collection',db.shows.length===12&&db.all.reduce((n,e)=>n+e.n,0)===86)
+    check('Collection',db.shows.length===13&&db.all.reduce((n,e)=>n+e.n,0)===92)
     for(let i=0;i<sizes.length;i++){
       resize(i);status('Measuring viewport');await wait(290)
       emit('Geometry',metrics())

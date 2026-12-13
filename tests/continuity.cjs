@@ -45,7 +45,7 @@ assert(restored.enable('coach',true))
 assert(restored.setFilters({...restored.filters,reruns:true}))
 const ids=new Set([restored.pick.id])
 const start=performance.now(),times=[]
-assert.equal(restored.all.length,276)
+assert.equal(restored.all.length,282)
 for(let i=1;i<restored.all.length;i++){
  const a=performance.now()
  assert(restored.shake());times.push(performance.now()-a)
