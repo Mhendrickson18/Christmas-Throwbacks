@@ -1,12 +1,9 @@
 .tuning {display:flex;align-items:center;gap:.55em;margin:.35em 0 -.35em}
-.tuning #vibes {margin:0;gap:.35em}
-.tuning #vibes span{padding-inline:.55em}
 .heirloom #tune,.heirloom #rule {font-size:.78em;min-height:2.65em;color:#f0ca87;gap:.32em}
 #tune svg:first-child {width:1.55em}
 #tune svg:last-child {width:.92em}
 #tune span{max-width:24em}
 #tune.active span {text-decoration:underline;text-underline-offset:4px}
-#tune.active~#vibes,.tuning:has(#rule:not([hidden])) #vibes {display:none}
 #rule {border-left:1px solid #ad905b77;padding-left:.7em;border-radius:0}
 #sheet[data-page="cheer"] {height:fit-content;max-height:94dvh;border-radius:18px;border:1px solid #a8895377;width:min(94vw,29rem);background:radial-gradient(ellipse at top,#1d4436,transparent 80%),#0a2019;text-align:center}
 #sheet[data-page="cheer"] .leaf{padding:0 5% .75rem}
@@ -39,7 +36,7 @@
  .heirloom #tune,.heirloom #rule{font-size:.8rem;min-height:2.3em}
  #sheet .moods button{font-size:.84rem;padding:.4rem;gap:.4rem}
 }
-@media (max-height:365px) and (min-width:535px){.tuning{display:inline-flex}.tuning #vibes{display:none}}
+@media (max-height:365px) and (min-width:535px){.tuning{display:inline-flex}}
 @media (prefers-reduced-motion:reduce){.dial .pointer{transition:none}}
 
 #sheet #clearMood{margin:-.5em 0 .4em;color:#ffda98}

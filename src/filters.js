@@ -1,6 +1,6 @@
 window.createFilters=function({$,panel,esc,notify}){
  const label=(n,f)=>'Pool: '+n+(f.reruns?' picks':' unwatched')
- const active=f=>f.quick||f.kids||f.reruns||f.services.length>0
+ const active=f=>f.quick||f.kids||f.reruns||f.services.length>0||f.vibes.length>0
  function apply(filters){
   if(!filters)window.cheer?.choose(0,'')
   db.setFilters(filters)
@@ -11,31 +11,42 @@ window.createFilters=function({$,panel,esc,notify}){
  function open(){
   const f=db.filters
   const flag=(name,title)=>'<label><input type="checkbox" name="'+name+'" '+(f[name]?'checked':'')+'>'+title+'</label>'
-  const service=({id,name})=>{
-   const n=db.pool({services:[id],reruns:true}).length
-   return '<label><input type="checkbox" name="service" value="'+id+'" '+(f.services.includes(id)?'checked':'')+'>'+
-    esc(name)+'<small>'+n+'</small></label>'
+  const vibe=tag=>{
+   const selected=f.vibes.includes(tag)||(f.kids&&tag==='Kid-Friendly')
+   // Keep the legacy checkbox name. All ten checkboxes share one OR group.
+   const name=tag==='Kid-Friendly'?'kids':'vibe'
+   return '<label><input type="checkbox" name="'+name+'" value="'+esc(tag)+'" '+(selected?'checked':'')+'>'+esc(tag)+'</label>'
   }
+  const service=({id,name})=>'<label><input type="checkbox" name="service" value="'+id+'" '+
+   (f.services.includes(id)?'checked':'')+'>'+esc(name)+'<small></small></label>'
   const host=panel('filters','Pick filters',
-   '<form id="filterForm"><div class="quick">'+flag('quick','Quick watch (under 30m)')+flag('kids','Kid-Friendly')+flag('reruns','Include already watched')+'</div>'+
-   '<p class="stats">Two-part stories count as one pick. Quick watch uses each part’s runtime. Kid-Friendly is a suggestion for watching together with a parent.</p>'+
+   '<form id="filterForm"><div class="quick">'+flag('quick','Quick watch (under 30m)')+flag('reruns','Include already watched')+'</div>'+
+   '<p class="stats">Two-part stories count as one pick. Quick watch uses each part’s runtime.</p>'+
+   '<fieldset class="vibeChoices"><legend>Vibes</legend>'+
+   '<p class="stats">Match any selected vibe, or leave all clear. Kid-Friendly suggests watching with a parent.</p>'+
+   '<div class="vibeGrid">'+season.vibeTags.map(vibe).join('')+'</div></fieldset>'+
    '<h3>My Streamers</h3><p class="stats">Select any that you have, or leave all clear for every service.</p>'+
    '<div class="streamers">'+destinations.services.map(service).join('')+'</div>'+
-   '<p class="stats">Counts show U.S. subscription matches in your rotation, including season and series links. Zero means no confirmed matches. Plans vary. Apple TV purchases and rentals don’t count.</p>'+
-   '<div class="actions filterActions"><button type="submit" class="primary" id="applyFilters"></button>'+
+   '<p class="stats">Counts reflect your other filters and include U.S. subscription matches with season or series links. Plans vary. Apple TV purchases and rentals don’t count.</p>'+
+   '<div class="actions filterActions"><span role="status" id="emptyFilters" hidden>No matching picks. Reset filters to start over.</span><button type="submit" class="primary" id="applyFilters"></button>'+
    '<button type="button" id="clearFilters">Reset filters</button></div></form>','')
   function read(){
    const form=new FormData($('filterForm'))
-   return {services:form.getAll('service'),quick:form.has('quick'),kids:form.has('kids'),reruns:form.has('reruns')}
+   const vibes=Array.from(host.querySelectorAll('.vibeChoices input:checked'),box=>box.value)
+   return {services:form.getAll('service'),vibes,quick:form.has('quick'),kids:false,reruns:form.has('reruns')}
   }
   function preview(){
    const next=read(),n=db.pool(next).length
+   for(const box of host.querySelectorAll('input[name=service]')){
+    box.nextElementSibling.textContent=db.pool({...next,services:[box.value]}).length
+   }
    $('applyFilters').textContent='Apply · '+label(n,next)
    $('applyFilters').disabled=!n
+   $('emptyFilters').hidden=!!n
    $('clearFilters').classList.toggle('primary',!n)
   }
   host.onchange=preview
-  $('filterForm').onsubmit=ev=>{ev.preventDefault();apply(read())}
+  $('filterForm').onsubmit=ev=>{ev.preventDefault();if(!$('applyFilters').disabled)apply(read())}
   $('clearFilters').onclick=()=>apply()
   preview()
  }
@@ -47,7 +58,7 @@ window.createFilters=function({$,panel,esc,notify}){
   $('resetFilters').hidden=!!n||!active(f)
   $('shake').hidden=!$('resetFilters').hidden
   $('shake').disabled=!n
-  if(!n&&window.cheer?.active()){
+  if(!n&&!active(f)&&window.cheer?.active()){
    $('resetFilters').hidden=false
    $('resetFilters').textContent='Clear mood'
    $('shake').hidden=true
@@ -61,7 +72,7 @@ window.createFilters=function({$,panel,esc,notify}){
  }
  $('filters').onclick=open
  $('resetFilters').onclick=()=>{
-  if(window.cheer?.active()){
+  if(!active(db.filters)&&window.cheer?.active()){
    cheer.choose(0,'')
    return apply(db.filters)
   }

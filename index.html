@@ -206,12 +206,25 @@ button:disabled { cursor: default }
 }
 .scene { display: contents }
 #sound[data-state="playing"] svg { color: #ffd693 }
-#hook { font-size: .98em; line-height: 1.38; max-width: 40ch; text-wrap: pretty; margin: .56em 0 }
+.episodeHook {
+  display: block; font: 400 1.08em/1.28 var(--serif); letter-spacing: normal;
+  max-width: 50ch; margin: .4em 0; text-wrap: pretty; color: var(--cream);
+}
 #meta { font-size: .84em }
-#vibes { display: flex; gap: .5em; margin-top: .67em }
-#vibes span {
-  color: #ead4ac; background: #352d1d66; border: 1px solid #bd9e685c;
-  border-radius: 2em; padding: .22em .78em; font-size: .72em; letter-spacing: .03em;
+.episodeVibes { display: flex; flex-wrap: wrap; gap: .3em; margin-top: .48em }
+.episodeVibes > span {
+  color: #f2d9ac; background: #352d1d66; border: 1px solid #bd9e685c;
+  border-radius: 2em; padding: .17em .58em; font-size: .73em; letter-spacing: normal;
+  line-height: 1.35; white-space: nowrap;
+}
+#sheet .episodeHook { font-size: 1.05rem }
+#sheet .episodeVibes { font-size: 1rem; margin: .36em 0 .6em }
+#sheet .episodePreview h3 { margin: 0 0 .25rem }
+@media (max-width: 420px) {
+  #sheet .episodeHook, #decision .episodeHook {
+    max-width: none; font-size: 1rem; font-family: 'Times New Roman', Times, serif; text-wrap: balance;
+  }
+  .episodeVibes > span { font-size: .69rem; padding-inline: .48em }
 }
 #resetFilters, #undo, #filters.active { color: #ffda98 }
 #resetFilters { text-decoration: underline; text-underline-offset: .2em }
@@ -309,9 +322,9 @@ button:disabled { cursor: default }
   #episode { font-size: clamp(2rem, 10vw, 3.6rem); margin: 0 }
   #episode[data-size="medium"] { font-size: clamp(1.92rem, 8.3vw, 3.15rem) }
   #episode[data-size="long"] { font-size: clamp(1.67rem, 7.45vw, 2.77rem) }
-  #hook { font-size: .96em; line-height: 1.33; margin: .48em auto; text-wrap: balance }
+  #hook { line-height: 1.28; margin: .36em auto; text-wrap: balance }
   #meta { font-size: .86em }
-  #vibes { justify-content: center; margin-top: .52em }
+  #vibes { justify-content: center; margin-top: .35em }
   .screening { justify-content: center; margin-top: .98em; gap: .96em }
   #stream { min-height: max(var(--hit), 2.98em); font-size: 1em; padding: .58em .98em; gap: .6em }
   #watch { font-size: .93em; gap: .6em }
@@ -369,6 +382,11 @@ button:disabled { cursor: default }
   #bulbs > * { height: 11px }
   .hearth { padding-top: 0 }
 }
+@media (max-width: 355px) {
+  #sheet .episodeHook, #decision .episodeHook { font-size: .925rem; line-height: 1.22 }
+  #decision .episodeVibes { gap: .16rem }
+  #decision .episodeVibes > span { padding-inline: .35em }
+}
 /* Landscape phones use the two-column composition. */
 @media (min-width: 535px) and (max-height: 615px), (min-width: 535px) and (max-width: 849px) and (min-aspect-ratio: 11/10) {
   .heirloom { --hit: 40px; --foot: 4rem; --desk-x: 46%; --diameter: min(43vw, calc((100dvh - 6rem) / 1.1)) }
@@ -387,14 +405,16 @@ button:disabled { cursor: default }
   .hearth { font-size: .82rem }
   #bulbs > * { height: 20px }
 }
+@media (min-width: 535px) and (max-height: 390px) {
+  #hook, #vibes { margin-block: 0 }
+}
 @media (min-width: 535px) and (max-height: 365px) {
   .heirloom { --foot: 3.25rem; --hit: 35px }
   .evening { padding-top: 2.3rem }
   #episode[data-size] { font-size: 1.22rem }
   #stage { font-size: .8rem }
   #hook { max-width: 100% }
-  #vibes { display: inline-flex; margin: 0 }
-  #meta { display: inline; margin-right: .5em }
+  #vibes { margin: 0 }
   #bulbs > * { height: 11px }
 }
 @media (forced-colors: active) {
@@ -470,6 +490,16 @@ body:has(dialog[open]){overflow:hidden}
 #filterForm label,.seasonRows button{display:flex;align-items:center;gap:.68em;cursor:pointer;min-height:46px}
 #filterForm input{margin:0;flex:none}
 #filterForm .stats{font-size:.85em;margin:.55em 0 1.2em}
+.vibeChoices{border:0;min-width:0;padding:0;margin:0 0 1.4rem}
+.vibeChoices legend{font:400 clamp(1.7rem,4vw,2.4rem)/1.06 var(--serif);letter-spacing:-.035em;padding:0}
+.vibeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+#filterForm .vibeGrid label{padding:.42em .6em;gap:.5em;border:1px solid #bd9e685c;border-radius:.65em;font-size:.9rem}
+.vibeGrid label:has(:checked){background:#eac68918;border-color:var(--brass);color:#ffda98}
+#emptyFilters{flex-basis:100%;font-size:.89rem;color:#ffda98}
+@media(max-width:414px){
+  #filterForm .vibeGrid label{font-size:.8rem;gap:.36em;padding:.35em}
+  .vibeGrid{gap:.35rem}
+}
 .streamers,.switches{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
 .streamers label,.quick label,.seasonRows button{border-bottom:1px solid #e8c1792b}
 .streamers small{margin-left:auto}
@@ -555,14 +585,11 @@ body:has(dialog[open]){overflow:hidden}
 }
 
 .tuning {display:flex;align-items:center;gap:.55em;margin:.35em 0 -.35em}
-.tuning #vibes {margin:0;gap:.35em}
-.tuning #vibes span{padding-inline:.55em}
 .heirloom #tune,.heirloom #rule {font-size:.78em;min-height:2.65em;color:#f0ca87;gap:.32em}
 #tune svg:first-child {width:1.55em}
 #tune svg:last-child {width:.92em}
 #tune span{max-width:24em}
 #tune.active span {text-decoration:underline;text-underline-offset:4px}
-#tune.active~#vibes,.tuning:has(#rule:not([hidden])) #vibes {display:none}
 #rule {border-left:1px solid #ad905b77;padding-left:.7em;border-radius:0}
 #sheet[data-page="cheer"] {height:fit-content;max-height:94dvh;border-radius:18px;border:1px solid #a8895377;width:min(94vw,29rem);background:radial-gradient(ellipse at top,#1d4436,transparent 80%),#0a2019;text-align:center}
 #sheet[data-page="cheer"] .leaf{padding:0 5% .75rem}
@@ -595,7 +622,7 @@ body:has(dialog[open]){overflow:hidden}
  .heirloom #tune,.heirloom #rule{font-size:.8rem;min-height:2.3em}
  #sheet .moods button{font-size:.84rem;padding:.4rem;gap:.4rem}
 }
-@media (max-height:365px) and (min-width:535px){.tuning{display:inline-flex}.tuning #vibes{display:none}}
+@media (max-height:365px) and (min-width:535px){.tuning{display:inline-flex}}
 @media (prefers-reduced-motion:reduce){.dial .pointer{transition:none}}
 
 #sheet #clearMood{margin:-.5em 0 .4em;color:#ffda98}
@@ -783,15 +810,15 @@ body:has(dialog[open]){overflow:hidden}
       <button id="showName" type="button" aria-haspopup="dialog" title="Browse this show">The Office</button>
       <div id="decision" aria-live="polite" aria-atomic="true">
         <h2 id="episode">Christmas Party</h2>
-        <p id="hook" hidden></p>
         <p id="meta">Season 2 · Episode 10 · 2005 · 21m</p>
+        <p id="hook" class="episodeHook" hidden></p>
+        <div id="vibes" class="episodeVibes" hidden></div>
       </div>
       <div class="tuning">
         <button id="tune" aria-haspopup="dialog" type="button">
           <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15a10 10 0 0 1 20 0M12 5v3m-7 0 2 2m12-2-2 2M12 15l4-6"/><circle cx="12" cy="15" r="1.5"/></svg>
           <span>Cheer-O-Meter</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 5 3 3 3-3"/></svg>
         </button>
-        <div id="vibes" hidden></div>
         <button type="button" hidden id="rule" aria-haspopup="dialog">Christmas Court</button>
       </div>
       <div class="screening">
@@ -1209,114 +1236,123 @@ window.episodeSelection=Object.freeze({recommend});
 // enabled shows, favorites and custom collections. See docs/playback/episodes.json.
 (() => {
 'use strict'
+/** @type {[id: string, part: number, runtime: number, hook: string, vibes: VibeTag[]][]} */
 const rows=[
-  ["modern-family-1-10", 1, 21, "One scorch mark on the couch puts the entire Dunphy Christmas on trial.", "Classic", "Chaotic"],
-  ["modern-family-3-10", 1, 21, "The whole family has until dinner to pull off Christmas, starting poolside.", "Chaotic", "Warm"],
-  ["modern-family-5-10", 1, 21, "Jay takes Manny into the woods to cut a tree the hard way.", "Nostalgic", "Warm"],
-  ["modern-family-7-9", 1, 21, "Gloria rents a mountain cabin for a white Christmas and gets a heat wave.", "Chaotic", "Absurd"],
-  ["modern-family-10-10", 1, 21, "Phil borrows the family Christmas tree for a house showing one time too many.", "Absurd"],
-  ["modern-family-11-9", 1, 20, "Cam wants everyone happy at Christmas dinner, and Mitchell wants to know why.", "Warm", "Nostalgic"],
-  ["raymond-1-12", 1, 23, "A suspicious Mickey Mantle autograph makes Ray question what dads tell their kids.", "Warm", "Nostalgic"],
-  ["raymond-2-12", 1, 21, "Ray and Debra want a little Christmas privacy in a family without boundaries.", "Chaotic"],
-  ["raymond-3-12", 1, 21, "Everybody loves Ray’s engraved toaster, but his parents have gone suspiciously quiet.", "Classic", "Absurd"],
-  ["raymond-4-11", 1, 22, "Ray plans a family portrait and discovers nobody agrees on who belongs in it.", "Chaotic", "Kid-Friendly"],
-  ["raymond-5-11", 1, 22, "Ray’s big gift for Debra has a little golf trip tucked inside.", "Absurd"],
-  ["raymond-6-12", 1, 22, "Debra and Marie write a Christmas newsletter the rest of the family might veto.", "Chaotic", "Classic"],
-  ["raymond-7-11", 1, 22, "Ray promises Debra a thoughtful Christmas gift before he’s had a single thought.", "Absurd"],
-  ["raymond-8-10", 1, 22, "Ray tries to make up for Dad’s ruined vinyl with a bag of CDs.", "Nostalgic", "Warm"],
-  ["the-nanny-1-8", 1, 21, "Fran spends her first Sheffield Christmas bonus before she gets it.", "Warm", "Nostalgic"],
-  ["the-nanny-3-12", 1, 22, "Maxwell pictures Maggie at a Swiss convent, but Fran votes for a kibbutz.", "Nostalgic"],
-  ["the-nanny-3-14", 1, 23, "Cartoon Fran, Brighton and a talking dog race to save Christmas at the North Pole.", "Kid-Friendly", "Absurd"],
-  ["coach-3-12", 1, 23, "Hayden’s ex-wife has a gift idea that might cure his Christmas grumpiness.", "Warm"],
-  ["coach-5-12", 1, 22, "A Christmas gift mix-up makes Dauber look like he’s popping the question.", "Chaotic", "Absurd"],
-  ["coach-6-12", 1, 23, "Luther’s family tree turns up enough Van Dams to fill a Christmas party.", "Chaotic", "Nostalgic"],
-  ["coach-9-8", 1, 22, "A playoff berth could keep Hayden away for his son’s first Christmas.", "Warm", "Kid-Friendly"],
-  ["seinfeld-3-12", 1, 20, "George finds Elaine a bargain cashmere sweater with one tiny catch.", "Classic", "Absurd"],
-  ["seinfeld-4-12", 1, 20, "Elaine takes a closer look at her Christmas photo after mailing all the cards.", "Chaotic", "Nostalgic"],
-  ["seinfeld-6-10", 1, 20, "Jerry faces a high school rematch while Kramer takes a stand as Santa.", "Classic", "Chaotic"],
-  ["seinfeld-7-10", 1, 20, "Jerry discovers the high cost of politely accepting a stick of gum.", "Absurd"],
-  ["seinfeld-8-10", 1, 20, "Can George outdo a shipwreck survivor in a sob story contest for an apartment?", "Absurd"],
-  ["seinfeld-9-10", 1, 21, "Frank dusts off the Festivus pole and invites everyone to air their grievances.", "Classic", "Absurd"],
-  ["the-office-2-10", 1, 21, "Michael declares a Yankee Swap, and suddenly Jim’s teapot for Pam is up for grabs.", "Classic", "Chaotic"],
-  ["the-office-3-10", 1, 21, "A disastrous Christmas card sends Michael and the guys looking for holiday cheer at Benihana.", "Chaotic"],
-  ["the-office-3-10", 2, 21, "Pam and Karen challenge Angela’s Christmas party with karaoke and margaritas.", "Chaotic", "Classic"],
-  ["the-office-5-11", 1, 21, "Phyllis throws a Moroccan Christmas party with more fire than she bargained for.", "Chaotic"],
-  ["the-office-6-13", 1, 22, "Phyllis gets the Santa suit and Michael treats it like a hostile takeover.", "Chaotic", "Absurd"],
-  ["the-office-7-11", 1, 22, "Michael reschedules Christmas for Holly while Jim picks a snowball fight with Dwight.", "Warm", "Chaotic"],
-  ["the-office-7-11", 2, 22, "Dwight turns the parking lot into a snowball battlefield while Michael waits for a Christmas miracle.", "Chaotic", "Absurd"],
-  ["the-office-8-10", 1, 22, "Andy grants Christmas wishes while Erin tries to stomach his new romance.", "Chaotic"],
-  ["the-office-9-9", 1, 22, "Nobody planned the party, so Dwight gives Scranton a Pennsylvania Dutch Christmas.", "Absurd", "Warm"],
-  ["the-west-wing-1-10", 1, 41, "A donated coat ties Toby to a veteran he never met.", "Classic", "Warm"],
-  ["the-west-wing-2-10", 1, 41, "White House Christmas music stirs memories Josh would rather leave buried.", "Classic"],
-  ["the-west-wing-3-9", 1, 42, "A congressional hearing sends Leo back to the campaign that started on a napkin.", "Nostalgic", "Classic"],
-  ["the-west-wing-4-11", 1, 43, "As snow blankets Washington, Toby’s estranged father turns up at his office.", "Nostalgic"],
-  ["the-west-wing-5-9", 1, 41, "Bartlet’s three daughters come home for Christmas, and politics follows them through the door.", "Chaotic"],
-  ["the-west-wing-6-9", 1, 40, "Bartlet tackles a summit in China while Josh and Leo contend with an asteroid scare.", "Chaotic"],
-  ["psych-2-10", 1, 43, "Christmas dinner at the Gusters’ gets awkward when Dad becomes the prime suspect.", "Chaotic"],
-  ["psych-3-9", 1, 43, "A little girl asks Shawn and Gus to spring a mall Santa from jail.", "Absurd", "Chaotic"],
-  ["psych-5-14", 1, 43, "Shawn dreams of life in Santa Barbara if he’d never come back.", "Absurd", "Nostalgic"],
-  ["monk-4-9", 1, 40, "One regifted bottle turns the police Christmas party into Monk’s next case.", "Classic"],
-  ["monk-5-9", 1, 39, "After forty years apart, Monk rides shotgun in his dad’s truck for Christmas.", "Warm", "Nostalgic"],
-  ["monk-6-10", 1, 40, "A rooftop Santa causes a traffic jam, and Monk takes it personally.", "Absurd", "Chaotic"],
-  ["monk-7-9", 1, 40, "Monk takes a Christmas case while Stottlemeyer puts his faith in a monastery fountain.", "Warm"]
+  ["modern-family-1-10", 1, 21, "Phil finds a burn on the couch and calls off Christmas until one of the kids confesses.", ["Family Friction", "Cozy & Heartfelt"]],
+  ["modern-family-3-10", 1, 21, "The family has one free night for Christmas dinner, and it starts in a few hours.", ["Family Friction", "Offbeat Comedy"]],
+  ["modern-family-5-10", 1, 21, "Why buy a Christmas tree when Jay can drag Manny into the woods to wrestle one down?", ["Family Friction", "Cozy & Heartfelt"]],
+  ["modern-family-7-9", 1, 21, "Gloria books a mountain cabin for a white Christmas and walks into a heat wave.", ["Family Friction", "Offbeat Comedy"]],
+  ["modern-family-10-10", 1, 21, "Phil needs a tree to sell a house, and the family Christmas tree is right there.", ["Family Friction", "Offbeat Comedy"]],
+  ["modern-family-11-9", 1, 20, "Cam wants everyone happy at Christmas dinner, which makes Mitchell very suspicious.", ["Family Friction", "Cozy & Heartfelt"]],
+  ["raymond-1-12", 1, 23, "A question about Santa has Ray taking a hard look at Dad’s Mickey Mantle autograph.", ["Family Friction", "Cozy & Heartfelt", "90s/00s Nostalgia"]],
+  ["raymond-2-12", 1, 21, "Ray and Debra want five minutes alone for Christmas, but Marie lives across the street.", ["Family Friction", "Offbeat Comedy"]],
+  ["raymond-3-12", 1, 21, "If everyone loves Ray’s engraved Christmas toaster, why haven’t his parents called?", ["Family Friction", "Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["raymond-4-11", 1, 22, "Ray plans a Christmas portrait for Marie without agreeing on who counts as family.", ["Family Friction", "90s/00s Nostalgia", "Kid-Friendly"]],
+  ["raymond-5-11", 1, 22, "Ray’s Christmas gift for Debra is awfully generous for a man who wants a golf trip.", ["Family Friction", "Offbeat Comedy"]],
+  ["raymond-6-12", 1, 22, "Marie and Debra write a Christmas letter the Barones might like to see before it goes out.", ["Family Friction", "Offbeat Comedy"]],
+  ["raymond-7-11", 1, 22, "Ray tells Debra he’s found the perfect Christmas gift before he’s even been shopping.", ["Family Friction", "Offbeat Comedy"]],
+  ["raymond-8-10", 1, 22, "Ray replaces Dad’s ruined jazz records for Christmas, one ill-advised CD at a time.", ["Family Friction", "Cozy & Heartfelt", "90s/00s Nostalgia"]],
+  ["the-nanny-1-8", 1, 21, "Fran spends her first Sheffield Christmas bonus before Maxwell hands it over.", ["Workplace Chaos", "Cozy & Heartfelt", "90s/00s Nostalgia"]],
+  ["the-nanny-3-12", 1, 22, "Maxwell wants Maggie at a Swiss convent for winter break, but Fran has a kibbutz in mind.", ["Family Friction", "90s/00s Nostalgia"]],
+  ["the-nanny-3-14", 1, 23, "Fran and Brighton head to the North Pole to save Christmas with a talking dog.", ["Animated", "Kid-Friendly", "Offbeat Comedy"]],
+  ["coach-3-12", 1, 23, "Of all people, Hayden’s ex-wife has a gift idea to snap him out of his Christmas funk.", ["Family Friction", "Cozy & Heartfelt", "90s/00s Nostalgia"]],
+  ["coach-5-12", 1, 22, "A mix-up under the Christmas tree leaves Judy wondering if Dauber just proposed.", ["Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["coach-6-12", 1, 23, "Luther traces his family tree and finds enough Van Dams to pack a Christmas party.", ["Cozy & Heartfelt", "90s/00s Nostalgia"]],
+  ["coach-9-8", 1, 22, "A playoff run could keep Hayden on the sidelines for his little boy’s first Christmas.", ["Cozy & Heartfelt", "90s/00s Nostalgia", "Kid-Friendly"]],
+  ["seinfeld-3-12", 1, 20, "George finds Elaine a cashmere Christmas bargain if she can overlook one little red dot.", ["Workplace Chaos", "Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["seinfeld-4-12", 1, 20, "Elaine spots a problem with her Christmas photo just after she mails the cards.", ["Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["seinfeld-6-10", 1, 20, "Jerry faces a high school rematch while Kramer talks politics as a store Santa.", ["Workplace Chaos", "Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["seinfeld-7-10", 1, 20, "Jerry’s holiday attempt to be polite gets him far more gum than he bargained for.", ["Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["seinfeld-8-10", 1, 20, "Can George outdo a shipwreck survivor in a holiday sob story contest for an apartment?", ["Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["seinfeld-9-10", 1, 21, "Frank puts up the Festivus pole and invites the family to air their grievances.", ["Family Friction", "Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["the-office-2-10", 1, 21, "Michael turns Secret Santa into a swap, putting Jim’s teapot for Pam up for grabs.", ["Workplace Chaos", "Offbeat Comedy", "Cozy & Heartfelt"]],
+  ["the-office-3-10", 1, 21, "A Christmas card with one very bad photo edit sends Michael straight to Benihana.", ["Workplace Chaos", "Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["the-office-3-10", 2, 21, "Pam and Karen take on Angela’s office Christmas party with karaoke and margaritas.", ["Workplace Chaos", "Offbeat Comedy"]],
+  ["the-office-5-11", 1, 21, "Phyllis has every detail of her Moroccan Christmas party covered except the fire risk.", ["Workplace Chaos", "Offbeat Comedy"]],
+  ["the-office-6-13", 1, 22, "Phyllis gets the office Santa suit and Michael treats it like a hostile takeover.", ["Workplace Chaos", "Offbeat Comedy"]],
+  ["the-office-7-11", 1, 22, "Michael moves Christmas for Holly while Jim picks a snowball fight with Dwight.", ["Workplace Chaos", "Cozy & Heartfelt"]],
+  ["the-office-7-11", 2, 22, "An unexpected Christmas guest finds Holly while Dwight keeps Jim dodging snowballs.", ["Workplace Chaos", "Offbeat Comedy"]],
+  ["the-office-8-10", 1, 22, "Andy grants Christmas wishes, but Erin has a few thoughts about his new girlfriend.", ["Workplace Chaos", "Offbeat Comedy"]],
+  ["the-office-9-9", 1, 22, "Nobody planned the office Christmas party, so Dwight gets to decide who’s been impish.", ["Workplace Chaos", "Offbeat Comedy"]],
+  ["the-west-wing-1-10", 1, 41, "At Christmas, a coat Toby gave away ties him to a homeless veteran he never met.", ["Drama", "Cozy & Heartfelt"]],
+  ["the-west-wing-2-10", 1, 41, "At the White House, Christmas music takes Josh straight back to the day he was shot.", ["Drama", "90s/00s Nostalgia"]],
+  ["the-west-wing-3-9", 1, 42, "A December hearing takes Leo back to the day he pitched a presidency on a napkin.", ["Drama", "90s/00s Nostalgia"]],
+  ["the-west-wing-4-11", 1, 43, "As snow falls on the White House at Christmas, Toby’s estranged dad walks in.", ["Drama", "Family Friction"]],
+  ["the-west-wing-5-9", 1, 41, "Bartlet’s daughters bring Christmas home to the White House, along with a bid for Congress.", ["Drama", "Family Friction"]],
+  ["the-west-wing-6-9", 1, 40, "With Christmas near, Bartlet has a summit in China and Josh has an asteroid scare.", ["Drama", "90s/00s Nostalgia"]],
+  ["psych-2-10", 1, 43, "Christmas dinner at the Gusters’ gets awkward when Dad tops the list of murder suspects.", ["Mystery", "Family Friction"]],
+  ["psych-3-9", 1, 43, "A little girl hires Shawn and Gus to get a mall Santa out of jail for Christmas.", ["Mystery", "Offbeat Comedy", "90s/00s Nostalgia"]],
+  ["psych-5-14", 1, 43, "Shawn’s Christmas dream drops him in a Santa Barbara where he never came home.", ["Mystery", "Cozy & Heartfelt"]],
+  ["monk-4-9", 1, 40, "A bottle makes the rounds at the police Secret Santa and leaves Monk a poisoning to solve.", ["Mystery", "Workplace Chaos"]],
+  ["monk-5-9", 1, 39, "After forty years apart, Monk and his dad have a truck cab to share for Christmas.", ["Mystery", "Family Friction", "Cozy & Heartfelt"]],
+  ["monk-6-10", 1, 40, "A rooftop Santa ties up holiday traffic and leaves Monk with some explaining to do.", ["Mystery", "Offbeat Comedy"]],
+  ["monk-7-9", 1, 40, "Monk takes a Christmas case while the captain puts his faith in a monastery fountain.", ["Mystery", "Cozy & Heartfelt"]]
 ]
 // Append new installments here. Never reorder released entries.
 // BEGIN CLASSICS
+/** @type {SpecialEpisode[]} */
 const additions=[
-  {"id":"christmas-classics-charlie-brown","showId":"christmas-classics","part":1,"title":"A Charlie Brown Christmas","year":1965,"s":null,"e":null,"runtime":25,"hook":"Charlie Brown needs a Christmas tree and a cast that can stop dancing long enough to rehearse.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Peanuts","Snoopy","Linus","animation","animated"],"plate":"christmas-classics-charlie-brown","prop":null},
-  {"id":"christmas-classics-rudolph","showId":"christmas-classics","part":1,"title":"Rudolph the Red-Nosed Reindeer","year":1964,"s":null,"e":null,"runtime":53,"hook":"A reindeer with a glowing nose and an elf who wants to fix teeth find kindred spirits.","vibes":["Classic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Hermey","Burl Ives","animation","animated"],"plate":"christmas-classics-rudolph","prop":null},
-  {"id":"christmas-classics-grinch","showId":"christmas-classics","part":1,"title":"How the Grinch Stole Christmas!","year":1966,"s":null,"e":null,"runtime":25,"hook":"A grouch in a Santa suit sets out to steal Christmas, right down to Whoville’s last decoration.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Dr Seuss","Boris Karloff","Whoville","animation","animated"],"plate":"christmas-classics-grinch","prop":null},
-  {"id":"christmas-classics-frosty","showId":"christmas-classics","part":1,"title":"Frosty the Snowman","year":1969,"s":null,"e":null,"runtime":25,"hook":"An old silk hat brings Frosty to life, and a furious magician wants it back.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Rankin Bass","snowman","animation","animated"],"plate":"christmas-classics-frosty","prop":null},
-  {"id":"christmas-classics-santa-claus","showId":"christmas-classics","part":1,"title":"Santa Claus Is Comin' to Town","year":1970,"s":null,"e":null,"runtime":51,"hook":"Young Kris Kringle has toys to deliver and a mayor determined to stop him.","vibes":["Classic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Kris Kringle","Santa Claus is coming to town","animation","animated"],"plate":"christmas-classics-santa-claus","prop":null},
-  {"id":"christmas-classics-year-without-santa","showId":"christmas-classics","part":1,"title":"The Year Without a Santa Claus","year":1974,"s":null,"e":null,"runtime":50,"hook":"Santa calls in sick, leaving his wife to referee Heat Miser and Snow Miser.","vibes":["Nostalgic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Heat Miser","Snow Miser","animation","animated"],"plate":"christmas-classics-year-without-santa","prop":null},
-  {"id":"christmas-classics-claymation","showId":"christmas-classics","part":1,"title":"A Claymation Christmas Celebration","year":1987,"s":null,"e":null,"runtime":24,"hook":"Two dinosaurs host a Christmas concert with singing camels, skating penguins and the California Raisins.","vibes":["Nostalgic","Kid-Friendly"],"format":"Claymation","tags":["Will Vinton","California Raisins","stop motion","animation","animated"],"plate":"christmas-classics-claymation","prop":null},
-  {"id":"christmas-classics-garfield","showId":"christmas-classics","part":1,"title":"A Garfield Christmas Special","year":1987,"s":null,"e":null,"runtime":23,"hook":"Garfield heads to the Arbuckle farm and finds a kindred spirit in Jon’s grandma.","vibes":["Warm","Kid-Friendly"],"format":"Cartoon","tags":["Jim Davis","Odie","animation","animated"],"plate":"christmas-classics-garfield","prop":null},
-  {"id":"christmas-classics-mickey","showId":"christmas-classics","part":1,"title":"Mickey's Christmas Carol","year":1983,"s":null,"e":null,"runtime":26,"hook":"Scrooge McDuck steps into Dickens’s countinghouse, with Mickey Mouse working for pennies as Bob Cratchit.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Disney","Scrooge McDuck","Mickey Mouse","animation","animated"],"plate":"christmas-classics-mickey","prop":null},
-  {"id":"christmas-classics-emmet-otter","showId":"christmas-classics","part":1,"title":"Emmet Otter's Jug-Band Christmas","year":1977,"s":null,"e":null,"runtime":49,"hook":"Emmet and Ma secretly enter the same talent contest to buy each other Christmas presents.","vibes":["Warm","Kid-Friendly"],"format":"Puppets","tags":["Jim Henson","Muppets"],"plate":"christmas-classics-emmet-otter","prop":null},
-  {"id":"christmas-classics-snowman","showId":"christmas-classics","part":1,"title":"The Snowman","year":1982,"s":null,"e":null,"runtime":26,"hook":"At midnight on Christmas Eve, a boy discovers his snowman has plans for the evening.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Raymond Briggs","Walking in the Air","animation","animated"],"plate":"christmas-classics-snowman","prop":null},
-  {"id":"christmas-classics-drummer-boy","showId":"christmas-classics","part":1,"title":"The Little Drummer Boy","year":1968,"s":null,"e":null,"runtime":25,"hook":"An orphan with a drum crosses the desert toward a stable in Bethlehem.","vibes":["Classic","Warm"],"format":"Stop-motion","tags":["Rankin Bass","Nativity","animation","animated"],"plate":"christmas-classics-drummer-boy","prop":null},
-  {"id":"christmas-classics-twas-the-night","showId":"christmas-classics","part":1,"title":"'Twas the Night Before Christmas","year":1974,"s":null,"e":null,"runtime":24,"hook":"A mouse writes one rude letter, and suddenly Santa skips an entire town.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Rankin Bass","clock","animation","animated"],"plate":"christmas-classics-twas-the-night","prop":null},
-  {"id":"christmas-classics-magoo","showId":"christmas-classics","part":1,"title":"Mr. Magoo’s Christmas Carol","year":1962,"s":null,"e":null,"runtime":52,"hook":"Magoo takes the stage as Scrooge in a musical with three very unexpected visitors.","vibes":["Classic","Nostalgic"],"format":"Cartoon","tags":["Scrooge","Dickens","animation","animated"],"plate":"christmas-classics-magoo","prop":null},
-  {"id":"christmas-classics-charlie-brown-again","showId":"christmas-classics","part":1,"title":"It’s Christmastime Again, Charlie Brown","year":1992,"s":null,"e":null,"runtime":22,"hook":"Charlie Brown scrambles for gift money while Sally worries about her big moment in the Christmas play.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Peanuts","Snoopy","animation","animated"],"plate":"christmas-classics-charlie-brown-again","prop":null},
-  {"id":"christmas-classics-muppets-letters","showId":"christmas-classics","part":1,"title":"A Muppets Christmas: Letters to Santa","year":2008,"s":null,"e":null,"runtime":45,"hook":"Gonzo forgets to mail three letters, so the Muppets set off to make the delivery themselves.","vibes":["Chaotic","Kid-Friendly"],"format":"Puppets","tags":["Jim Henson","Kermit","Gonzo"],"plate":"christmas-classics-muppets-letters","prop":null},
-  {"id":"christmas-classics-prep-landing","showId":"christmas-classics","part":1,"title":"Prep & Landing","year":2009,"s":null,"e":null,"runtime":23,"hook":"After 227 years on the job, Wayne gets a rookie partner instead of a promotion.","vibes":["Chaotic","Kid-Friendly"],"format":"CG animation","tags":["Disney","cartoon","animation","animated"],"plate":"christmas-classics-prep-landing","prop":null},
-  {"id":"christmas-classics-naughty-nice","showId":"christmas-classics","part":1,"title":"Prep & Landing: Naughty vs. Nice","year":2011,"s":null,"e":null,"runtime":23,"hook":"A kid hacks North Pole technology, forcing Wayne to call in his brother from the Coal Bucket Brigade.","vibes":["Chaotic","Kid-Friendly"],"format":"CG animation","tags":["Disney","cartoon","animation","animated"],"plate":"christmas-classics-naughty-nice","prop":null},
-  {"id":"doctor-who-2005","showId":"doctor-who","part":1,"title":"The Christmas Invasion","year":2005,"s":null,"e":null,"runtime":58,"hook":"Rose comes home for Christmas just as the Sycorax put Earth on their wish list.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2005","prop":null},
-  {"id":"doctor-who-2006","showId":"doctor-who","part":1,"title":"The Runaway Bride","year":2006,"s":null,"e":null,"runtime":59,"hook":"A furious bride materializes in the TARDIS, and she’s already late for her own wedding.","vibes":["Chaotic","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2006","prop":null},
-  {"id":"doctor-who-2007","showId":"doctor-who","part":1,"title":"Voyage of the Damned","year":2007,"s":null,"e":null,"runtime":70,"hook":"The Titanic crashes into the TARDIS on Christmas Eve, and the angels aboard are armed.","vibes":["Chaotic","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2007","prop":null},
-  {"id":"doctor-who-2008","showId":"doctor-who","part":1,"title":"The Next Doctor","year":2008,"s":null,"e":null,"runtime":60,"hook":"Cybermen prowl Victorian London on Christmas Eve, and a stranger claims to be the Doctor.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2008","prop":null},
-  {"id":"doctor-who-2009","showId":"doctor-who","part":1,"title":"The End of Time, Part One","year":2009,"s":null,"e":null,"runtime":59,"hook":"The Master returns on Christmas Eve, and the Doctor finds an unlikely ally in Wilf.","vibes":["Chaotic","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2009","prop":null,"displayNote":"The story concludes in The End of Time, Part Two, the New Year’s special."},
-  {"id":"doctor-who-2010","showId":"doctor-who","part":1,"title":"A Christmas Carol","year":2010,"s":null,"e":null,"runtime":60,"hook":"A crashing spaceship gives the Doctor one Christmas Eve to change a miser’s heart.","vibes":["Classic","Warm"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"doctor-who-2010","prop":null},
-  {"id":"doctor-who-2011","showId":"doctor-who","part":1,"title":"The Doctor, the Widow and the Wardrobe","year":2011,"s":null,"e":null,"runtime":58,"hook":"A wartime Christmas in Dorset takes a fantastical turn when the caretaker brings a mysterious present.","vibes":["Warm","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"doctor-who-2011","prop":null},
-  {"id":"doctor-who-2012","showId":"doctor-who","part":1,"title":"The Snowmen","year":2012,"s":null,"e":null,"runtime":60,"hook":"A Victorian governess needs the Doctor’s help when the Christmas Eve snow starts fighting back.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"doctor-who-2012","prop":null},
-  {"id":"doctor-who-2013","showId":"doctor-who","part":1,"title":"The Time of the Doctor","year":2013,"s":null,"e":null,"runtime":60,"hook":"Clara’s family Christmas dinner gets interrupted by a signal drawing the Doctor’s enemies to one planet.","vibes":["Nostalgic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"doctor-who-2013","prop":null},
-  {"id":"doctor-who-2014","showId":"doctor-who","part":1,"title":"Last Christmas","year":2014,"s":null,"e":null,"runtime":60,"hook":"The Doctor and Clara need backup at an Arctic base, and Santa Claus answers the call.","vibes":["Absurd","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"doctor-who-2014","prop":null},
-  {"id":"doctor-who-2015","showId":"doctor-who","part":1,"title":"The Husbands of River Song","year":2015,"s":null,"e":null,"runtime":56,"hook":"The Doctor dodges Christmas carols only to get swept into River Song’s latest intergalactic caper.","vibes":["Warm","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"doctor-who-2015","prop":null},
-  {"id":"doctor-who-2016","showId":"doctor-who","part":1,"title":"The Return of Doctor Mysterio","year":2016,"s":null,"e":null,"runtime":59,"hook":"A masked superhero joins the Doctor to keep brain-swapping aliens out of New York this Christmas.","vibes":["Absurd","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"doctor-who-2016","prop":null},
-  {"id":"doctor-who-2017","showId":"doctor-who","part":1,"title":"Twice Upon a Time","year":2017,"s":null,"e":null,"runtime":59,"hook":"Two Doctors meet in the snow, each determined to stay exactly who he is.","vibes":["Warm","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"doctor-who-2017","prop":null},
-  {"id":"doctor-who-2023","showId":"doctor-who","part":1,"title":"The Church on Ruby Road","year":2023,"s":null,"e":null,"runtime":56,"hook":"Ruby Sunday’s mysterious Christmas Eve beginnings lead her to the Doctor and a crew of baby-stealing goblins.","vibes":["Chaotic","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","Ncuti Gatwa"],"plate":"doctor-who-2023","prop":null},
-  {"id":"doctor-who-2024","showId":"doctor-who","part":1,"title":"Joy to the World","year":2024,"s":null,"e":null,"runtime":56,"hook":"Joy opens a door to the Time Hotel and finds dinosaurs on her Christmas itinerary.","vibes":["Warm","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","Ncuti Gatwa"],"plate":"doctor-who-2024","prop":null},
-  {"id":"glee-2-10","showId":"glee","part":1,"title":"A Very Glee Christmas","year":2010,"s":2,"e":10,"runtime":40,"hook":"Sue rigs Secret Santa while Artie discovers Brittany still believes in the real thing.","vibes":["Warm","Chaotic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"glee-2-10","prop":null},
-  {"id":"glee-3-9","showId":"glee","part":1,"title":"Extraordinary Merry Christmas","year":2011,"s":3,"e":9,"runtime":41,"hook":"Two Christmas gigs put New Directions in demand at exactly the wrong time.","vibes":["Warm","Nostalgic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"glee-3-9","prop":null},
-  {"id":"glee-4-10","showId":"glee","part":1,"title":"Glee, Actually","year":2012,"s":4,"e":10,"runtime":41,"hook":"The kids get their own Love Actually as separate holiday stories start to overlap.","vibes":["Warm","Nostalgic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"glee-4-10","prop":null},
-  {"id":"glee-5-8","showId":"glee","part":1,"title":"Previously Unaired Christmas","year":2013,"s":5,"e":8,"runtime":40,"hook":"McKinley casts a living Nativity while Rachel, Kurt and Santana take jobs as mall elves.","vibes":["Chaotic","Absurd"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"glee-5-8","prop":null},
-  {"id":"christmas-classics-snowdog","showId":"christmas-classics","part":1,"title":"The Snowman and the Snowdog","year":2012,"s":null,"e":null,"runtime":24,"hook":"Billy saves the last of the snow for a puppy with two mismatched socks for ears.","vibes":["Warm","Kid-Friendly"],"format":"Cartoon","tags":["Raymond Briggs","snow dog","Billy","animation","animated","snow day"],"plate":"christmas-classics-snowdog","prop":null},
-  {"id":"bobs-burgers-4-8","showId":"bobs-burgers","part":1,"title":"Christmas in the Car","year":2013,"s":4,"e":8,"runtime":20,"hook":"The Belchers go looking for a Christmas tree and end up outrunning a giant candy cane.","vibes":["Chaotic","Absurd"],"format":"Cartoon","tags":["Belchers","candy cane truck","family road trip","animation","animated"],"plate":"bobs-burgers-4-8","prop":null},
-  {"id":"bobs-burgers-9-10","showId":"bobs-burgers","part":1,"title":"Better Off Sled","year":2018,"s":9,"e":10,"runtime":20,"hook":"The kids defend their sledding hill while Bob races to knit three scarves by Christmas.","vibes":["Chaotic","Nostalgic"],"format":"Cartoon","tags":["Belchers","snowballs","sledding","snow day","Louise","animation","animated"],"plate":"bobs-burgers-9-10","prop":null},
-  {"id":"christmas-classics-pluto-tree","showId":"christmas-classics","part":1,"title":"Pluto’s Christmas Tree","year":1952,"s":null,"e":null,"runtime":7,"hook":"Mickey brought home a beautiful tree, and Pluto is the only one who noticed the tenants.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Christmas short","Chip and Dale","Chip n Dale","Mickey Mouse","Disney","animation","animated"],"plate":"christmas-classics-pluto-tree","prop":null},
-  {"id":"christmas-classics-shaun-flight","showId":"christmas-classics","part":1,"title":"Shaun the Sheep: The Flight Before Christmas","year":2021,"s":null,"e":null,"runtime":30,"hook":"Shaun goes looking for a bigger stocking and comes back one lamb short.","vibes":["Absurd","Kid-Friendly"],"format":"Stop-motion","tags":["Aardman","Timmy","Mossy Bottom Farm","claymation","animation","animated"],"plate":"christmas-classics-shaun-flight","prop":null},
-  {"id":"christmas-classics-guardians-holiday","showId":"christmas-classics","part":1,"title":"The Guardians of the Galaxy Holiday Special","year":2022,"s":null,"e":null,"runtime":44,"hook":"Drax and Mantis find the perfect gift for Peter Quill, but nobody asked Kevin Bacon.","vibes":["Absurd","Warm"],"format":"Special","tags":["Marvel","MCU","GOTG","Knowhere","Drax","Mantis","Kevin Bacon","Peter Quill","space"],"plate":"christmas-classics-guardians-holiday","prop":null}
+  {"id":"christmas-classics-charlie-brown","showId":"christmas-classics","part":1,"title":"A Charlie Brown Christmas","year":1965,"s":null,"e":null,"runtime":25,"hook":"Can Charlie Brown get his cast to stop dancing long enough to rehearse the Christmas play?","vibes":["Animated","Cozy & Heartfelt","Kid-Friendly"],"format":"Cartoon","tags":["Peanuts","Snoopy","Linus","animation","animated"],"plate":"christmas-classics-charlie-brown","prop":null},
+  {"id":"christmas-classics-rudolph","showId":"christmas-classics","part":1,"title":"Rudolph the Red-Nosed Reindeer","year":1964,"s":null,"e":null,"runtime":53,"hook":"A reindeer with a glowing nose meets the one elf in Santa’s crew who’d rather fix teeth.","vibes":["Animated","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Hermey","Burl Ives","animation","animated"],"plate":"christmas-classics-rudolph","prop":null},
+  {"id":"christmas-classics-grinch","showId":"christmas-classics","part":1,"title":"How the Grinch Stole Christmas!","year":1966,"s":null,"e":null,"runtime":25,"hook":"The Grinch has a Santa suit, a sleigh and a plan to rob Whoville blind by dawn.","vibes":["Animated","Offbeat Comedy","Kid-Friendly"],"format":"Cartoon","tags":["Dr Seuss","Boris Karloff","Whoville","animation","animated"],"plate":"christmas-classics-grinch","prop":null},
+  {"id":"christmas-classics-frosty","showId":"christmas-classics","part":1,"title":"Frosty the Snowman","year":1969,"s":null,"e":null,"runtime":25,"hook":"A silk hat brings Frosty to life for Christmas, and the magician wants it back.","vibes":["Animated","Cozy & Heartfelt","Kid-Friendly"],"format":"Cartoon","tags":["Rankin Bass","snowman","animation","animated"],"plate":"christmas-classics-frosty","prop":null},
+  {"id":"christmas-classics-santa-claus","showId":"christmas-classics","part":1,"title":"Santa Claus Is Comin' to Town","year":1970,"s":null,"e":null,"runtime":51,"hook":"Kris Kringle has a sack full of Christmas toys for a town where toys are illegal.","vibes":["Animated","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Kris Kringle","Santa Claus is coming to town","animation","animated"],"plate":"christmas-classics-santa-claus","prop":null},
+  {"id":"christmas-classics-year-without-santa","showId":"christmas-classics","part":1,"title":"The Year Without a Santa Claus","year":1974,"s":null,"e":null,"runtime":50,"hook":"Santa calls in sick and leaves his wife to broker peace between Heat Miser and Snow Miser.","vibes":["Animated","Offbeat Comedy","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Heat Miser","Snow Miser","animation","animated"],"plate":"christmas-classics-year-without-santa","prop":null},
+  {"id":"christmas-classics-claymation","showId":"christmas-classics","part":1,"title":"A Claymation Christmas Celebration","year":1987,"s":null,"e":null,"runtime":24,"hook":"Two dinosaurs host a Christmas concert where the camels sing and the penguins skate.","vibes":["Animated","Offbeat Comedy","Kid-Friendly"],"format":"Claymation","tags":["Will Vinton","California Raisins","stop motion","animation","animated"],"plate":"christmas-classics-claymation","prop":null},
+  {"id":"christmas-classics-garfield","showId":"christmas-classics","part":1,"title":"A Garfield Christmas Special","year":1987,"s":null,"e":null,"runtime":23,"hook":"Garfield braces for Christmas on the farm without counting on Jon’s feisty grandma.","vibes":["Animated","Cozy & Heartfelt","Kid-Friendly"],"format":"Cartoon","tags":["Jim Davis","Odie","animation","animated"],"plate":"christmas-classics-garfield","prop":null},
+  {"id":"christmas-classics-mickey","showId":"christmas-classics","part":1,"title":"Mickey's Christmas Carol","year":1983,"s":null,"e":null,"runtime":26,"hook":"Scrooge McDuck counts pennies on Christmas Eve as three ghosts prepare to call.","vibes":["Animated","Cozy & Heartfelt","Kid-Friendly"],"format":"Cartoon","tags":["Disney","Scrooge McDuck","Mickey Mouse","animation","animated"],"plate":"christmas-classics-mickey","prop":null},
+  {"id":"christmas-classics-emmet-otter","showId":"christmas-classics","part":1,"title":"Emmet Otter's Jug-Band Christmas","year":1977,"s":null,"e":null,"runtime":49,"hook":"Emmet and Ma secretly enter the same talent show to buy each other Christmas gifts.","vibes":["Cozy & Heartfelt","Kid-Friendly"],"format":"Puppets","tags":["Jim Henson","Muppets"],"plate":"christmas-classics-emmet-otter","prop":null},
+  {"id":"christmas-classics-snowman","showId":"christmas-classics","part":1,"title":"The Snowman","year":1982,"s":null,"e":null,"runtime":26,"hook":"At midnight on Christmas Eve, a boy discovers his snowman has plans for the night.","vibes":["Animated","Cozy & Heartfelt","Kid-Friendly"],"format":"Cartoon","tags":["Raymond Briggs","Walking in the Air","animation","animated"],"plate":"christmas-classics-snowman","prop":null},
+  {"id":"christmas-classics-drummer-boy","showId":"christmas-classics","part":1,"title":"The Little Drummer Boy","year":1968,"s":null,"e":null,"runtime":25,"hook":"What can an orphan bring a newborn king in Bethlehem when all he has is a drum?","vibes":["Animated","Drama","Cozy & Heartfelt"],"format":"Stop-motion","tags":["Rankin Bass","Nativity","animation","animated"],"plate":"christmas-classics-drummer-boy","prop":null},
+  {"id":"christmas-classics-twas-the-night","showId":"christmas-classics","part":1,"title":"'Twas the Night Before Christmas","year":1974,"s":null,"e":null,"runtime":24,"hook":"One rude letter from a mouse could cost the whole town a visit from Santa Claus.","vibes":["Animated","Kid-Friendly"],"format":"Cartoon","tags":["Rankin Bass","clock","animation","animated"],"plate":"christmas-classics-twas-the-night","prop":null},
+  {"id":"christmas-classics-magoo","showId":"christmas-classics","part":1,"title":"Mr. Magoo’s Christmas Carol","year":1962,"s":null,"e":null,"runtime":52,"hook":"Magoo takes the stage as Scrooge with three ghosts eager to steal his Christmas show.","vibes":["Animated","Cozy & Heartfelt"],"format":"Cartoon","tags":["Scrooge","Dickens","animation","animated"],"plate":"christmas-classics-magoo","prop":null},
+  {"id":"christmas-classics-charlie-brown-again","showId":"christmas-classics","part":1,"title":"It’s Christmastime Again, Charlie Brown","year":1992,"s":null,"e":null,"runtime":22,"hook":"Charlie Brown needs gift money while Sally frets over one word in the Christmas play.","vibes":["Animated","90s/00s Nostalgia","Kid-Friendly"],"format":"Cartoon","tags":["Peanuts","Snoopy","animation","animated"],"plate":"christmas-classics-charlie-brown-again","prop":null},
+  {"id":"christmas-classics-muppets-letters","showId":"christmas-classics","part":1,"title":"A Muppets Christmas: Letters to Santa","year":2008,"s":null,"e":null,"runtime":45,"hook":"Gonzo has three letters for Santa, one night and a very long trip to the North Pole.","vibes":["Offbeat Comedy","Kid-Friendly"],"format":"Puppets","tags":["Jim Henson","Kermit","Gonzo"],"plate":"christmas-classics-muppets-letters","prop":null},
+  {"id":"christmas-classics-prep-landing","showId":"christmas-classics","part":1,"title":"Prep & Landing","year":2009,"s":null,"e":null,"runtime":23,"hook":"After 227 years on Santa’s crew, Wayne gets a rookie partner instead of a promotion.","vibes":["Animated","Workplace Chaos","Kid-Friendly"],"format":"CG animation","tags":["Disney","cartoon","animation","animated"],"plate":"christmas-classics-prep-landing","prop":null},
+  {"id":"christmas-classics-naughty-nice","showId":"christmas-classics","part":1,"title":"Prep & Landing: Naughty vs. Nice","year":2011,"s":null,"e":null,"runtime":23,"hook":"A kid hacks the North Pole’s tech and Wayne has to call in the Coal Bucket Brigade.","vibes":["Animated","Workplace Chaos","Kid-Friendly"],"format":"CG animation","tags":["Disney","cartoon","animation","animated"],"plate":"christmas-classics-naughty-nice","prop":null},
+  {"id":"doctor-who-2005","showId":"doctor-who","part":1,"title":"The Christmas Invasion","year":2005,"s":null,"e":null,"runtime":58,"hook":"Rose comes home for Christmas just as the Sycorax put Earth on their wish list.","vibes":["Sci-Fi","Drama","90s/00s Nostalgia"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2005","prop":null},
+  {"id":"doctor-who-2006","showId":"doctor-who","part":1,"title":"The Runaway Bride","year":2006,"s":null,"e":null,"runtime":59,"hook":"A bride lands in the TARDIS on Christmas Eve when she should be walking down the aisle.","vibes":["Sci-Fi","Offbeat Comedy","90s/00s Nostalgia"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2006","prop":null},
+  {"id":"doctor-who-2007","showId":"doctor-who","part":1,"title":"Voyage of the Damned","year":2007,"s":null,"e":null,"runtime":70,"hook":"The Titanic hits the TARDIS on Christmas Eve, and the angels on board are armed.","vibes":["Sci-Fi","Drama"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2007","prop":null},
+  {"id":"doctor-who-2008","showId":"doctor-who","part":1,"title":"The Next Doctor","year":2008,"s":null,"e":null,"runtime":60,"hook":"Cybermen stalk London on Christmas Eve as two men answer to the name of the Doctor.","vibes":["Sci-Fi","Mystery","90s/00s Nostalgia"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2008","prop":null},
+  {"id":"doctor-who-2009","showId":"doctor-who","part":1,"title":"The End of Time, Part One","year":2009,"s":null,"e":null,"runtime":59,"hook":"The Master returns on Christmas Eve and the Doctor turns to Donna’s granddad for help.","vibes":["Sci-Fi","Drama"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"doctor-who-2009","prop":null,"displayNote":"The story concludes in The End of Time, Part Two, the New Year’s special."},
+  {"id":"doctor-who-2010","showId":"doctor-who","part":1,"title":"A Christmas Carol","year":2010,"s":null,"e":null,"runtime":60,"hook":"A falling spaceship gives the Doctor one Christmas Eve to change a miser’s heart.","vibes":["Sci-Fi","Cozy & Heartfelt"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"doctor-who-2010","prop":null},
+  {"id":"doctor-who-2011","showId":"doctor-who","part":1,"title":"The Doctor, the Widow and the Wardrobe","year":2011,"s":null,"e":null,"runtime":58,"hook":"A wartime Christmas gift from the caretaker opens a door into a snowy forest.","vibes":["Sci-Fi","Cozy & Heartfelt"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"doctor-who-2011","prop":null},
+  {"id":"doctor-who-2012","showId":"doctor-who","part":1,"title":"The Snowmen","year":2012,"s":null,"e":null,"runtime":60,"hook":"A Victorian governess calls on the Doctor when the Christmas snow starts biting.","vibes":["Sci-Fi","Mystery"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"doctor-who-2012","prop":null},
+  {"id":"doctor-who-2013","showId":"doctor-who","part":1,"title":"The Time of the Doctor","year":2013,"s":null,"e":null,"runtime":60,"hook":"Clara needs a date for Christmas dinner, but the Doctor’s enemies have other plans.","vibes":["Sci-Fi","Drama"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"doctor-who-2013","prop":null},
+  {"id":"doctor-who-2014","showId":"doctor-who","part":1,"title":"Last Christmas","year":2014,"s":null,"e":null,"runtime":60,"hook":"An Arctic base is under siege and the Doctor’s best hope is a man in a red suit.","vibes":["Sci-Fi","Mystery"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"doctor-who-2014","prop":null},
+  {"id":"doctor-who-2015","showId":"doctor-who","part":1,"title":"The Husbands of River Song","year":2015,"s":null,"e":null,"runtime":56,"hook":"River Song needs a surgeon for Christmas and doesn’t recognize the Doctor she gets.","vibes":["Sci-Fi","Offbeat Comedy","Cozy & Heartfelt"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"doctor-who-2015","prop":null},
+  {"id":"doctor-who-2016","showId":"doctor-who","part":1,"title":"The Return of Doctor Mysterio","year":2016,"s":null,"e":null,"runtime":59,"hook":"A masked hero joins the Doctor to fight brain-swapping aliens in New York at Christmas.","vibes":["Sci-Fi","Offbeat Comedy"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"doctor-who-2016","prop":null},
+  {"id":"doctor-who-2017","showId":"doctor-who","part":1,"title":"Twice Upon a Time","year":2017,"s":null,"e":null,"runtime":59,"hook":"Two Doctors meet in the Christmas snow, each determined to stay exactly who he is.","vibes":["Sci-Fi","Drama","Cozy & Heartfelt"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"doctor-who-2017","prop":null},
+  {"id":"doctor-who-2023","showId":"doctor-who","part":1,"title":"The Church on Ruby Road","year":2023,"s":null,"e":null,"runtime":56,"hook":"A baby vanishes at Christmas and Ruby sets off with the Doctor in pursuit of goblins.","vibes":["Sci-Fi","Mystery"],"format":"Christmas special","tags":["TARDIS","Dr Who","Ncuti Gatwa"],"plate":"doctor-who-2023","prop":null},
+  {"id":"doctor-who-2024","showId":"doctor-who","part":1,"title":"Joy to the World","year":2024,"s":null,"e":null,"runtime":56,"hook":"Joy opens a door on Christmas Day and finds a hotel with a dinosaur problem.","vibes":["Sci-Fi","Cozy & Heartfelt"],"format":"Christmas special","tags":["TARDIS","Dr Who","Ncuti Gatwa"],"plate":"doctor-who-2024","prop":null},
+  {"id":"glee-2-10","showId":"glee","part":1,"title":"A Very Glee Christmas","year":2010,"s":2,"e":10,"runtime":40,"hook":"Sue rigs Secret Santa while Artie discovers Brittany still believes in the real one.","vibes":["Workplace Chaos","Offbeat Comedy","Cozy & Heartfelt"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"glee-2-10","prop":null},
+  {"id":"glee-3-9","showId":"glee","part":1,"title":"Extraordinary Merry Christmas","year":2011,"s":3,"e":9,"runtime":41,"hook":"Can the glee club film a TV Christmas special and still sing at the local shelter?","vibes":["Drama","Cozy & Heartfelt"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"glee-3-9","prop":null},
+  {"id":"glee-4-10","showId":"glee","part":1,"title":"Glee, Actually","year":2012,"s":4,"e":10,"runtime":41,"hook":"In a Christmas dream, Artie can walk the halls of a McKinley he barely recognizes.","vibes":["Cozy & Heartfelt","Drama"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"glee-4-10","prop":null},
+  {"id":"glee-5-8","showId":"glee","part":1,"title":"Previously Unaired Christmas","year":2013,"s":5,"e":8,"runtime":40,"hook":"McKinley casts a living Nativity as Rachel, Kurt and Santana take jobs as mall elves.","vibes":["Workplace Chaos","Offbeat Comedy"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"glee-5-8","prop":null},
+  {"id":"christmas-classics-snowdog","showId":"christmas-classics","part":1,"title":"The Snowman and the Snowdog","year":2012,"s":null,"e":null,"runtime":24,"hook":"Billy has just enough Christmas snow left to make a puppy with two socks for ears.","vibes":["Animated","Cozy & Heartfelt","Kid-Friendly"],"format":"Cartoon","tags":["Raymond Briggs","snow dog","Billy","animation","animated","snow day"],"plate":"christmas-classics-snowdog","prop":null},
+  {"id":"bobs-burgers-4-8","showId":"bobs-burgers","part":1,"title":"Christmas in the Car","year":2013,"s":4,"e":8,"runtime":20,"hook":"The Belchers go hunting for a Christmas tree and a giant candy cane starts hunting them.","vibes":["Animated","Family Friction","Offbeat Comedy"],"format":"Cartoon","tags":["Belchers","candy cane truck","family road trip","animation","animated"],"plate":"bobs-burgers-4-8","prop":null},
+  {"id":"bobs-burgers-9-10","showId":"bobs-burgers","part":1,"title":"Better Off Sled","year":2018,"s":9,"e":10,"runtime":20,"hook":"The kids defend their sledding hill while Bob races to knit three scarves by Christmas.","vibes":["Animated","Cozy & Heartfelt"],"format":"Cartoon","tags":["Belchers","snowballs","sledding","snow day","Louise","animation","animated"],"plate":"bobs-burgers-9-10","prop":null},
+  {"id":"christmas-classics-pluto-tree","showId":"christmas-classics","part":1,"title":"Pluto’s Christmas Tree","year":1952,"s":null,"e":null,"runtime":7,"hook":"Mickey brings home a Christmas tree with two stowaways only Pluto seems to notice.","vibes":["Animated","Offbeat Comedy","Kid-Friendly"],"format":"Cartoon","tags":["Christmas short","Chip and Dale","Chip n Dale","Mickey Mouse","Disney","animation","animated"],"plate":"christmas-classics-pluto-tree","prop":null},
+  {"id":"christmas-classics-shaun-flight","showId":"christmas-classics","part":1,"title":"Shaun the Sheep: The Flight Before Christmas","year":2021,"s":null,"e":null,"runtime":30,"hook":"Shaun goes hunting for a bigger Christmas stocking and comes back one lamb short.","vibes":["Animated","Offbeat Comedy","Kid-Friendly"],"format":"Stop-motion","tags":["Aardman","Timmy","Mossy Bottom Farm","claymation","animation","animated"],"plate":"christmas-classics-shaun-flight","prop":null},
+  {"id":"christmas-classics-guardians-holiday","showId":"christmas-classics","part":1,"title":"The Guardians of the Galaxy Holiday Special","year":2022,"s":null,"e":null,"runtime":44,"hook":"Drax and Mantis want to give Quill a Christmas surprise that might alarm Kevin Bacon.","vibes":["Sci-Fi","Offbeat Comedy","Cozy & Heartfelt"],"format":"Special","tags":["Marvel","MCU","GOTG","Knowhere","Drax","Mantis","Kevin Bacon","Peter Quill","space"],"plate":"christmas-classics-guardians-holiday","prop":null}
 ]
 // END CLASSICS
+/** @type {Map<string, Light[]>} */
 const parts=new Map()
-const originals=rows.map(([id,part,runtime,hook,...vibes])=>({id,part,runtime,hook,vibes}))
+/** @type {Episode[]} */
+const originals=rows.map(([id,part,runtime,hook,vibes])=>({id,part,runtime,hook,vibes}))
 const lights=Object.freeze([...originals,...additions].map((row,bit)=>{
   const {id}=row
   const entry=Object.freeze({...row,vibes:Object.freeze(row.vibes),tags:Object.freeze(row.tags||[]),bit})
-  if(!parts.has(id))parts.set(id,[])
-  parts.get(id).push(entry)
+  const group=parts.get(id) || []
+  group.push(entry)
+  parts.set(id,group)
   return entry
 }))
+// Offer only the controlled tags in use, including those on second installments.
+const vibeTags=Object.freeze([...new Set(lights.flatMap(row=>row.vibes))].sort())
+
+/** @param {ShelfRecord} ep */
 function decorate(ep){
   const entries=parts.get(ep.id)
   if(!entries||ep.show.custom)return ep
@@ -1329,6 +1365,7 @@ function decorate(ep){
 }
 // v1 covers the original 49 lights. v2 carries the number of positions
 // represented, so an older snapshot cannot clear later additions.
+/** @param {Set<number>} bits */
 function encode(bits,count=lights.length){
   if(!Number.isInteger(count)||count<originals.length||count>lights.length)throw Error('Invalid light count')
   const bytes=new Uint8Array(Math.ceil(count/8))
@@ -1336,6 +1373,7 @@ function encode(bits,count=lights.length){
   const token=btoa(String.fromCharCode(...bytes)).replace(/=+$/,'').replaceAll('+','-').replaceAll('/','_')
   return count===originals.length?token:'v2.'+count+'.'+token
 }
+/** @param {unknown} token */
 function unpack(token){
   if(typeof token!=='string')return null
   const match=token.match(/^v2\.([1-9]\d*)\.([\w-]+)$/)
@@ -1344,13 +1382,15 @@ function unpack(token){
   if(count<originals.length||count>lights.length||!/^[-\w]+$/.test(body)||
      body.length!==Math.ceil(Math.ceil(count/8)*4/3))return null
   const bytes=atob(body.replaceAll('-','+').replaceAll('_','/'))
+  /** @type {Set<number>} */
   const bits=new Set()
   for(let bit=0;bit<count;bit++)if(bytes.charCodeAt(bit>>3)&(1<<(bit%8)))bits.add(bit)
   // Reject nonzero reserved bits and noncanonical trailing padding bits.
   return encode(bits,count)===token?{bits,count}:null
 }
+/** @param {unknown} token */
 function decode(token){return unpack(token)?.bits??null}
-window.season=Object.freeze({lights,additions:Object.freeze(lights.slice(originals.length)),decorate,encode,decode,unpack})
+window.season=Object.freeze({lights,vibeTags,additions:Object.freeze(lights.slice(originals.length)),decorate,encode,decode,unpack})
 })()
 
 ;
@@ -1849,7 +1889,7 @@ const today=()=>dateKey(new Date());
 const KSERVICES='xmas-episodes-services-v1',KFAVORITES='xmas-episodes-favorites-v1',KOFFERS='xmas-episodes-offers-v1';
 const legacy=[KCUSTOM,KOFF,KEY,KTONIGHT], backupKeys=[...legacy,KSND,KBINGO];
 const KFILTERS='xmas-episodes-filters-v1';
-const defaults=()=>({services:[],quick:false,kids:false,reruns:false});
+const defaults=()=>({services:[],vibes:[],quick:false,kids:false,reruns:false});
 const keys=[...legacy,KSERVICES,KFAVORITES,KOFFERS,KFILTERS],allKeys=[...keys,KSND,KBINGO];
 // Keep legacy SHOWS separate. Older backups may already contain a custom
 // Doctor Who or Glee with different IDs, numbering and watched history.
@@ -1971,9 +2011,12 @@ function canonicalMarks(ids){
 }
 function validate(key,value,strict=false){
   if(key===KFILTERS){
-    if(!exact(value,Object.keys(defaults()))||!['quick','kids','reruns'].every(k=>typeof value[k]==='boolean'))
+    // Previously saved v1 filters have no vibes. Keep their other choices.
+    if(record(value)&&!own(value,'vibes'))value={...value,vibes:[]};
+    if(!exact(value,Object.keys(defaults()))||!['quick','kids','reruns'].every(k=>typeof value[k]==='boolean')||
+       !Array.isArray(value.vibes)||!value.vibes.every(v=>window.season.vibeTags.includes(v)))
       invalid('Invalid filters.');
-    return {...value,services:validate(KSERVICES,value.services)};
+    return {...value,services:validate(KSERVICES,value.services),vibes:[...new Set(value.vibes)]};
   }
   if(key===KCUSTOM)return validateCustom(value,strict);
   const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{1,96}$/.test(id);
@@ -2100,6 +2143,7 @@ function pool(filters=project(KFILTERS),tuning=window.cheer?.state){
     const part=nextPart(ep),item=ep.parts[part-1]||ep;
     if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
     if(filters.kids&&!item.vibes?.includes('Kid-Friendly'))return false;
+    if(filters.vibes?.length&&!item.vibes?.some(tag=>filters.vibes.includes(tag)))return false;
     if(!filters.services.length)return true;
     const route=links(ep,part,filters)[0];
     return route.preferred&&route.verified&&route.level<=3;
@@ -4310,12 +4354,20 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
       a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
       a.dataset.episode=ep.id;a.dataset.part=String(link.part||part||1);
       const info=node('span','');
-      info.append(node('strong',ep.title),node('small',ep.show.title+(ep.show.custom?' · Yours':'')+' · '+(ep.display||ep.when)));
+      const item=ep.parts?.[Number(a.dataset.part)-1]||ep;
+      const meta=[ep.show.title+(ep.show.custom?' · Yours':''),ep.display||ep.when,
+        item.runtime&&item.runtime+'m',ep.n===2&&'Part '+a.dataset.part].filter(Boolean).join(' · ');
+      info.append(node('strong',ep.title),node('small',meta));
+      if(item.hook){
+        const pills=node('span','','episodeVibes');
+        for(const tag of item.vibes)pills.append(node('span',tag));
+        info.append(node('span',item.hook,'episodeHook'),pills);
+      }
       const note=ep.aliases?.length||ep.classification==='festivus'?ep.displayNote:'';
       if(note)info.append(node('small',note));
       const label=ep.n===2&&!/part [12]/i.test(link.label)?'Part '+a.dataset.part+' · '+link.label:link.label;
       a.append(info,node('span',label,'destination'));
-      a.setAttribute('aria-label',[ep.title,ep.show.title,ep.display||ep.when,note,label+' (opens in a new tab)'].filter(Boolean).join(' · '));
+      a.setAttribute('aria-label',[ep.title,meta,item.hook,item.vibes?.join(', '),note,label+' (opens in a new tab)'].filter(Boolean).join(' · '));
       matches.append(a);
     }
     if(!expanded&&episodes.length>localLimit)matches.append(button('Show all '+episodes.length+' episodes',()=>{
@@ -4581,7 +4633,7 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
 ;
 window.createFilters=function({$,panel,esc,notify}){
  const label=(n,f)=>'Pool: '+n+(f.reruns?' picks':' unwatched')
- const active=f=>f.quick||f.kids||f.reruns||f.services.length>0
+ const active=f=>f.quick||f.kids||f.reruns||f.services.length>0||f.vibes.length>0
  function apply(filters){
   if(!filters)window.cheer?.choose(0,'')
   db.setFilters(filters)
@@ -4592,31 +4644,42 @@ window.createFilters=function({$,panel,esc,notify}){
  function open(){
   const f=db.filters
   const flag=(name,title)=>'<label><input type="checkbox" name="'+name+'" '+(f[name]?'checked':'')+'>'+title+'</label>'
-  const service=({id,name})=>{
-   const n=db.pool({services:[id],reruns:true}).length
-   return '<label><input type="checkbox" name="service" value="'+id+'" '+(f.services.includes(id)?'checked':'')+'>'+
-    esc(name)+'<small>'+n+'</small></label>'
+  const vibe=tag=>{
+   const selected=f.vibes.includes(tag)||(f.kids&&tag==='Kid-Friendly')
+   // Keep the legacy checkbox name. All ten checkboxes share one OR group.
+   const name=tag==='Kid-Friendly'?'kids':'vibe'
+   return '<label><input type="checkbox" name="'+name+'" value="'+esc(tag)+'" '+(selected?'checked':'')+'>'+esc(tag)+'</label>'
   }
+  const service=({id,name})=>'<label><input type="checkbox" name="service" value="'+id+'" '+
+   (f.services.includes(id)?'checked':'')+'>'+esc(name)+'<small></small></label>'
   const host=panel('filters','Pick filters',
-   '<form id="filterForm"><div class="quick">'+flag('quick','Quick watch (under 30m)')+flag('kids','Kid-Friendly')+flag('reruns','Include already watched')+'</div>'+
-   '<p class="stats">Two-part stories count as one pick. Quick watch uses each part’s runtime. Kid-Friendly is a suggestion for watching together with a parent.</p>'+
+   '<form id="filterForm"><div class="quick">'+flag('quick','Quick watch (under 30m)')+flag('reruns','Include already watched')+'</div>'+
+   '<p class="stats">Two-part stories count as one pick. Quick watch uses each part’s runtime.</p>'+
+   '<fieldset class="vibeChoices"><legend>Vibes</legend>'+
+   '<p class="stats">Match any selected vibe, or leave all clear. Kid-Friendly suggests watching with a parent.</p>'+
+   '<div class="vibeGrid">'+season.vibeTags.map(vibe).join('')+'</div></fieldset>'+
    '<h3>My Streamers</h3><p class="stats">Select any that you have, or leave all clear for every service.</p>'+
    '<div class="streamers">'+destinations.services.map(service).join('')+'</div>'+
-   '<p class="stats">Counts show U.S. subscription matches in your rotation, including season and series links. Zero means no confirmed matches. Plans vary. Apple TV purchases and rentals don’t count.</p>'+
-   '<div class="actions filterActions"><button type="submit" class="primary" id="applyFilters"></button>'+
+   '<p class="stats">Counts reflect your other filters and include U.S. subscription matches with season or series links. Plans vary. Apple TV purchases and rentals don’t count.</p>'+
+   '<div class="actions filterActions"><span role="status" id="emptyFilters" hidden>No matching picks. Reset filters to start over.</span><button type="submit" class="primary" id="applyFilters"></button>'+
    '<button type="button" id="clearFilters">Reset filters</button></div></form>','')
   function read(){
    const form=new FormData($('filterForm'))
-   return {services:form.getAll('service'),quick:form.has('quick'),kids:form.has('kids'),reruns:form.has('reruns')}
+   const vibes=Array.from(host.querySelectorAll('.vibeChoices input:checked'),box=>box.value)
+   return {services:form.getAll('service'),vibes,quick:form.has('quick'),kids:false,reruns:form.has('reruns')}
   }
   function preview(){
    const next=read(),n=db.pool(next).length
+   for(const box of host.querySelectorAll('input[name=service]')){
+    box.nextElementSibling.textContent=db.pool({...next,services:[box.value]}).length
+   }
    $('applyFilters').textContent='Apply · '+label(n,next)
    $('applyFilters').disabled=!n
+   $('emptyFilters').hidden=!!n
    $('clearFilters').classList.toggle('primary',!n)
   }
   host.onchange=preview
-  $('filterForm').onsubmit=ev=>{ev.preventDefault();apply(read())}
+  $('filterForm').onsubmit=ev=>{ev.preventDefault();if(!$('applyFilters').disabled)apply(read())}
   $('clearFilters').onclick=()=>apply()
   preview()
  }
@@ -4628,7 +4691,7 @@ window.createFilters=function({$,panel,esc,notify}){
   $('resetFilters').hidden=!!n||!active(f)
   $('shake').hidden=!$('resetFilters').hidden
   $('shake').disabled=!n
-  if(!n&&window.cheer?.active()){
+  if(!n&&!active(f)&&window.cheer?.active()){
    $('resetFilters').hidden=false
    $('resetFilters').textContent='Clear mood'
    $('shake').hidden=true
@@ -4642,7 +4705,7 @@ window.createFilters=function({$,panel,esc,notify}){
  }
  $('filters').onclick=open
  $('resetFilters').onclick=()=>{
-  if(window.cheer?.active()){
+  if(!active(db.filters)&&window.cheer?.active()){
    cheer.choose(0,'')
    return apply(db.filters)
   }
@@ -5823,8 +5886,10 @@ function row(e,full=false){
  const d=window.details?.[e.id],note=e.displayNote??e.note,part=partOf(e)
  const links=db.links(e,part).slice(0,full?undefined:1).map((v,i)=>providerLink(e,part,v,!i))
  if(full&&e.n===2)links.splice(1,0,providerLink(e,3-part,getLink(e,3-part),false))
- return '<article><small>'+esc(full?e.show.title+'  ·  ':'')+esc(e.display)+(e.runtime?' · '+e.runtime+'m':'')+'</small><h3>'+esc(e.title)+'</h3>'+
- (full&&e.line?'<p>'+esc(e.line)+'</p>':'')+
+ const item=e.parts[part-1]||e
+ return '<article class="episodePreview"><h3>'+esc(e.title)+'</h3><small>'+esc(full?e.show.title+'  ·  ':'')+esc(e.display)+(item.runtime?' · '+item.runtime+'m':'')+(e.n===2?' · Part '+part:'')+'</small>'+
+ (item.hook?'<span class="episodeHook">'+esc(item.hook)+'</span><span class="episodeVibes">'+item.vibes.map(v=>'<span>'+esc(v)+'</span>').join('')+'</span>':'')+
+ (full&&e.line&&e.line!==item.hook?'<p>'+esc(e.line)+'</p>':'')+
  (note?'<p>'+esc(note)+'</p>':'')+
  (full?'<p>'+(e.pair?'Pairs with '+esc(e.pair)+'.':'')+'</p>'+(d?'<p class="clue">Look for the '+esc(d.label.toLowerCase())+'. '+esc(d.why)+'</p>':''):'')+
  actions(links.join('')+

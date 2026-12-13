@@ -427,9 +427,12 @@ test('Permanent original and extended light order, complete sourced cards and ex
   assert.equal(notes[bit].bit,bit);assert.match(source,/^https:\/\//);
   assert.deepEqual(item,{id,part,hook,runtime,vibes});
   assert(Number.isInteger(runtime)&&runtime>0);
+  assert(hook.length>=75&&hook.length<=110&&hook===hook.trim()&&!/[\r\n]/.test(hook),hook);
   assert(hook.split(/\s+/).length<=18&&/^[^?!\.]+[.!?]$/.test(hook),hook);
-  assert([1,2].includes(vibes.length)&&new Set(vibes).size===vibes.length);
-  assert(vibes.every(v=>['Warm','Chaotic','Classic','Kid-Friendly','Absurd','Nostalgic'].includes(v)));
+  assert(!/^(in this christmas episode|the gang celebrates)/i.test(hook),hook);
+  assert([2,3].includes(vibes.length)&&new Set(vibes).size===vibes.length);
+  assert(vibes.every(v=>['90s/00s Nostalgia','Animated','Cozy & Heartfelt','Drama','Family Friction',
+    'Kid-Friendly','Mystery','Offbeat Comedy','Sci-Fi','Workplace Chaos'].includes(v)));
  }
 });
 
@@ -567,3 +570,58 @@ test('Extended lights are append-only and old snapshots only cover their origina
  assert(db.applyLights(new Set([49]),'replace',db.revision,49))
  for(const invalid of ['v2.49.AAAAAAAAAA','v2.0.','v2.93.AAAAAAAAAAAAAAAA','v2.86.______________8','v2.086.AAAAAAAAAAAAAAA','v2.86.AAAAAAAAAAAAAAB'])assert.equal(unpack(invalid),null)
 })
+
+test('Vibes match any selected tag, then intersect with services and unwatched picks across refills',()=>{
+ const {db,state}=app();
+ const vibes=['Mystery','Workplace Chaos'];
+ const services=['peacock'];
+ const streamable=db.pool({...db.filters,services});
+ const expected=streamable.filter(e=>e.vibes.some(tag=>vibes.includes(tag)));
+ assert(expected.some(e=>e.vibes.includes('Mystery')&&!e.vibes.includes('Workplace Chaos')));
+ assert(expected.some(e=>!e.vibes.includes('Mystery')&&e.vibes.includes('Workplace Chaos')));
+ assert(expected.length<streamable.length);
+ assert(expected.length<db.pool({...db.filters,vibes}).length);
+ assert(db.setFilters({...db.filters,services,vibes}));
+ assert.deepEqual(db.pool(),expected);
+ const removed=db.pick.id;
+ assert(db.mark(removed,true));
+ const allowed=new Set(expected.map(e=>e.id));
+ allowed.delete(removed);
+ for(let i=0;i<allowed.size*3;i++){
+  assert(db.shake());
+  assert(allowed.has(db.pick.id));
+ }
+ const restored=app({},state.records).db;
+ assert.deepEqual(copy(restored.filters.vibes),vibes);
+ assert.equal(restored.pool().length,allowed.size);
+ assert(restored.pool().every(ep=>allowed.has(ep.id)));
+ assert(restored.setFilters({...restored.filters,reruns:true}));
+ assert(restored.pool().some(e=>e.id===removed));
+});
+
+test('Filters accept older saves, reject unknown tags, skip untagged imports and recover from zero matches',()=>{
+ const old={services:['netflix'],kids:false,quick:true,reruns:false};
+ const {db}=app({[k('filters')]:old});
+ assert.deepEqual(copy(db.filters),{...old,vibes:[]});
+ assert(!db.setFilters({...old,vibes:['invalid']}));
+ assert(!db.setFilters({...old,vibes:'Sci-Fi'}));
+ assert(db.setFilters({...old,vibes:['Sci-Fi','Sci-Fi']}));
+ assert.deepEqual(copy(db.filters.vibes),['Sci-Fi']);
+ assert.equal(db.pool().length,0);
+ assert(!db.shake());
+ assert(db.setFilters());
+ assert(db.pool().includes(db.pick));
+ assert.equal(db.add(item()),'');
+ assert(db.setFilters({...db.filters,vibes:['Animated']}));
+ assert(db.pool().length>0&&db.pool().every(ep=>!ep.show.custom&&ep.vibes.includes('Animated')));
+});
+
+test('Vibes track the next unwatched installment of a two-part story',()=>{
+ const {db}=app(),id='the-office-7-11';
+ const matches=tag=>db.pool({...db.filters,vibes:[tag]}).some(ep=>ep.id===id);
+ assert(matches('Cozy & Heartfelt')&&!matches('Offbeat Comedy'));
+ assert(db.mark(id,true,1));
+ assert(!matches('Cozy & Heartfelt')&&matches('Offbeat Comedy'));
+ assert(db.mark(id,false,1));
+ assert(matches('Cozy & Heartfelt')&&!matches('Offbeat Comedy'));
+});

@@ -1,0 +1,112 @@
+"""Run after npm run build with Playwright Chromium installed."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+def verify(page):
+    page.goto(Path("index.html").resolve().as_uri())
+    page.set_default_timeout(6000)
+    report = page.evaluate("""() => {
+        const errors = []
+        const check = (container, row, surface) => {
+            const hook = container?.querySelector('.episodeHook')
+            const tags = container?.querySelector('.episodeVibes')
+            if (!hook || !tags || hook.textContent !== row.hook ||
+                JSON.stringify([...tags.children].map(e => e.textContent)) !== JSON.stringify(row.vibes)) {
+                errors.push([surface, row.id, row.part, 'missing or stale copy'])
+                return
+            }
+            const style = getComputedStyle(hook)
+            const lines = Math.round(hook.offsetHeight / parseFloat(style.lineHeight))
+            if (!lines || lines > 2 || hook.scrollHeight > hook.clientHeight + 1 ||
+                hook.scrollWidth > hook.clientWidth + 1 || !tags.offsetHeight ||
+                tags.scrollWidth > tags.clientWidth + 1) errors.push([surface,row.id,row.part,lines])
+        }
+        for (const row of season.lights) {
+            if (row.part === 2) db.mark(row.id, true, 1)
+            db.select(row.id)
+            check(document.querySelector('#decision'), row, 'card')
+            if (meta.getBoundingClientRect().bottom > hook.getBoundingClientRect().top ||
+                vibes.getBoundingClientRect().bottom > stream.getBoundingClientRect().top)
+                errors.push(['order', row.id, row.part])
+            if (row.part === 2) db.mark(row.id, false, 1)
+        }
+        // Check the shelf and local Find with both first and second parts active.
+        for (const part of [1,2]) {
+            if (part === 2) for (const row of season.lights)
+                if (row.part === 2) db.mark(row.id, true, 1)
+            for (const show of db.shows) {
+                if (part === 2 && !show.list.some(ep => ep.n === 2)) continue
+                db.select(show.list[0].id)
+                document.querySelector('#showName').click()
+                const cards = document.querySelectorAll('#sheet .episodePreview')
+                show.list.forEach((ep,i) => check(cards[i], ep.parts[part-1] || ep, 'browse'))
+                document.querySelector('#sheet').close()
+            }
+            document.querySelector('#find').click()
+            const field = document.querySelector('#findTitle')
+            for (const ep of db.all) {
+                if (part === 2 && ep.n !== 2) continue
+                field.value = ep.title
+                field.dispatchEvent(new Event('input', {bubbles:true}))
+                const result = document.querySelector('.localEpisode[data-episode="'+ep.id+'"]')
+                check(result, ep.parts[part-1] || ep, 'find')
+            }
+            document.querySelector('#sheet').close()
+        }
+        return {count:season.lights.length,errors}
+    }""")
+    assert report == {"count": 92, "errors": []}, report
+    print("PASS 92 installments at 375px, complete two-line hooks and pills on Card, Browse and Find")
+
+    page.wait_for_function("!location.hash && !document.querySelector('#sheet').open")
+    page.click("#filters")
+    assert page.locator(".vibeChoices input").count() == 10
+    for value in ["Mystery", "Workplace Chaos", "peacock"]:
+        page.check(f'input[value="{value}"]')
+    page.click("#applyFilters")
+    page.reload()
+    assert page.evaluate("db.filters.vibes.length === 2 && db.filters.services[0] === 'peacock'")
+    page.click("#watch")
+    assert page.is_visible("#vibes")
+    for _ in range(25):
+        page.click("#shake")
+        assert page.evaluate("""() => {
+            const ep = db.pick, item = ep.parts[db.nextPart(ep)-1] || ep
+            return !db.watched(ep.id) && db.links(ep, db.nextPart(ep))[0].preferred &&
+                item.vibes.some(t => ['Mystery','Workplace Chaos'].includes(t)) &&
+                hook.textContent === item.hook && stream.dataset.episode === ep.id
+        }""")
+    print("PASS 25 shakes with two vibes, Peacock, watched exclusion and persisted settings")
+
+    page.click("#filters")
+    page.click("#clearFilters")
+    page.click("#filters")
+    page.check('input[value="Sci-Fi"]')
+    page.check('input[value="netflix"]')
+    assert page.is_disabled("#applyFilters") and page.is_visible("#emptyFilters")
+    assert page.locator('input[value="netflix"] + small').inner_text() == "0"
+    page.click("#clearFilters")
+    assert page.evaluate("!db.filters.vibes.length && !db.filters.services.length && db.pool().includes(db.pick)")
+    assert page.is_enabled("#shake") and page.is_visible("#shake")
+    page.click("#filters")
+    page.check('input[value="Animated"]')
+    page.check('input[value="netflix"]')
+    page.click("#applyFilters")
+    assert page.evaluate("db.pool().length === 1")
+    page.click("#watch")
+    assert page.is_visible("#resetFilters") and page.inner_text("#resetFilters") == "Reset filters"
+    page.click("#resetFilters")
+    assert page.evaluate("!db.filters.vibes.length && db.pool().includes(db.pick)")
+    print("PASS incompatible choices and exhausted filters both recover with one tap")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as driver:
+        browser = driver.chromium.launch()
+        page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce", has_touch=True)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        verify(page)
+        assert not errors, errors
+        browser.close()

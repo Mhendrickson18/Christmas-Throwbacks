@@ -185,12 +185,20 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
       a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
       a.dataset.episode=ep.id;a.dataset.part=String(link.part||part||1);
       const info=node('span','');
-      info.append(node('strong',ep.title),node('small',ep.show.title+(ep.show.custom?' · Yours':'')+' · '+(ep.display||ep.when)));
+      const item=ep.parts?.[Number(a.dataset.part)-1]||ep;
+      const meta=[ep.show.title+(ep.show.custom?' · Yours':''),ep.display||ep.when,
+        item.runtime&&item.runtime+'m',ep.n===2&&'Part '+a.dataset.part].filter(Boolean).join(' · ');
+      info.append(node('strong',ep.title),node('small',meta));
+      if(item.hook){
+        const pills=node('span','','episodeVibes');
+        for(const tag of item.vibes)pills.append(node('span',tag));
+        info.append(node('span',item.hook,'episodeHook'),pills);
+      }
       const note=ep.aliases?.length||ep.classification==='festivus'?ep.displayNote:'';
       if(note)info.append(node('small',note));
       const label=ep.n===2&&!/part [12]/i.test(link.label)?'Part '+a.dataset.part+' · '+link.label:link.label;
       a.append(info,node('span',label,'destination'));
-      a.setAttribute('aria-label',[ep.title,ep.show.title,ep.display||ep.when,note,label+' (opens in a new tab)'].filter(Boolean).join(' · '));
+      a.setAttribute('aria-label',[ep.title,meta,item.hook,item.vibes?.join(', '),note,label+' (opens in a new tab)'].filter(Boolean).join(' · '));
       matches.append(a);
     }
     if(!expanded&&episodes.length>localLimit)matches.append(button('Show all '+episodes.length+' episodes',()=>{

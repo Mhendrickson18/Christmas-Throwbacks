@@ -5,3 +5,5 @@ tests/
 proof/
 build.cjs
 Christmas-Throwbacks.html
+package.json
+package-lock.json

@@ -225,7 +225,7 @@ const today=()=>dateKey(new Date());
 const KSERVICES='xmas-episodes-services-v1',KFAVORITES='xmas-episodes-favorites-v1',KOFFERS='xmas-episodes-offers-v1';
 const legacy=[KCUSTOM,KOFF,KEY,KTONIGHT], backupKeys=[...legacy,KSND,KBINGO];
 const KFILTERS='xmas-episodes-filters-v1';
-const defaults=()=>({services:[],quick:false,kids:false,reruns:false});
+const defaults=()=>({services:[],vibes:[],quick:false,kids:false,reruns:false});
 const keys=[...legacy,KSERVICES,KFAVORITES,KOFFERS,KFILTERS],allKeys=[...keys,KSND,KBINGO];
 // Keep legacy SHOWS separate. Older backups may already contain a custom
 // Doctor Who or Glee with different IDs, numbering and watched history.
@@ -347,9 +347,12 @@ function canonicalMarks(ids){
 }
 function validate(key,value,strict=false){
   if(key===KFILTERS){
-    if(!exact(value,Object.keys(defaults()))||!['quick','kids','reruns'].every(k=>typeof value[k]==='boolean'))
+    // Previously saved v1 filters have no vibes. Keep their other choices.
+    if(record(value)&&!own(value,'vibes'))value={...value,vibes:[]};
+    if(!exact(value,Object.keys(defaults()))||!['quick','kids','reruns'].every(k=>typeof value[k]==='boolean')||
+       !Array.isArray(value.vibes)||!value.vibes.every(v=>window.season.vibeTags.includes(v)))
       invalid('Invalid filters.');
-    return {...value,services:validate(KSERVICES,value.services)};
+    return {...value,services:validate(KSERVICES,value.services),vibes:[...new Set(value.vibes)]};
   }
   if(key===KCUSTOM)return validateCustom(value,strict);
   const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{1,96}$/.test(id);
@@ -476,6 +479,7 @@ function pool(filters=project(KFILTERS),tuning=window.cheer?.state){
     const part=nextPart(ep),item=ep.parts[part-1]||ep;
     if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
     if(filters.kids&&!item.vibes?.includes('Kid-Friendly'))return false;
+    if(filters.vibes?.length&&!item.vibes?.some(tag=>filters.vibes.includes(tag)))return false;
     if(!filters.services.length)return true;
     const route=links(ep,part,filters)[0];
     return route.preferred&&route.verified&&route.level<=3;

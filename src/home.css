@@ -185,12 +185,25 @@ button:disabled { cursor: default }
 }
 .scene { display: contents }
 #sound[data-state="playing"] svg { color: #ffd693 }
-#hook { font-size: .98em; line-height: 1.38; max-width: 40ch; text-wrap: pretty; margin: .56em 0 }
+.episodeHook {
+  display: block; font: 400 1.08em/1.28 var(--serif); letter-spacing: normal;
+  max-width: 50ch; margin: .4em 0; text-wrap: pretty; color: var(--cream);
+}
 #meta { font-size: .84em }
-#vibes { display: flex; gap: .5em; margin-top: .67em }
-#vibes span {
-  color: #ead4ac; background: #352d1d66; border: 1px solid #bd9e685c;
-  border-radius: 2em; padding: .22em .78em; font-size: .72em; letter-spacing: .03em;
+.episodeVibes { display: flex; flex-wrap: wrap; gap: .3em; margin-top: .48em }
+.episodeVibes > span {
+  color: #f2d9ac; background: #352d1d66; border: 1px solid #bd9e685c;
+  border-radius: 2em; padding: .17em .58em; font-size: .73em; letter-spacing: normal;
+  line-height: 1.35; white-space: nowrap;
+}
+#sheet .episodeHook { font-size: 1.05rem }
+#sheet .episodeVibes { font-size: 1rem; margin: .36em 0 .6em }
+#sheet .episodePreview h3 { margin: 0 0 .25rem }
+@media (max-width: 420px) {
+  #sheet .episodeHook, #decision .episodeHook {
+    max-width: none; font-size: 1rem; font-family: 'Times New Roman', Times, serif; text-wrap: balance;
+  }
+  .episodeVibes > span { font-size: .69rem; padding-inline: .48em }
 }
 #resetFilters, #undo, #filters.active { color: #ffda98 }
 #resetFilters { text-decoration: underline; text-underline-offset: .2em }
@@ -288,9 +301,9 @@ button:disabled { cursor: default }
   #episode { font-size: clamp(2rem, 10vw, 3.6rem); margin: 0 }
   #episode[data-size="medium"] { font-size: clamp(1.92rem, 8.3vw, 3.15rem) }
   #episode[data-size="long"] { font-size: clamp(1.67rem, 7.45vw, 2.77rem) }
-  #hook { font-size: .96em; line-height: 1.33; margin: .48em auto; text-wrap: balance }
+  #hook { line-height: 1.28; margin: .36em auto; text-wrap: balance }
   #meta { font-size: .86em }
-  #vibes { justify-content: center; margin-top: .52em }
+  #vibes { justify-content: center; margin-top: .35em }
   .screening { justify-content: center; margin-top: .98em; gap: .96em }
   #stream { min-height: max(var(--hit), 2.98em); font-size: 1em; padding: .58em .98em; gap: .6em }
   #watch { font-size: .93em; gap: .6em }
@@ -348,6 +361,11 @@ button:disabled { cursor: default }
   #bulbs > * { height: 11px }
   .hearth { padding-top: 0 }
 }
+@media (max-width: 355px) {
+  #sheet .episodeHook, #decision .episodeHook { font-size: .925rem; line-height: 1.22 }
+  #decision .episodeVibes { gap: .16rem }
+  #decision .episodeVibes > span { padding-inline: .35em }
+}
 /* Landscape phones use the two-column composition. */
 @media (min-width: 535px) and (max-height: 615px), (min-width: 535px) and (max-width: 849px) and (min-aspect-ratio: 11/10) {
   .heirloom { --hit: 40px; --foot: 4rem; --desk-x: 46%; --diameter: min(43vw, calc((100dvh - 6rem) / 1.1)) }
@@ -366,14 +384,16 @@ button:disabled { cursor: default }
   .hearth { font-size: .82rem }
   #bulbs > * { height: 20px }
 }
+@media (min-width: 535px) and (max-height: 390px) {
+  #hook, #vibes { margin-block: 0 }
+}
 @media (min-width: 535px) and (max-height: 365px) {
   .heirloom { --foot: 3.25rem; --hit: 35px }
   .evening { padding-top: 2.3rem }
   #episode[data-size] { font-size: 1.22rem }
   #stage { font-size: .8rem }
   #hook { max-width: 100% }
-  #vibes { display: inline-flex; margin: 0 }
-  #meta { display: inline; margin-right: .5em }
+  #vibes { margin: 0 }
   #bulbs > * { height: 11px }
 }
 @media (forced-colors: active) {

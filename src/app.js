@@ -389,8 +389,10 @@ function row(e,full=false){
  const d=window.details?.[e.id],note=e.displayNote??e.note,part=partOf(e)
  const links=db.links(e,part).slice(0,full?undefined:1).map((v,i)=>providerLink(e,part,v,!i))
  if(full&&e.n===2)links.splice(1,0,providerLink(e,3-part,getLink(e,3-part),false))
- return '<article><small>'+esc(full?e.show.title+'  ·  ':'')+esc(e.display)+(e.runtime?' · '+e.runtime+'m':'')+'</small><h3>'+esc(e.title)+'</h3>'+
- (full&&e.line?'<p>'+esc(e.line)+'</p>':'')+
+ const item=e.parts[part-1]||e
+ return '<article class="episodePreview"><h3>'+esc(e.title)+'</h3><small>'+esc(full?e.show.title+'  ·  ':'')+esc(e.display)+(item.runtime?' · '+item.runtime+'m':'')+(e.n===2?' · Part '+part:'')+'</small>'+
+ (item.hook?'<span class="episodeHook">'+esc(item.hook)+'</span><span class="episodeVibes">'+item.vibes.map(v=>'<span>'+esc(v)+'</span>').join('')+'</span>':'')+
+ (full&&e.line&&e.line!==item.hook?'<p>'+esc(e.line)+'</p>':'')+
  (note?'<p>'+esc(note)+'</p>':'')+
  (full?'<p>'+(e.pair?'Pairs with '+esc(e.pair)+'.':'')+'</p>'+(d?'<p class="clue">Look for the '+esc(d.label.toLowerCase())+'. '+esc(d.why)+'</p>':''):'')+
  actions(links.join('')+
