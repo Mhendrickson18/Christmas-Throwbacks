@@ -46,17 +46,18 @@ test('all legacy URLs retained and each public target bound to reviewed story an
    }
   }
  }
- assert.equal(exact,83);assert.equal(sub,32);assert.equal(parts,86)
+ assert.equal(exact,84);assert.equal(sub,36);assert.equal(parts,86)
 })
 test('provider order and strength of fallback are visible',()=>{
  assert.equal(get(family)[0].provider,'peacock')
- const h=get(family,['hulu','peacock'])[0]
+ assert.equal(get(family,['hulu','peacock'])[0].provider,'peacock')
+ const h=get(family,['hulu'])[0]
  assert.equal(h.provider,'hulu');assert.equal(h.preferred,true);assert.equal(h.level,2)
  assert.match(h.label,/collection/i)
  assert.equal(get(family,['peacock','hulu'])[0].level,1)
  assert.equal(get(party,['netflix'])[0].preferred,false)
  assert.equal(get('raymond-3-12',['paramount'])[0].kind,'episode')
- assert.equal(get('raymond-1-12',['paramount'])[0].kind,'season')
+ assert.equal(get('raymond-1-12',['paramount'])[0].kind,'episode')
  assert.equal(get('seinfeld-4-12',['netflix'])[0].kind,'series')
  const a=get('seinfeld-4-12',['apple'])[0]
  assert.equal(a.provider,apple);assert.equal(a.preferred,false);assert.match(a.label,/options/i)
@@ -124,4 +125,44 @@ test('All new reviewed public targets survive generation, allowlisting and route
  assert.equal(get('glee-2-10',['hulu'])[0].level,3)
  assert.equal(get('doctor-who-2024',['disney'])[0].provider,'disney')
  assert.equal(get('doctor-who-2010',['appletvplus'])[0].preferred,false)
+})
+
+test('All 86 default destinations are specific to the installment, including each player and guide',()=>{
+ const rows=require('../docs/playback/episodes.json').episodes.map(ep=>get(ep.id,[],ep.part)[0])
+ assert.equal(rows.length,86)
+ assert.equal(new Set(rows.map(row=>row.url)).size,86)
+ assert(rows.every(row=>row.verified&&row.kind==='episode'))
+ assert.equal(rows.filter(row=>row.access==='directory').length,1)
+ for(const row of rows.slice(6,14)) assert.match(row.url,/^https:\/\/www\.paramountplus\.com\/shows\/video\//)
+ for(const row of [...rows.slice(14,16),...rows.slice(17,21),...rows.slice(42,49)]){
+  assert.match(row.url,/^https:\/\/app\.roku\.com\/watch\/[a-f0-9]{32}$/)
+  assert.match(row.label,/player.*Ads/)
+ }
+ assert.equal(get('psych-2-10',['peacock'])[0].provider,'peacock')
+ assert.equal(get('raymond-1-12',['prime','paramount'])[0].provider,'paramount')
+ assert.match(rows[59].label,/Fandango.*ads/)
+})
+test('Channel subscriptions and purchases never qualify as base Prime, numbering follows the listing',()=>{
+ for(const year of Array.from({length:13},(_,i)=>2005+i)){
+  const routes=get('doctor-who-'+year,['prime'])
+  const channel=routes.find(row=>row.provider==='amcPrime')
+  assert.equal(routes[0].provider,'apple')
+  assert(channel&&!channel.preferred&&channel.kind==='season')
+  assert.match(channel.label,/AMC\+ via Prime · S\d+ E\d+ · Add-on/)
+ }
+ for(const id of ['rudolph','year-without-santa','twas-the-night','snowman']){
+  const routes=get('christmas-classics-'+id,['prime'])
+  assert(routes.every(row=>!row.preferred))
+  assert(routes.some(row=>/Add-on|Buy on|Rent on/.test(row.label)))
+ }
+})
+
+test('Prime season cards needing another channel or purchase stay out of base subscription picks',()=>{
+ const extra=db.all.filter(e=>['raymond','psych'].includes(e.show.id))
+ assert.equal(extra.length,11)
+ for(const ep of extra){
+  const route=get(ep.id,['prime']).find(row=>row.provider==='prime')
+  assert(!route.preferred)
+  assert.match(route.label,/Prime Video S\d+ · (Paramount\+|Peacock Premium Plus) or buy/)
+ }
 })

@@ -193,7 +193,10 @@ def run(browser, root):
         const r=button.getBoundingClientRect(),row=season.lights[i]
         if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==button)return false
         button.click()
+        const episode=db.all.find(e=>e.id===row.id)
+        const expected=db.links(episode,row.part)[0]
         return stream.dataset.episode===row.id && Number(stream.dataset.part)===row.part
+          && stream.getAttribute("href")===expected.url
     })""")
     full.context.close()
     print('PASS full season via W, no unrequested reruns, all bulb targets and part jumps')

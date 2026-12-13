@@ -6,13 +6,17 @@ const ids=new Map([['Prime Video','prime'],['Peacock','peacock'],['Apple TV','ap
 ids.set('Disney+','disney')
 ids.set('Apple TV+','appletvplus')
 ids.set('JustWatch title','guide')
+ids.set('AMC+ via Prime Video','amcPrime')
+ids.set('Ameba via Prime Video','amebaPrime')
+ids.set('Fandango at Home','fandango')
 const pages=Object.create(null)
 for(const row of records){
  const {id,kind,url,checkedAt,territory,status,access}=row
  const provider=ids.get(row.provider)
  if(row.exclude||!provider||status!=='verified'||territory!=='US')continue
  const part=row.part||1
- ;(pages[id]??=[]).push({id,provider,part,kind,url,checkedAt,territory,status,access})
+ ;(pages[id]??=[]).push({id,provider,part,kind,url,checkedAt,territory,status,access,channel:row.channel,
+   ...(provider==='amcPrime'?{providerSeason:row.providerSeason,providerEpisode:row.providerEpisode}:{})})
 }
 const target=path.join(root,'src/destinations.js')
 const source=fs.readFileSync(target,'utf8')

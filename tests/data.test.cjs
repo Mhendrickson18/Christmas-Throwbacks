@@ -409,7 +409,7 @@ test('Permanent original and extended light order, complete sourced cards and ex
 });
 
 test('Subscription constraints override a different preference, preserve every alternative, and persist',()=>{
- for(const [service,n] of Object.entries({peacock:18,hulu:12,netflix:12,paramount:12,prime:20,disney:10,max:0,appletvplus:2})){
+ for(const [service,n] of Object.entries({peacock:18,hulu:12,netflix:12,paramount:12,prime:9,disney:10,max:0,appletvplus:2})){
   const {state:a,db}=app({[R]:['peacock','hulu']});
   const original=db.all.map(e=>db.links(e).map(l=>l.url).sort());
   assert(db.setFilters({...db.filters,services:[service]}));
