@@ -92,9 +92,10 @@ function undo(){
  $('stream').focus()
 }
 let timer,lastId='',page='',cleanup,stopSpeech=()=>{},afterImport
-function notify(text,quiet=false){
+function notify(text,quiet=false,finale=false){
  clearTimeout(timer);$('toast').hidden=true
  const box=sheet.open?$('message'):$('toast')
+ box.classList.toggle('finale',finale)
  box.classList.toggle('quiet',quiet)
  box.hidden=false;box.textContent=text;timer=setTimeout(()=>box.hidden=true,4700)
 }
@@ -243,7 +244,15 @@ function mark(e,on,part){
   viewing.recent={...snapshot(e),part}
   // If another pick is already waiting behind a return card, keep it.
   if((e.id!==db.pick?.id&&db.pool().includes(db.pick))||!db.shake())update('watched')
-  globe.reward();jazz.reward()
+  const finished=!e.show.custom&&db.lightBits().size===season.lights.length
+  globe.reward();jazz.reward(finished)
+  if(finished){
+   if(sheet.open)sheet.addEventListener('close',()=>{
+    if(db.lightBits().size===season.lights.length)globe.celebrate()
+   },{once:true})
+   else globe.celebrate()
+   return notify('All lights lit! Find your postcard in Season progress.',false,true)
+  }
  }
  notify(!on?'Watched mark removed.':e.show.custom?'Marked watched.':e.n===2&&!part?'Both parts watched.':'One more light on the tree.',!e.show.off)
 }
@@ -367,7 +376,7 @@ function favoriteButton(s){
 function browse(){
  const favorites=db.favorites.map(byShow).filter(Boolean)
  const shelf=db.shows.slice().sort((a,b)=>Number(!!b.collection)-Number(!!a.collection))
- panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('settings','Family settings'))+
+ panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('showdown','Christmas Showdown')+btn('settings','Family settings'))+
  (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title+(s.custom?' · Yours':''))).join('')+'</nav>':'')+
  '<div class="shelf">'+shelf.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.list[0].plate||s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.custom?'Yours · ':'')+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
  lights.fill($('collectionBulbs'),$('collectionHint'))
@@ -469,6 +478,8 @@ async function go(action,el){
  case 'next':case 'starters':{
  const list=a==='next'?db.shows.filter(v=>!v.off).map(v=>v.list.find(x=>!done(x))):db.starters.map(byId).filter(x=>x&&!x.show.off)
  return panel(a,a==='next'?'Up next':'Where to start',list.filter(Boolean).map(x=>row(x,true)).join('')||'<p>No unwatched picks left in your rotation.</p>')}
+ case 'capsule':return capsule.open({panel,download,notify,btn})
+ case 'showdown':return showdown(current())
  case 'court':if(e)ruleOn(e);return
  case 'bingo':cleanup=openBingo(panel('bingo','Christmas bingo'),notify);return
  case 'settings':return settings()
@@ -590,13 +601,21 @@ function jump({id,part}){
 }
 const lights=createLights({$,panel,btn,esc,notify,byId,jump,finishImport:fn=>afterImport=fn})
 const filters=createFilters({$,panel,esc,notify})
+function showdown(first){
+ openShowdown({first,choose:ep=>{
+  db.refresh()
+  const chosen=db.pool().find(row=>row.id===ep.id&&row.title===ep.title&&row.show.title===ep.show.title)
+  if(!chosen)return notify('The finalists changed. Try another round.')
+  jump({id:chosen.id,part:db.nextPart(chosen)})
+ }})
+}
 function ruleOn(e){
  if(!e||e.show.custom)return
  christmasCourt.open(e,()=>{
   update('ruling')
   const button=sheet.querySelector('[data-do^="court:"]')
   if(button)button.textContent='Christmas Court · '+cheer.rating(e)+'/5'
- })
+ },showdown)
 }
 $('rule').onclick=()=>ruleOn(resolve(viewing.recent))
 const tuner=createCheerPanel({$,panel,filters,draw:()=>{

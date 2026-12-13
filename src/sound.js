@@ -179,9 +179,13 @@
   }
 
   function accent(reward) {
-    if (!fx || context.currentTime-lastCue < .31) return;
+    if (!fx || (reward!=='finale' && context.currentTime-lastCue < .31)) return;
     lastCue = context.currentTime;
-    if (reward) play('mallet',79,lastCue+.016,1.08,.087,.23);
+    if (reward==='finale') {
+      // One little celesta run for the last bulb. The effects bus follows mute and volume.
+      [72,76,79,83,86,91].forEach((pitch,i)=>
+        play('mallet',pitch,lastCue+.035+i*.123,i===5?1.65:.95,.062,i*.12-.3));
+    } else if (reward) play('mallet',79,lastCue+.016,1.08,.087,.23);
     else {
       play('brush',63,lastCue+.012,.54,.25,-.24);
       play('glass',76,lastCue+.39,1.04,.066,.15);
@@ -489,9 +493,10 @@
       requestMusic();
     },
     shake() { if (enabled) { started=true; away=false; start(true); } },
-    reward() {
-      if (track) chime(true);
-      else if (canPlay() && loop && context?.state==='running') accent(true);
+    reward(complete=false) {
+      const cue=complete?'finale':true;
+      if (track) chime(cue);
+      else if (canPlay() && loop && context?.state==='running') accent(cue);
     },
     toggle() {
       if (this.playing || this.starting) this.mute(true);

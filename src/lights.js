@@ -73,6 +73,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   const list=lights.filter(row=>bits.has(row.bit)===lit)
   const host=panel('progress','Season progress',
    '<div class="actions">'+btn('sync','Share / Sync lights','primary')+
+   btn('capsule',capsule.entry())+
    (bits.size?btn('seasonReset','Reset season lights'):'')+'</div>'+
    '<input type="text" readonly hidden id="shareLink" aria-label="Copy this season link">'+
    '<p class="stats">A snapshot of the '+lights.length+' built-in lights. Anyone with your link can see which episodes you watched.</p>'+
@@ -91,7 +92,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   const rev=db.revision
   panel('seasonReset','Reset season lights?',
    '<p>This clears all '+db.lightBits().size+' lit bulbs, including those outside your rotation. Added shows, their progress and your settings stay intact.</p>'+
-   '<div class="actions">'+btn('progress','Cancel')+'<button id="confirmReset" class="primary">Confirm reset</button></div>','progress')
+   '<div class="actions">'+btn('progress','Cancel')+btn('capsule','Keep a postcard first')+'<button id="confirmReset" class="primary">Confirm reset</button></div>','progress')
   $('confirmReset').onclick=()=>{
    const err=db.applyLights(new Set(),'clear',rev)
    if(err){if(rev!==db.revision)reset();return notify(err)}

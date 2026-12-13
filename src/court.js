@@ -21,7 +21,7 @@
     return rulings.get(read(ep))?.label ?? null
   }
 
-  function open(ep,onChange) {
+  function open(ep,onChange,settle) {
     if (!ep?.id || document.getElementById('christmasCourt')?.open) return
     const dialog = document.createElement('dialog')
     dialog.id = 'christmasCourt'
@@ -42,7 +42,7 @@
         <button data-ruling="no">Objection! <span>December is not a plot.</span></button>
       </div>
       <p id="courtStatus" role="status"></p>
-      <footer><button data-clear hidden>Clear verdict</button><button data-done>Done</button></footer>`
+      <footer><button data-dispute hidden>Settle a dispute</button><button data-clear hidden>Clear verdict</button><button data-done>Done</button></footer>`
     const find = selector => dialog.querySelector(selector)
     find('.courtShow').textContent = ep.show.title
     find('#courtEpisode').textContent = ep.title
@@ -72,6 +72,11 @@
     }
     choices.forEach(b=>b.onclick=()=>save(b.dataset.ruling))
     clear.onclick = ()=>save(null)
+    if(settle){
+      const dispute=find('[data-dispute]')
+      dispute.hidden=false
+      dispute.onclick=()=>{dialog.close();settle(ep)}
+    }
     find('[data-done]').onclick = ()=>dialog.close()
     dialog.onkeydown = event => {
       // Native Escape, Enter, Space and Tab still work, but the globe’s

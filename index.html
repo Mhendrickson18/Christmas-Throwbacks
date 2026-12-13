@@ -658,6 +658,101 @@ body:has(dialog[open]){overflow:hidden}
   #christmasCourt [aria-pressed=true]::before {position:static;display:inline;margin-right:.25em}
   #christmasCourt footer {padding-top:.25rem}
 }
+
+#showdown{
+  width:min(94vw,29rem);max-width:none;max-height:94dvh;margin:auto;padding:1rem clamp(.9rem,4vw,1.55rem) .85rem;
+  border:1px solid var(--brass);border-radius:20px;overflow-wrap:anywhere;overscroll-behavior:contain;
+  color:var(--cream);text-align:center;
+  background:radial-gradient(ellipse at top,#294b3a,#0b261e 52%,#071a14);
+  box-shadow:inset 0 0 0 5px #132c21,inset 0 0 0 6px #c8a87666,0 2em 6em #0009
+}
+#showdown::backdrop{background:#04100cdf;backdrop-filter:blur(10px)}
+#showdown header,#showdown strong,#showdown small{
+  display:block;font:650 .72rem/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#f6d594
+}
+#showdown header{margin:.6rem auto .4rem}
+#showdown h2,#showdown h3{font:400 clamp(1.65rem,7.8vw,2.4rem)/1.12 var(--serif);letter-spacing:-.035em;margin:.25em 0;text-wrap:balance}
+#showdown h3{color:#f9d799}
+#showdown p{font:.98rem/1.35 var(--sans);text-wrap:balance;margin:.85rem auto;color:#eadcc7}
+#showdown .sdMessage{margin:.6rem auto 1rem}
+#showdown:has([data-pick]) .sdMessage{font:italic 1.36rem/1.2 var(--serif);color:#ffe09d}
+#showdown .sdResult{font-size:.82rem}
+#showdown button{min-height:44px;min-width:44px;font-size:.95rem;color:#f7d9a6;border-radius:9px}
+#showdown [data-close]{position:absolute;top:.45rem;right:.5rem;font-size:1.5rem}
+#showdown .sdMain{
+  background:linear-gradient(#fff0d4,#efd3a0);font-weight:700;color:#1d281c;
+  width:100%;padding:.75rem .9rem;box-shadow:0 4px 8px #0003
+}
+#showdown .sdCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+#showdown .sdCards button{
+  display:flex;flex-direction:column;align-items:center;padding:.95rem .45rem .75rem;
+  border:1px solid #edc89088;border-radius:.8rem;box-shadow:0 6px 14px #0003;
+  background:radial-gradient(ellipse at 50% 30%,#914949,#592126 80%)
+}
+#showdown .sdCards button+button{background:radial-gradient(ellipse at 50% 30%,#376852,#113f31 80%)}
+#showdown .sdCards button:hover,#showdown .sdList button:hover{border-color:#ffdc9f;filter:brightness(1.1)}
+#showdown img{display:block;max-width:100%;height:clamp(76px,21dvh,154px);object-fit:contain;filter:drop-shadow(0 4px 5px #0006);margin:.45em 0}
+#showdown small{font-size:.65rem;letter-spacing:.09em}
+#showdown b{display:block;font:400 clamp(1rem,4.5vw,1.25rem)/1.16 var(--serif);color:var(--cream);margin:.4em 0 .72em;text-wrap:balance}
+#showdown .sdCards span{margin-top:auto;font-size:.85rem;text-decoration:underline;text-underline-offset:.24em}
+#showdown .sdPicker{text-align:left}
+#showdown label{display:block;color:#edd6b3}
+#showdown input{display:block;margin:.5rem 0;width:100%;min-height:44px;border:1px solid #c6a86e99;background:#081c16;font:1rem var(--sans);color:var(--cream);padding:.6rem;border-radius:.5rem}
+#showdown .sdList{height:48dvh;overflow:auto;overscroll-behavior:contain;padding:.4rem}
+#showdown .sdList button{display:block;width:100%;padding:1rem .4rem .2rem;text-align:left;border-bottom:1px solid #f7e6cc44;border-radius:0}
+#showdown .sdTrack{
+  --ball:50%;position:relative;isolation:isolate;margin:2rem 1rem;
+  height:4.5rem;background:linear-gradient(transparent 49%,#edd6b3 49% 51%,transparent 51%)
+}
+#showdown .sdTrack::before,#showdown .sdTrack i{
+  content:'';position:absolute;display:block;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;aspect-ratio:1
+}
+#showdown .sdTrack::before{
+  width:3.75rem;background:radial-gradient(#9b3339 28%,#fcdfaa 29% 45%,#9b3339 46% 62%,#fcdfaa 63%);
+  box-shadow:0 0 25px #ffce7855
+}
+#showdown .sdTrack i{left:var(--ball);width:1.5rem;background:radial-gradient(circle at 40% 30%,#fff 25%,#cde0e4 60%,#779fa8);box-shadow:0 3px 6px #0009}
+@media(max-height:660px){
+  #showdown{padding-block:.6rem}
+  #showdown img{height:clamp(64px,15dvh,100px)}
+  #showdown p,#showdown .sdMessage{font-size:.88rem;margin:.48rem auto}
+  #showdown .sdCards button{padding-block:.62rem}
+  #showdown .sdTrack{margin-block:.85rem}
+}
+@media(min-width:535px) and (max-height:470px){
+  #showdown{width:min(95vw,42rem);padding:.6rem 1rem}
+  #showdown header{margin:0}
+  #showdown h2{font-size:1.45rem}
+  #showdown .sdStage:has(.sdCards){
+    display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+    align-items:center;column-gap:.8rem
+  }
+  #showdown .sdCards{grid-row:1/6;align-self:stretch}
+  #showdown .sdCards button{padding:.5rem .3rem}
+  #showdown .sdCards b{font-size:1rem;margin-block:.25rem .35rem}
+  #showdown .sdCards img{height:63px;margin:.25rem 0}
+  #showdown .sdMessage,#showdown:has([data-pick]) .sdMessage{font:600 .9rem/1.1 var(--sans);margin:.3rem 0}
+  #showdown .sdStage p{line-height:1.2;margin:.32rem 0}
+  #showdown [data-start]{padding:.5rem}
+  #showdown .sdTrack{margin-block:.4rem}
+}
+
+#sheet[data-page=capsule]{width:min(100%,38rem);text-align:center}
+#sheet[data-page=capsule] .leaf{padding:1rem 4% 1.4rem}
+#sheet[data-page=capsule] h2{font-size:clamp(1.6rem,5.5vw,2.4rem);text-wrap:balance;margin-bottom:.4em}
+.capsuleTabs,#cardButtons{display:flex;flex-wrap:wrap;justify-content:center;gap:.32rem .85rem}
+.capsuleTabs [aria-pressed=true]{color:#f7d390!important;text-decoration:underline;text-underline-offset:.35em}
+#cardPreview{padding:.7rem 0;line-height:1.5}
+#cardPreview canvas{display:block;width:min(100%,43dvh,24rem);margin:auto;box-shadow:0 .65rem 1.2rem #0006}
+#sheet #cardButtons button{font-size:.9rem}
+#sheet #cardInfo{font-size:.82rem;max-width:49ch;text-wrap:balance;margin:.8em auto 0}
+#christmasCourt [data-dispute]{color:var(--wine);font-size:.92rem;text-decoration:underline;text-underline-offset:.25em;margin-right:auto}
+#christmasCourt [data-clear]{margin-right:0}
+@media(max-height:450px) and (min-width:535px){#cardPreview canvas{width:min(90%,17rem)}}
+#toast.finale{top:auto;bottom:17%;background:#133128f5;color:#ffe4ad;border:1px solid #af8b4e;pointer-events:none}
+@media(max-width:534px),(max-aspect-ratio:11/10) and (min-height:541px){
+ #toast.finale{top:calc(env(safe-area-inset-top) + .35rem);bottom:auto;max-width:95vw;font:500 .9rem/1.3 var(--sans);padding:.6em .85em}
+}
 </style></head><body>
 <div class="heirloom">
   <header class="mast">
@@ -1364,7 +1459,7 @@ window.season=Object.freeze({lights,additions:Object.freeze(lights.slice(origina
     return rulings.get(read(ep))?.label ?? null
   }
 
-  function open(ep,onChange) {
+  function open(ep,onChange,settle) {
     if (!ep?.id || document.getElementById('christmasCourt')?.open) return
     const dialog = document.createElement('dialog')
     dialog.id = 'christmasCourt'
@@ -1385,7 +1480,7 @@ window.season=Object.freeze({lights,additions:Object.freeze(lights.slice(origina
         <button data-ruling="no">Objection! <span>December is not a plot.</span></button>
       </div>
       <p id="courtStatus" role="status"></p>
-      <footer><button data-clear hidden>Clear verdict</button><button data-done>Done</button></footer>`
+      <footer><button data-dispute hidden>Settle a dispute</button><button data-clear hidden>Clear verdict</button><button data-done>Done</button></footer>`
     const find = selector => dialog.querySelector(selector)
     find('.courtShow').textContent = ep.show.title
     find('#courtEpisode').textContent = ep.title
@@ -1415,6 +1510,11 @@ window.season=Object.freeze({lights,additions:Object.freeze(lights.slice(origina
     }
     choices.forEach(b=>b.onclick=()=>save(b.dataset.ruling))
     clear.onclick = ()=>save(null)
+    if(settle){
+      const dispute=find('[data-dispute]')
+      dispute.hidden=false
+      dispute.onclick=()=>{dialog.close();settle(ep)}
+    }
     find('[data-done]').onclick = ()=>dialog.close()
     dialog.onkeydown = event => {
       // Native Escape, Enter, Space and Tab still work, but the globe’s
@@ -2691,9 +2791,13 @@ boundary();
   }
 
   function accent(reward) {
-    if (!fx || context.currentTime-lastCue < .31) return;
+    if (!fx || (reward!=='finale' && context.currentTime-lastCue < .31)) return;
     lastCue = context.currentTime;
-    if (reward) play('mallet',79,lastCue+.016,1.08,.087,.23);
+    if (reward==='finale') {
+      // One little celesta run for the last bulb. The effects bus follows mute and volume.
+      [72,76,79,83,86,91].forEach((pitch,i)=>
+        play('mallet',pitch,lastCue+.035+i*.123,i===5?1.65:.95,.062,i*.12-.3));
+    } else if (reward) play('mallet',79,lastCue+.016,1.08,.087,.23);
     else {
       play('brush',63,lastCue+.012,.54,.25,-.24);
       play('glass',76,lastCue+.39,1.04,.066,.15);
@@ -3001,9 +3105,10 @@ boundary();
       requestMusic();
     },
     shake() { if (enabled) { started=true; away=false; start(true); } },
-    reward() {
-      if (track) chime(true);
-      else if (canPlay() && loop && context?.state==='running') accent(true);
+    reward(complete=false) {
+      const cue=complete?'finale':true;
+      if (track) chime(cue);
+      else if (canPlay() && loop && context?.state==='running') accent(cue);
     },
     toggle() {
       if (this.playing || this.starting) this.mute(true);
@@ -3038,6 +3143,167 @@ boundary();
     leave() { away=true; ducking=false; rest(); }
   });
 })();
+
+;
+// All scheduling uses the globe's visible simulation clock. No extra animation loop.
+(() => {
+  'use strict'
+  const pi=Math.PI, clamp=n=>Math.max(0,Math.min(1,n))
+  function dot(g,x,y,r,color) {
+    g.beginPath();g.arc(x,y,r,0,2*pi)
+    g.fillStyle=color;g.fill()
+  }
+  function line(g,color,width,...points) {
+    g.strokeStyle=color;g.lineWidth=width;g.beginPath()
+    g.moveTo(points[0],points[1])
+    for(let i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1])
+    g.stroke()
+  }
+  function star(g,x,y,r) {
+    g.beginPath()
+    for(let i=0;i<8;i++){
+      const a=i*pi/4,k=r*(i%2?.23:1)
+      g.lineTo(x+Math.cos(a)*k*.8,y+Math.sin(a)*k)
+    }
+    g.closePath();g.fillStyle='#fff5bb';g.fill()
+  }
+  const ink='#301718',gold='#ffc873',red='#bd2923'
+  function deer(g,x,t,lead) {
+    const lift=Math.sin(t)
+    g.save()
+    g.translate(x,-.085*x+lift*1.25);g.rotate(.055*lift-.09)
+    // Front and back legs flex out of phase. The far pair trails the near pair.
+    for(const side of [-1,1]){
+      const stride=side*Math.cos(t)
+      line(g,ink,2,-10,0,-14+stride*4,6,-21+stride*3,8+side*2)
+      line(g,ink,2,9,0,17+stride*2,4,18+stride*5,9-3*stride)
+    }
+    g.fillStyle=ink;g.beginPath()
+    g.moveTo(-12,-2);g.lineTo(-19,-8);g.lineTo(-13,-7)
+    g.bezierCurveTo(-5,-9,7,0,11,-10)
+    g.lineTo(14,-14);g.lineTo(18,-13)
+    g.quadraticCurveTo(16,-6,14,-1)
+    g.bezierCurveTo(9,9,2,0,-7,5)
+    g.bezierCurveTo(-15,9,-17,2,-12,-2);g.fill()
+    dot(g,16,-13,4,ink)
+    line(g,ink,4,17,-13,23,-12)
+    line(g,ink,2.4,14,-13,9,-16)
+    line(g,ink,1.55,16,-15,11,-20,3,-21,-2,-26)
+    line(g,ink,1.5,5,-21,3,-26,4,-29)
+    line(g,ink,1.45,11,-20,8,-25,9,-28)
+    line(g,ink,1.5,15,-16,14,-21,16,-24)
+    line(g,red,3,11,-8,16,-6)
+    dot(g,16,-5,1.45,gold)
+    if(lead){
+      dot(g,24,-12,5,'#fc4e3544');dot(g,24,-12,2.4,'#f73324')
+      dot(g,24.6,-12.5,.95,'#ffeca0')
+    }
+    g.restore()
+  }
+  function sleigh(g,t) {
+    // Curved reins, then a velvet sleigh in profile with a tipped runner.
+    g.lineCap=g.lineJoin='round'
+    g.beginPath();g.moveTo(22,-7);g.quadraticCurveTo(50,10,81,-12)
+    g.quadraticCurveTo(108,3,134,-17)
+    g.strokeStyle=gold;g.lineWidth=1;g.stroke()
+    deer(g,66,9*t,false);deer(g,120,9*t+1.7,true)
+    g.translate(0,1.4*Math.sin(4*t))
+    line(g,gold,2.5,-13,7,-17,15);line(g,gold,2.5,14,6,18,15)
+    g.beginPath();g.moveTo(-29,15);g.lineTo(24,15)
+    g.bezierCurveTo(37,15,35,4,30,7);g.stroke()
+    dot(g,-14,-7,12,'#6a3620')
+    line(g,gold,2,-19,-16,-15,-15,-21,-21)
+    dot(g,4,-8,10,red);dot(g,7,-18,6,'#ffebc8')
+    dot(g,11,-18,3,'#d88447');dot(g,11,-14,4,'#fff7e5')
+    line(g,red,6,6,-23,0,-24,-5,-20)
+    line(g,'#fff7e5',2.7,2,-21,12,-22)
+    dot(g,-6,-19,2.3,'#fff7e5')
+    line(g,red,5,6,-8,19,-7);dot(g,21,-7,2.7,ink)
+    g.beginPath();g.moveTo(-33,-10);g.quadraticCurveTo(-25,-12,-17,-2)
+    g.quadraticCurveTo(4,6,22,-4);g.quadraticCurveTo(35,-13,27,-2)
+    g.lineTo(19,10);g.lineTo(-20,10);g.closePath()
+    g.fillStyle='#921b20';g.fill();g.strokeStyle=gold;g.lineWidth=1.7;g.stroke()
+    star(g,0,6,3.6)
+  }
+  function crossing(g,p,t,comet) {
+    const x=(p-.5)*940,y=-191+68*(2*p-1)**2
+    const alpha=clamp(Math.min(p,1-p)*8)
+    g.globalAlpha=alpha
+    g.translate(x,y);g.rotate(.29*(2*p-1))
+    for(let i=1;i<=17;i++){
+      const travel=(i/17+t*.68)%1
+      g.globalAlpha=alpha*(1-travel)
+      star(g,(comet?0:-26)-travel*121,travel*(13+11*Math.sin(i*29)),2+i%4)
+    }
+    g.globalAlpha=alpha
+    // The narrow golden halo keeps the antlers legible on night scenes.
+    g.save()
+    if(!comet){g.translate(61,-11);g.scale(1,.47)}
+    const glow=g.createRadialGradient(0,0,0,0,0,comet?36:151)
+    glow.addColorStop(0,'#ffe394b0')
+    if(!comet)glow.addColorStop(.55,'#ffd58b74')
+    glow.addColorStop(1,'#ffd58b00')
+    g.fillStyle=glow;g.fillRect(-152,-152,304,304)
+    g.restore()
+    if(comet)star(g,0,0,14)
+    else sleigh(g,t)
+  }
+  function morning(g,p,t) {
+    // A constellation of tiny Christmas lights forms a fir above the miniature.
+    g.translate(0,-238)
+    const fade=clamp((1-p)*5)
+    for(let i=0;i<54;i++){
+      const u=i/53,x=Math.sin(9*pi*u)*u*56
+      g.globalAlpha=fade*clamp(4*p-u)*(.7+.3*Math.cos(t*3+i*2))
+      dot(g,x,u*99,5,'#ffb23455')
+      dot(g,x,u*99,2.1,i%3?gold:'#fff4bd')
+    }
+    g.globalAlpha=fade*clamp(p*5)
+    star(g,0,-8,15+2*Math.cos(t*3))
+  }
+  window.createChristmasMagic=function({now=()=>new Date(),random=Math.random}={}){
+    let nextCheck=0,drift=112,morningYear,active=null,start=0,quietUntil=0,nextWish=0
+    function begin(kind,time){
+      active=kind;start=time;quietUntil=time+20
+      nextWish=time+130+random()*130
+    }
+    function check(time,visible){
+      const date=now(),dec=date.getMonth()===11
+      drift=dec&&date.getDate()===24?216:112
+      nextCheck=time+30
+      if(!visible)return
+      if(dec&&date.getDate()===25&&date.getHours()<12&&morningYear!==date.getFullYear()&&!active){
+        begin('morning',time+.45);morningYear=date.getFullYear()
+      }
+      if(!nextWish)nextWish=time+130+random()*130
+    }
+    return {
+      get drift(){return drift},
+      get active(){return !!active},
+      check,
+      cancel(){active=null;nextCheck=0},
+      celebrate(time){begin('sleigh',time+.4)},
+      shake(time){
+        if(active||time<quietUntil)return
+        const chance=random()
+        if(chance<1/24)begin('sleigh',time+.72)
+        else if(chance<1/8)begin('comet',time+.72)
+      },
+      draw(g,time,cx,cy,radius){
+        if(time>=nextCheck)check(time,true)
+        if(!active&&time>=nextWish)begin(random()<.2?'sleigh':'comet',time)
+        if(!active||time<start)return
+        const t=time-start,p=t/(active==='comet'?2.5:6.4)
+        if(p>=1){active=null;return}
+        g.save()
+        g.translate(cx,cy);g.scale(radius/300,radius/300)
+        if(active==='morning')morning(g,p,t)
+        else crossing(g,p,t,active==='comet')
+        g.restore()
+      }
+    }
+  }
+})()
 
 ;
 /* Christmas Throwbacks | liquid, glass and miniature illumination.
@@ -3231,7 +3497,7 @@ boundary();
           image.src = url;
         });
       },
-      ready:()=>ready, snapshot:()=>canvas, refresh:noop, drag:noop, ambient:noop, reward:noop
+      ready:()=>ready, snapshot:()=>canvas, refresh:noop, drag:noop, ambient:noop, reward:noop, celebrate:noop
     };
   }
   window.createGlobe = function createGlobe(canvas) {
@@ -3247,6 +3513,8 @@ boundary();
     let last = 0, raf = 0, timer = 0, count = 0;
     let w = canvas.width, h = canvas.height, radius = w*R;
     const specks = [], atlas = makeAtlas();
+    const magic = window.createChristmasMagic?.();
+    let drifting = 112;
     rays ||= buildLens();
     canvas.style.transformOrigin = '50% 96%';
 
@@ -3278,7 +3546,7 @@ boundary();
         w = canvas.width = px; h = canvas.height = Math.round(px*1.1); radius = R*w;
       }
       count = width < 390 ? 425 : width < 680 ? 710 : 900;
-      while (specks.length < count) specks.push(particle(specks.length,specks.length<112));
+      while (specks.length < count) specks.push(particle(specks.length,specks.length<drifting));
       draw();
     }
     function light(id,x,y,size,alpha) {
@@ -3375,7 +3643,14 @@ boundary();
       g.save();
       g.beginPath(); g.rect(0,0,w,CUT*h); g.clip();
       g.beginPath(); g.arc(w*.5,CY*h,radius*.941,0,TAU); g.clip();
-      if (!reduced) {
+      if (running()) {
+        magic?.draw(g,time,w*.5,CY*h,radius);
+        if (magic && drifting !== magic.drift) {
+          // Reuse the normal particle budget. Only the persistent snow changes.
+          const from=Math.min(drifting,magic.drift), to=Math.max(drifting,magic.drift);
+          drifting=magic.drift;
+          for (let i=from;i<to;i++) specks[i]=particle(i,i<drifting);
+        }
         for (let i=0;i<count;++i) if (!specks[i].rest) flake(specks[i]);
       }
       reflections(angle);
@@ -3413,7 +3688,7 @@ boundary();
       last = now;
       simulate(dt);
       draw();
-      if (shake<2.1 || thanks<1.6 || incoming || pull || Math.abs(tilt)>.0002) wake();
+      if (magic?.active || shake<2.1 || thanks<1.6 || incoming || pull || Math.abs(tilt)>.0002) wake();
       else timer = setTimeout(wake,shake<7 ? 23 : 46);
     }
     function calm() {
@@ -3422,7 +3697,7 @@ boundary();
       for (const p of specks) if (!p.slow) p.rest = true;
     }
     function sync() {
-      if (!running()) { stop(); calm(); }
+      if (!running()) { stop(); calm(); magic?.cancel(); }
       draw(); wake();
     }
     function set(ep, animate=false) {
@@ -3438,6 +3713,7 @@ boundary();
         release = 0;
         spin = Math.abs(flick) > .004 ? Math.sign(flick) : Math.random()<.5 ? -1 : 1;
         energy = .82 + .26*Math.random() + Math.min(.32,Math.abs(flick)*4);
+        magic?.shake(time);
         shake = 0;
         for (let i=0;i<count;i++) stir(specks[i],spin,energy);
       } else calm();
@@ -3491,6 +3767,7 @@ boundary();
         pull = .073*Math.tanh(dx*5)*(1 + .12*Math.tanh(Math.abs(dy)*3));
         wake();
       },
+      celebrate() { if (running()) { magic?.celebrate(time); wake(); } },
       reward() { if (running()) { thanks = 0; wake(); } },
       ambient(value) { ambient = !!value; wake(); },
       ready:() => ready,
@@ -4417,6 +4694,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   const list=lights.filter(row=>bits.has(row.bit)===lit)
   const host=panel('progress','Season progress',
    '<div class="actions">'+btn('sync','Share / Sync lights','primary')+
+   btn('capsule',capsule.entry())+
    (bits.size?btn('seasonReset','Reset season lights'):'')+'</div>'+
    '<input type="text" readonly hidden id="shareLink" aria-label="Copy this season link">'+
    '<p class="stats">A snapshot of the '+lights.length+' built-in lights. Anyone with your link can see which episodes you watched.</p>'+
@@ -4435,7 +4713,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   const rev=db.revision
   panel('seasonReset','Reset season lights?',
    '<p>This clears all '+db.lightBits().size+' lit bulbs, including those outside your rotation. Added shows, their progress and your settings stay intact.</p>'+
-   '<div class="actions">'+btn('progress','Cancel')+'<button id="confirmReset" class="primary">Confirm reset</button></div>','progress')
+   '<div class="actions">'+btn('progress','Cancel')+btn('capsule','Keep a postcard first')+'<button id="confirmReset" class="primary">Confirm reset</button></div>','progress')
   $('confirmReset').onclick=()=>{
    const err=db.applyLights(new Set(),'clear',rev)
    if(err){if(rev!==db.revision)reset();return notify(err)}
@@ -4582,6 +4860,545 @@ window.createCheerPanel=function({$,panel,filters,draw}){
 }
 
 ;
+// A single-device tiebreaker. Nothing in this round writes to family progress.
+;window.openShowdown = function openShowdown(options){
+  'use strict'
+  const {first,choose}=options
+  if(document.getElementById('showdown')?.open)return
+  const dialog=document.createElement('dialog')
+  dialog.id='showdown'
+  dialog.setAttribute('aria-labelledby','sdTitle')
+  dialog.innerHTML=`
+    <header><span>★ &nbsp; Christmas Court &nbsp; ★</span>
+      <button data-close aria-label="Close Showdown">×</button></header>
+    <h2 id="sdTitle">Christmas Showdown</h2>
+    <div class="sdStage"></div>`
+  const get=selector=>dialog.querySelector(selector)
+  const stage=get('.sdStage')
+  const teams=['Holly','Ivy']
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const goal=reduced?'Count three seconds in your head. Closest to 3.00 wins.':'Stop the snowball in the gold ring. Closest to the center wins.'
+  const scores=[]
+  let pair=[],frame=0
+  const close=()=>{cancelAnimationFrame(frame);dialog.close()}
+  get('[data-close]').onclick=close
+  dialog.onclose=()=>{cancelAnimationFrame(frame);dialog.remove()}
+  dialog.onkeydown=ev=>{
+    ev.stopPropagation()
+    if(ev.repeat&&['Enter',' '].includes(ev.key))ev.preventDefault()
+    if(ev.target.tagName==='INPUT'&&['ArrowLeft','ArrowRight'].includes(ev.key))return
+    if(!['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].includes(ev.key))return
+    ev.preventDefault()
+    const nodes=[...dialog.querySelectorAll('button,input')]
+    const step=ev.key==='ArrowDown'||ev.key==='ArrowRight'?1:-1
+    nodes[(nodes.indexOf(document.activeElement)+step+nodes.length)%nodes.length].focus()
+  }
+  const view=(html,focus)=>{
+    stage.innerHTML=html
+    dialog.scrollTop=0
+    get(focus)?.focus({preventScroll:true})
+  }
+  const text=(node,tag,content)=>{
+    const child=document.createElement(tag)
+    child.textContent=content
+    node.append(child)
+  }
+  // Recheck the pool at handoff. Another tab may have watched or disabled a finalist.
+  const eligible=(ep,rows)=>rows.find(e=>e.id===ep?.id&&e.title===ep.title&&e.show.title===ep.show.title)
+  function handoff(ep){
+    const current=eligible(ep,window.db.pool())
+    if(!current)return setup('Your picks changed. Choose from the current pool.')
+    close()
+    choose(current)
+  }
+  function setup(message=''){
+    scores.length=0
+    const rows=window.db.pool()
+    if(rows.length<2){
+      view(`<p>Showdown takes two picks. ${rows.length?'Only one fits tonight’s settings.':'Try a different mood or change your filters.'}</p>
+        <button class="sdMain" data-leave>${rows.length?'Choose the only pick':'Close Showdown'}</button>`,'[data-leave]')
+      if(rows.length)get('[data-leave]').textContent='Choose '+rows[0].title
+      get('[data-leave]').onclick=()=>rows.length?handoff(rows[0]):close()
+      return
+    }
+    const a=eligible(pair[0],rows)||eligible(first,rows)||rows[0]
+    const opponents=rows.filter(ep=>ep.id!==a.id)
+    const others=opponents.filter(ep=>ep.show.id!==a.show.id)
+    const draw=others.length?others:opponents
+    pair=[a,eligible(pair[1],opponents)||draw[Math.floor(Math.random()*draw.length)]]
+    board(message||'Pick a favorite for each team.',false)
+  }
+  function board(message,final){
+    view(`<p class="sdMessage" role="status"></p><div class="sdCards"></div>
+      ${final?'<p>Winner chooses either episode.</p><button data-again>Play again</button>':
+       '<p>'+goal+'</p><button class="sdMain" data-start>Start · Team Holly</button><button data-flip>Or flip a coin</button>'}`,'.sdMessage')
+    get('.sdMessage').textContent=message
+    pair.forEach((ep,i)=>{
+      const card=document.createElement('button')
+      card.dataset[final?'pick':'change']=i
+      text(card,'strong','Team '+teams[i])
+      const image=document.createElement('img')
+      image.src=window.asset('assets/'+window.globePlate(ep)+'.webp')
+      image.alt=''
+      card.append(image)
+      text(card,'small',ep.show.title)
+      text(card,'b',ep.title)
+      text(card,'span',final?'Choose this':'Change')
+      get('.sdCards').append(card)
+      card.onclick=()=>final?handoff(ep):roster(i)
+    })
+    if(final)get('[data-again]').onclick=()=>setup()
+    else{
+      get('[data-start]').onclick=()=>play(0)
+      get('[data-flip]').onclick=()=>board('Coin toss · Team '+teams[Math.floor(Math.random()*2)]+' wins!',true)
+    }
+    get(final?'[data-pick]':'[data-start]').focus({preventScroll:true})
+  }
+  function roster(side){
+    view(`<div class="sdPicker"><button data-back>‹ Back</button>
+      <label>Team ${teams[side]}’s pick<input type="search" placeholder="Show or episode" autocomplete="off"></label>
+      <div class="sdList"></div></div>`,'input')
+    get('[data-back]').onclick=()=>setup()
+    const field=get('input'),list=get('.sdList')
+    const rows=window.db.pool().filter(e=>e.id!==pair[1-side].id)
+      .sort((a,b)=>a.show.title.localeCompare(b.show.title)||a.title.localeCompare(b.title))
+    const normalize=s=>s.toLowerCase().replace(/['’]/g,'').trim()
+    field.oninput=()=>{
+      list.replaceChildren()
+      for(const ep of rows){
+        if(!normalize(ep.show.title+' '+ep.title+' '+ep.display).includes(normalize(field.value)))continue
+        const option=document.createElement('button')
+        text(option,'small',ep.show.title+' · '+ep.display)
+        text(option,'b',ep.title)
+        option.onclick=()=>{pair[side]=ep;setup()}
+        list.append(option)
+      }
+      list.scrollTop=0
+      if(!list.childElementCount)text(list,'p','No match in this pool. The other team’s pick is reserved.')
+    }
+    field.oninput()
+  }
+  function play(turn){
+    view(`<h3 role="status">Team ${teams[turn]}</h3><p>${goal}</p>
+      <div class="sdTrack" aria-hidden="true"><i></i></div>
+      <button class="sdMain" data-stop>Stop</button>`,'[data-stop]')
+    const track=get('.sdTrack')
+    const start=performance.now()
+    let position=.5
+    // Score the last painted position rather than extrapolating past what a player saw.
+    function move(){
+      const phase=((performance.now()-start)%3200)/1600
+      position=1-Math.abs(1-phase)
+      track.style.setProperty('--ball',position*100+'%')
+      frame=requestAnimationFrame(move)
+    }
+    if(!reduced)move()
+    get('[data-stop]').onclick=()=>{
+      cancelAnimationFrame(frame)
+      const elapsed=performance.now()-start
+      scores[turn]=reduced?Math.round(elapsed/10):Math.round(200*Math.abs(position-.5))
+      const result=s=>reduced?(s/100).toFixed(2)+' seconds':s===0?'Bullseye!':s+'% off center'
+      if(!turn){
+        view(`<h3>Team Holly</h3><p>${result(scores[0])}</p><p>Pass the phone to Team Ivy.</p>
+          <button class="sdMain" data-start>Start · Team Ivy</button>`,'[data-start]')
+        get('[data-start]').onclick=()=>play(1)
+        return
+      }
+      const distance=s=>reduced?Math.abs(s-300):s
+      const difference=distance(scores[0])-distance(scores[1])
+      const summary='Holly · '+result(scores[0])+' &nbsp; / &nbsp; Ivy · '+result(scores[1])
+      if(!difference){
+        view(`<h3>It’s a tie!</h3><p>${summary}</p><button class="sdMain" data-again>Play again</button>
+          <button data-flip>Or flip a coin</button>`,'[data-again]')
+        get('[data-again]').onclick=()=>play(0)
+        get('[data-flip]').onclick=()=>board('Coin toss · Team '+teams[Math.floor(Math.random()*2)]+' wins!',true)
+      }else{
+        board('Team '+teams[difference<0?0:1]+' wins!',true)
+        get('.sdMessage').insertAdjacentHTML('afterend','<p class="sdResult">'+summary+'</p>')
+      }
+    }
+  }
+  document.body.append(dialog)
+  dialog.showModal()
+  setup()
+}
+
+;
+// A printable season snapshot. All lettering comes from the supplied snapshot,
+// never from live history, the wall clock, a network font or the active canvas.
+;(() => {
+  'use strict'
+  const pine='#103f35', wine='#982f32', gold='#c99952', paper='#f8ebcd'
+  const serif='Georgia, "Iowan Old Style", "Times New Roman", serif'
+  const sans='"Avenir Next", Avenir, system-ui, sans-serif'
+  const clean=s=>String(s??'').replace(/\s+/g,' ').trim()
+  const num=n=>Number.isSafeInteger(n)&&n>0?n:0
+  const tau=Math.PI*2
+
+  async function globe(plate) {
+    if(!/^[a-z0-9-]+$/.test(plate||'')||!window.asset)return null
+    try{
+      const src=window.asset('assets/'+plate+'.webp')
+      if(!src)return null
+      return await new Promise(resolve=>{
+        const image=new Image()
+        const timer=setTimeout(()=>resolve(null),4500)
+        image.onload=()=>{clearTimeout(timer);resolve(image.naturalWidth?image:null)}
+        image.onerror=()=>{clearTimeout(timer);resolve(null)}
+        image.src=src
+      })
+    }catch{return null}
+  }
+
+  function compose(s,art) {
+    const card=document.createElement('canvas')
+    card.width=1080;card.height=1350
+    const g=card.getContext('2d')
+    if(!g)throw Error('Unable to draw the postcard.')
+    g.imageSmoothingQuality='high'
+    g.textAlign='center'
+    g.textBaseline='middle'
+
+    // Stable flurries when the same card is saved more than once.
+    let seed=2026
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+    function disk(x,y,r,color){
+      g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=color;g.fill()
+    }
+    function polygon(color,...points){
+      g.beginPath()
+      for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1])
+      g.closePath();g.fillStyle=color;g.fill()
+    }
+    function star(x,y,r,color){
+      polygon(color,x,y-r,x+r*.2,y-r*.22,x+r*.8,y,x+r*.2,y+r*.22,x,y+r,x-r*.2,y+r*.22,x-r*.8,y,x-r*.2,y-r*.22)
+    }
+    function words(text,y,size,color,style='',width=908,font=serif){
+      g.fillStyle=color
+      for(;size>=30;size-=2){
+        g.font=style+' '+size+'px '+font
+        if(g.measureText(text).width<=width)break
+      }
+      if(g.measureText(text).width>width){
+        const chars=Array.from(text).slice(0,120)
+        while(chars.length&&g.measureText(chars.join('')+'…').width>width)chars.pop()
+        text=chars.join('').trimEnd()+'…'
+      }
+      g.fillText(text,540,y,width)
+    }
+    function label(text,y){
+      words(text,y,30,wine,'bold',890,sans)
+      const space=g.measureText(text).width/2+31
+      for(const dir of [-1,1]){
+        const x=540+dir*space
+        box(x,y,dir*98,2,gold)
+        star(x+dir*105,y,7,gold)
+      }
+    }
+
+    const sky=g.createLinearGradient(0,0,0,700)
+    sky.addColorStop(0,'#062a28');sky.addColorStop(.57,'#155047');sky.addColorStop(1,'#78a89a')
+    box(0,0,1080,1350,paper)
+    box(0,0,1080,720,sky)
+    for(let i=0;i<280;i++){
+      const x=35+random()*1010,y=34+random()*602
+      if(y>207||x<110||x>970)disk(x,y,1+random()*2.7,'#fff5dbac')
+    }
+    for(const [x,y,r] of [[121,91,18],[959,91,18],[184,257,19],[897,267,25],[300,351,11],[765,313,11],[90,355,14],[982,392,13]])star(x,y,r,'#efc986')
+    words('C H R I S T M A S   T H R O W B A C K S',84,31,'#efd097','600',760,sans)
+    words('Our Christmas',168,112,paper,'italic',860)
+    function tree(x,y,h,color,snow=true){
+      box(x-h*.024,y-h*.33,h*.048,h*.33,color)
+      for(let i=4;i>=0;i--){
+        const top=y-h+i*h*.147,w=h*(.097+i*.036),b=top+h*.35
+        polygon(color,x,top,x+w,b,x,b-h*.034,x-w,b)
+        if(snow)polygon('#f4e7c7',x,top,x+w*.6,top+h*.21,x+.08*w,top+h*.145,x-w*.47,top+h*.186)
+      }
+    }
+    function hill(color,y,curve){
+      g.fillStyle=color;g.beginPath();g.moveTo(0,y)
+      g.quadraticCurveTo(540,y+curve,1080,y-24);g.lineTo(1080,723);g.lineTo(0,723);g.fill()
+    }
+    hill('#b7cec0',504,112)
+    for(let i=0;i<46;i++){
+      const x=i*24,y=540+Math.sin(i*.37)*24
+      tree(x,y,65+random()*104,'#386c5d',false)
+    }
+    hill('#e1dfc8',529,109)
+    function cottage(x,y,scale){
+      g.save();g.translate(x,y);g.scale(scale,scale)
+      box(0,-67,135,67,'#9f4235')
+      box(104,-113,16,47,'#7f3b34');box(101,-117,22,8,paper)
+      polygon('#723b31',0,-67,43,-108,101,-108,139,-67)
+      polygon(paper,-9,-58,39,-117,103,-117,145,-58)
+      polygon('#9f4235',0,-59,39,-102,76,-59)
+      box(76,-58,59,58,'#6c3427')
+      for(const a of [14,49,86,112]){
+        box(a,-46,13,19,'#ffce73');box(a+6,-46,1,19,'#9e6436');box(a,-38,13,1,'#9e6436')
+      }
+      box(30,-30,16,30,pine);disk(39,-69,7,'#ffc566')
+      g.restore()
+    }
+    cottage(186,567,.94);cottage(756,563,.93)
+    hill('#f3e7cb',573,61)
+    for(const [x,y,h] of [[145,595,198],[919,581,168],[46,647,309],[1024,648,284],[202,658,106],[883,659,108]])tree(x,y,h,'#0c4138')
+    hill(paper,628,93)
+    if(art){
+      g.save()
+      g.shadowColor='#001c1c88';g.shadowBlur=28;g.shadowOffsetY=12
+      g.drawImage(art,328,226,424,466.4)
+      g.restore()
+    }else{
+      // A hand-printed tree in glass if a saved plate has been retired.
+      disk(540,437,205,'#d5bf87')
+      disk(540,437,201,pine)
+      disk(540,437,192,'#276358')
+      for(let i=0;i<80;i++){
+        const a=random()*tau,r=Math.sqrt(random())*181
+        disk(540+Math.sin(a)*r,437+Math.cos(a)*r,2.6,paper)
+      }
+      tree(540,601,302,'#0a382a')
+      star(540,300,35,'#ffcf70')
+      for(let i=0;i<12;i++)disk(540+Math.sin(i*2.7)*(20+i*3),371+i*16,7,i%2?'#ecb754':'#d95e41')
+      polygon(pine,386,666,417,603,663,603,694,666)
+    }
+    // A folded silk sash over the plinth.
+    for(const d of [-1,1]){
+      g.save();g.translate(540,0);g.scale(d,1)
+      polygon('#7f262d',158,663,281,663,246,709,281,755,158,755)
+      polygon('#541f24',158,755,158,723,191,723);g.restore()
+    }
+    box(349,636,382,89,wine)
+    box(349,642,382,2,'#e3b473');box(349,717,382,2,'#e3b473')
+    words(String(num(s.year)),684,74,paper,'bold',234)
+    for(const x of [411,669])star(x,681,15,'#efc27c')
+
+    const count=num(s.count),minutes=num(s.minutes),hours=Math.floor(minutes/60)
+    const duration=[hours&&hours+'h',minutes%60&&minutes%60+'m'].filter(Boolean).join(' ')
+    const total=count+' episode'+(count===1?'':'s')
+    words(total+(duration?'   ·   ≈ '+duration+(num(s.missing)?' known':''):''),
+      808,69,pine,'bold')
+    const show=clean(s.show),ruling=clean(s.ruling),verdict=clean(s.verdict)
+    const hasCourt=!!ruling&&!!verdict
+    const groups=[]
+    if(show)groups.push(['MOST WATCHED',show])
+    if(hasCourt)groups.push(['CHRISTMAS COURT',ruling])
+    groups.forEach(([head,value],i)=>{
+      const center=groups.length===1?992:910+153*i
+      label(head,center-17)
+      if(head==='MOST WATCHED')return words(value,center+48,66,pine)
+      const line=value+'  •  '+verdict
+      g.font='40px '+serif
+      if(g.measureText(line).width<=908)words(line,center+48,54,pine)
+      else{
+        words(value,center+27,40,pine)
+        words(verdict,center+72,40,pine,'italic')
+      }
+    })
+    if(!groups.length){
+      for(const x of [467,540,613])star(x,1003,x===540?46:22,gold)
+    }
+    const personality=clean(s.personality)
+    box(155,1170,770,2,gold)
+    star(540,1171,14,gold)
+    words(personality||'Merry Christmas',1232,52,wine,'italic')
+    // Paper tooth and two fine gilt rules.
+    for(let i=0;i<23000;i++)box(random()*1080,random()*1350,2,2,random()<.5?'#60231310':'#fff9cf10')
+    g.strokeStyle='#c39955'
+    for(const [d,w] of [[24,5],[36,2]]){
+      g.lineWidth=w
+      g.strokeRect(d,d,1080-2*d,1350-2*d)
+    }
+    for(const x of [62,1018])for(const y of [62,1288])star(x,y,19,gold)
+    return card
+  }
+
+  window.makePostcard=async summary=>{
+    const s={...summary}
+    const art=await globe(s.plate)
+    const card=compose(s,art)
+    if(art){
+      // Export is blocked if file:// or a remote host taints a canvas.
+      try{card.getContext('2d').getImageData(0,0,1,1)}
+      catch{return compose(s,null)}
+    }
+    return card
+  }
+})()
+
+;
+// A capsule is an explicit snapshot of lights. The original watched records have
+// no timestamps, so they cannot establish viewing dates, repeats or actual time.
+(() => {
+ 'use strict'
+ const prefix='xmas-episodes-postcard-v1:'
+ const styles={
+  music:'Carols at full volume',
+  feels:'A soft spot for happy endings',
+  laugh:'Laughing all the way',
+  nostalgia:'Rewind to Christmas past'
+ }
+ function summarize(year,lights,bits,episodes,court,ratings){
+  const shows=new Map(),moods=new Map(),seen=new Set()
+  let count=0,minutes=0,missing=0,spirit=0,ruling='',verdict='',surprise=-1
+  for(const {bit,id,runtime} of lights){
+   if(!bits.has(bit))continue
+   const ep=episodes.get(id)
+   if(!ep)continue
+   count++
+   if(Number.isFinite(runtime)&&runtime>0)minutes+=runtime
+   else missing++
+   let item=shows.get(ep.show.id)
+   if(!item){
+    item={title:ep.show.title,count:0,plate:ep.plate||ep.show.id}
+    shows.set(ep.show.id,item)
+   }
+   item.count++
+   const info=ratings[id],base=info?.level??3
+   const level=court.level(ep)??base
+   spirit+=level
+   for(const mood of info?.moods||[])if(Object.hasOwn(styles,mood))moods.set(mood,(moods.get(mood)||0)+1)
+   if(seen.has(id))continue
+   seen.add(id)
+   const vote=court.verdict(ep)
+   if(vote&&Math.abs(level-base)>surprise){
+    surprise=Math.abs(level-base);ruling=ep.title;verdict=vote
+   }
+  }
+  const top=[...shows.values()].sort((a,b)=>b.count-a.count)
+  const tied=top.filter(s=>s.count===top[0].count).map(s=>s.title)
+  const show=tied.length>2?tied[0]+' + '+(tied.length-1)+' more':tied.join(' & ')
+  const mood=[...moods].sort((a,b)=>b[1]-a[1])[0]?.[0]
+  const personality=!count?'':spirit/count<=2?'Festivus faithful':
+    spirit/count>=4.5?'All in on Christmas':styles[mood]||'A little bit of everything'
+  return {year,count,minutes,missing,show,plate:top[0]?.plate||'',ruling,verdict,personality}
+ }
+ function valid(card,year){
+  return card?.year===year&&['minutes','count','missing'].every(k=>Number.isSafeInteger(card[k])&&card[k]>=0)
+   &&card.count>0&&card.missing<=card.count&&['show','ruling','verdict','personality'].every(k=>typeof card[k]==='string'&&card[k].length<=500)
+   &&typeof card.plate==='string'&&/^[a-z0-9-]{1,100}$/.test(card.plate)
+ }
+ function archive(){
+  const rows=[]
+  try{
+   const store=window.localStorage
+   for(let i=0;i<store.length;i++){
+    const key=store.key(i)
+    if(!key?.startsWith(prefix))continue
+    const year=Number(key.slice(prefix.length))
+    if(!Number.isInteger(year)||year<2000||year>9999)continue
+    try{
+     const raw=store.getItem(key),card=JSON.parse(raw)
+     if(valid(card,year))rows.push({card,raw})
+    }catch{} // An unreadable card must not hide other years.
+   }
+  }catch{}
+  return rows.sort((a,b)=>b.card.year-a.card.year)
+ }
+ function store(card,expected,remove=false){
+  try{
+   const storage=window.localStorage,k=prefix+card.year
+   if(!valid(card,card.year)||storage.getItem(k)!==expected)return 'Card changed or unreadable. Reopen the capsule before trying again.'
+   const raw=remove?null:JSON.stringify(card)
+   if(remove)storage.removeItem(k)
+   else storage.setItem(k,raw)
+   if(storage.getItem(k)!==raw)throw Error()
+   return ''
+  }catch{return 'This browser couldn’t save the change. You can still download a picture.'}
+ }
+ function open({panel,download,notify,btn}){
+  const host=panel('capsule','Family Christmas Time Capsule',
+   '<div class="capsuleTabs" aria-label="Christmas postcards"></div>'+
+   '<div id="cardPreview" aria-live="polite"></div><div id="cardButtons" class="actions"></div>'+
+   '<p class="stats" id="cardInfo"></p>','progress')
+  const get=selector=>host.querySelector(selector)
+  let ticket=0
+  async function show(saved){
+   const seq=++ticket,now=new Date()
+   const year=now.getFullYear()-Number(now.getMonth()===0&&now.getDate()<=6)
+   const cards=archive()
+   const episodes=new Map(db.shows.flatMap(s=>s.list.map(e=>[e.id,e])))
+   const card=saved?.card||summarize(year,season.lights,db.lightBits(),episodes,christmasCourt,cheerData)
+   const existing=cards.find(row=>row.card.year===year)
+   const holder=get('#cardPreview'),bar=get('#cardButtons'),info=get('#cardInfo'),tabs=get('.capsuleTabs')
+   function button(parent,label,click,primary=false){
+    const b=document.createElement('button')
+    b.type='button';b.textContent=label;b.onclick=click
+    if(primary)b.className='primary'
+    parent.append(b)
+    return b
+   }
+   tabs.replaceChildren()
+   if(cards.length){
+    button(tabs,'Current lights',()=>show()).setAttribute('aria-pressed',String(!saved))
+    for(const row of cards)button(tabs,'Christmas '+row.card.year,()=>show(row)).setAttribute('aria-pressed',String(row.card.year===saved?.card.year))
+   }
+   if(seq>1)(tabs.querySelector('[aria-pressed=true]')||host.closest('dialog').querySelector('h2')).focus({preventScroll:true})
+   holder.textContent='Printing your postcard…'
+   bar.replaceChildren()
+   info.textContent=saved?'Saved on this browser. This postcard stays the same when your lights change.':
+    'Based on your current lights, including shared lights. Time is the approximate runtime of those episodes. Keep one postcard per year on this browser or download a copy.'
+   if(!card.count){
+    holder.textContent='Light your first bulb to start this year’s postcard.'
+    info.textContent=cards.length?'Choose a saved Christmas above to open it again.':'After watching a built-in episode, tap We watched it.'
+    bar.innerHTML=btn('close','Back to the globe','primary')
+    return
+   }
+   const label=['Christmas '+card.year,card.count+' episodes',card.minutes+' estimated minutes',card.show,card.ruling,card.verdict,card.personality].filter(Boolean).join(' · ')
+   holder.textContent=label
+   function change(remove){
+    const expected=remove?saved.raw:existing?.raw??null
+    const error=store(card,expected,remove)
+    if(error)return notify(error)
+    show(remove?undefined:{card,raw:JSON.stringify(card)})
+    notify(remove?'Postcard removed. Your lights are unchanged.':'Christmas '+year+' saved on this browser.')
+   }
+   const same=existing?.raw===JSON.stringify(card)
+   if(!saved&&!existing)button(bar,'Keep for next Christmas',()=>change(false),true)
+   else if(!saved&&same)button(bar,'View saved card',()=>show(existing))
+   else{
+    const title=saved?'Remove saved card':'Update saved card'
+    button(bar,title,ev=>{
+     const b=ev.currentTarget
+     b.textContent=saved?'Confirm removal':'Replace Christmas '+year+'?'
+     b.onclick=()=>change(!!saved)
+     const cancel=button(bar,'Cancel',()=>show(saved))
+     cancel.focus()
+    })
+   }
+   try{
+    const canvas=await makePostcard(card)
+    if(seq!==ticket||!host.isConnected)return
+    canvas.setAttribute('role','img');canvas.setAttribute('aria-label',label)
+    holder.replaceChildren(canvas)
+    const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+    if(!image)throw Error()
+    if(seq!==ticket||!host.isConnected)return
+    const name='Christmas-'+card.year+'.png'
+    const save=button(bar,'Save picture',()=>download(image,name),!!saved||!!existing)
+    bar.prepend(save)
+    if(navigator.share&&navigator.canShare&&window.File){
+     const files=[new File([image],name,{type:image.type})]
+     if(navigator.canShare({files}))button(bar,'Share picture',async()=>{
+      try{await navigator.share({files})}catch(e){if(e.name!=='AbortError')notify('Use Save picture to share a copy.')}
+     })
+    }
+   }catch{if(seq===ticket&&host.isConnected)notify('Picture unavailable. You can still keep your season summary.')}
+  }
+  show()
+ }
+ function entry(now=new Date()){
+  if(now.getMonth()===11){
+   const prior=archive().find(row=>row.card.year<now.getFullYear())
+   if(prior)return 'Time Capsule · Revisit '+prior.card.year
+  }
+  return 'Family Time Capsule'
+ }
+ window.capsule=Object.freeze({open,summarize,archive,store,entry})
+})()
+
+;
 (() => {
 'use strict'
 const $=id=>document.getElementById(id), sheet=$('sheet'), globe=createGlobe($('world'))
@@ -4676,9 +5493,10 @@ function undo(){
  $('stream').focus()
 }
 let timer,lastId='',page='',cleanup,stopSpeech=()=>{},afterImport
-function notify(text,quiet=false){
+function notify(text,quiet=false,finale=false){
  clearTimeout(timer);$('toast').hidden=true
  const box=sheet.open?$('message'):$('toast')
+ box.classList.toggle('finale',finale)
  box.classList.toggle('quiet',quiet)
  box.hidden=false;box.textContent=text;timer=setTimeout(()=>box.hidden=true,4700)
 }
@@ -4827,7 +5645,15 @@ function mark(e,on,part){
   viewing.recent={...snapshot(e),part}
   // If another pick is already waiting behind a return card, keep it.
   if((e.id!==db.pick?.id&&db.pool().includes(db.pick))||!db.shake())update('watched')
-  globe.reward();jazz.reward()
+  const finished=!e.show.custom&&db.lightBits().size===season.lights.length
+  globe.reward();jazz.reward(finished)
+  if(finished){
+   if(sheet.open)sheet.addEventListener('close',()=>{
+    if(db.lightBits().size===season.lights.length)globe.celebrate()
+   },{once:true})
+   else globe.celebrate()
+   return notify('All lights lit! Find your postcard in Season progress.',false,true)
+  }
  }
  notify(!on?'Watched mark removed.':e.show.custom?'Marked watched.':e.n===2&&!part?'Both parts watched.':'One more light on the tree.',!e.show.off)
 }
@@ -4951,7 +5777,7 @@ function favoriteButton(s){
 function browse(){
  const favorites=db.favorites.map(byShow).filter(Boolean)
  const shelf=db.shows.slice().sort((a,b)=>Number(!!b.collection)-Number(!!a.collection))
- panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('settings','Family settings'))+
+ panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('showdown','Christmas Showdown')+btn('settings','Family settings'))+
  (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title+(s.custom?' · Yours':''))).join('')+'</nav>':'')+
  '<div class="shelf">'+shelf.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.list[0].plate||s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.custom?'Yours · ':'')+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
  lights.fill($('collectionBulbs'),$('collectionHint'))
@@ -5053,6 +5879,8 @@ async function go(action,el){
  case 'next':case 'starters':{
  const list=a==='next'?db.shows.filter(v=>!v.off).map(v=>v.list.find(x=>!done(x))):db.starters.map(byId).filter(x=>x&&!x.show.off)
  return panel(a,a==='next'?'Up next':'Where to start',list.filter(Boolean).map(x=>row(x,true)).join('')||'<p>No unwatched picks left in your rotation.</p>')}
+ case 'capsule':return capsule.open({panel,download,notify,btn})
+ case 'showdown':return showdown(current())
  case 'court':if(e)ruleOn(e);return
  case 'bingo':cleanup=openBingo(panel('bingo','Christmas bingo'),notify);return
  case 'settings':return settings()
@@ -5174,13 +6002,21 @@ function jump({id,part}){
 }
 const lights=createLights({$,panel,btn,esc,notify,byId,jump,finishImport:fn=>afterImport=fn})
 const filters=createFilters({$,panel,esc,notify})
+function showdown(first){
+ openShowdown({first,choose:ep=>{
+  db.refresh()
+  const chosen=db.pool().find(row=>row.id===ep.id&&row.title===ep.title&&row.show.title===ep.show.title)
+  if(!chosen)return notify('The finalists changed. Try another round.')
+  jump({id:chosen.id,part:db.nextPart(chosen)})
+ }})
+}
 function ruleOn(e){
  if(!e||e.show.custom)return
  christmasCourt.open(e,()=>{
   update('ruling')
   const button=sheet.querySelector('[data-do^="court:"]')
   if(button)button.textContent='Christmas Court · '+cheer.rating(e)+'/5'
- })
+ },showdown)
 }
 $('rule').onclick=()=>ruleOn(resolve(viewing.recent))
 const tuner=createCheerPanel({$,panel,filters,draw:()=>{

@@ -260,6 +260,8 @@ def continuations(context, url):
 def geometry(context, url):
     page = context.new_page()
     page.goto(url)
+    # A complete single creates the global Undo control. Multipart progress is tested separately.
+    page.evaluate("db.select('the-office-2-10')")
     page.tap("#watch")
     assert not page.evaluate("""()=>db.add({title:'W'.repeat(80),
         eps:[{s:40,e:60,title:'W'.repeat(90),year:2025}]})""")

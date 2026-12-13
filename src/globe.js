@@ -189,7 +189,7 @@
           image.src = url;
         });
       },
-      ready:()=>ready, snapshot:()=>canvas, refresh:noop, drag:noop, ambient:noop, reward:noop
+      ready:()=>ready, snapshot:()=>canvas, refresh:noop, drag:noop, ambient:noop, reward:noop, celebrate:noop
     };
   }
   window.createGlobe = function createGlobe(canvas) {
@@ -205,6 +205,8 @@
     let last = 0, raf = 0, timer = 0, count = 0;
     let w = canvas.width, h = canvas.height, radius = w*R;
     const specks = [], atlas = makeAtlas();
+    const magic = window.createChristmasMagic?.();
+    let drifting = 112;
     rays ||= buildLens();
     canvas.style.transformOrigin = '50% 96%';
 
@@ -236,7 +238,7 @@
         w = canvas.width = px; h = canvas.height = Math.round(px*1.1); radius = R*w;
       }
       count = width < 390 ? 425 : width < 680 ? 710 : 900;
-      while (specks.length < count) specks.push(particle(specks.length,specks.length<112));
+      while (specks.length < count) specks.push(particle(specks.length,specks.length<drifting));
       draw();
     }
     function light(id,x,y,size,alpha) {
@@ -333,7 +335,14 @@
       g.save();
       g.beginPath(); g.rect(0,0,w,CUT*h); g.clip();
       g.beginPath(); g.arc(w*.5,CY*h,radius*.941,0,TAU); g.clip();
-      if (!reduced) {
+      if (running()) {
+        magic?.draw(g,time,w*.5,CY*h,radius);
+        if (magic && drifting !== magic.drift) {
+          // Reuse the normal particle budget. Only the persistent snow changes.
+          const from=Math.min(drifting,magic.drift), to=Math.max(drifting,magic.drift);
+          drifting=magic.drift;
+          for (let i=from;i<to;i++) specks[i]=particle(i,i<drifting);
+        }
         for (let i=0;i<count;++i) if (!specks[i].rest) flake(specks[i]);
       }
       reflections(angle);
@@ -371,7 +380,7 @@
       last = now;
       simulate(dt);
       draw();
-      if (shake<2.1 || thanks<1.6 || incoming || pull || Math.abs(tilt)>.0002) wake();
+      if (magic?.active || shake<2.1 || thanks<1.6 || incoming || pull || Math.abs(tilt)>.0002) wake();
       else timer = setTimeout(wake,shake<7 ? 23 : 46);
     }
     function calm() {
@@ -380,7 +389,7 @@
       for (const p of specks) if (!p.slow) p.rest = true;
     }
     function sync() {
-      if (!running()) { stop(); calm(); }
+      if (!running()) { stop(); calm(); magic?.cancel(); }
       draw(); wake();
     }
     function set(ep, animate=false) {
@@ -396,6 +405,7 @@
         release = 0;
         spin = Math.abs(flick) > .004 ? Math.sign(flick) : Math.random()<.5 ? -1 : 1;
         energy = .82 + .26*Math.random() + Math.min(.32,Math.abs(flick)*4);
+        magic?.shake(time);
         shake = 0;
         for (let i=0;i<count;i++) stir(specks[i],spin,energy);
       } else calm();
@@ -449,6 +459,7 @@
         pull = .073*Math.tanh(dx*5)*(1 + .12*Math.tanh(Math.abs(dy)*3));
         wake();
       },
+      celebrate() { if (running()) { magic?.celebrate(time); wake(); } },
       reward() { if (running()) { thanks = 0; wake(); } },
       ambient(value) { ambient = !!value; wake(); },
       ready:() => ready,

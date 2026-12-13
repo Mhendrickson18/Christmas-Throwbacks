@@ -1,0 +1,16 @@
+#sheet[data-page=capsule]{width:min(100%,38rem);text-align:center}
+#sheet[data-page=capsule] .leaf{padding:1rem 4% 1.4rem}
+#sheet[data-page=capsule] h2{font-size:clamp(1.6rem,5.5vw,2.4rem);text-wrap:balance;margin-bottom:.4em}
+.capsuleTabs,#cardButtons{display:flex;flex-wrap:wrap;justify-content:center;gap:.32rem .85rem}
+.capsuleTabs [aria-pressed=true]{color:#f7d390!important;text-decoration:underline;text-underline-offset:.35em}
+#cardPreview{padding:.7rem 0;line-height:1.5}
+#cardPreview canvas{display:block;width:min(100%,43dvh,24rem);margin:auto;box-shadow:0 .65rem 1.2rem #0006}
+#sheet #cardButtons button{font-size:.9rem}
+#sheet #cardInfo{font-size:.82rem;max-width:49ch;text-wrap:balance;margin:.8em auto 0}
+#christmasCourt [data-dispute]{color:var(--wine);font-size:.92rem;text-decoration:underline;text-underline-offset:.25em;margin-right:auto}
+#christmasCourt [data-clear]{margin-right:0}
+@media(max-height:450px) and (min-width:535px){#cardPreview canvas{width:min(90%,17rem)}}
+#toast.finale{top:auto;bottom:17%;background:#133128f5;color:#ffe4ad;border:1px solid #af8b4e;pointer-events:none}
+@media(max-width:534px),(max-aspect-ratio:11/10) and (min-height:541px){
+ #toast.finale{top:calc(env(safe-area-inset-top) + .35rem);bottom:auto;max-width:95vw;font:500 .9rem/1.3 var(--sans);padding:.6em .85em}
+}

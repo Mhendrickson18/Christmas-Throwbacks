@@ -147,6 +147,8 @@ async function main(){
   assert.equal(e.loops,1); assert.equal(e.sounding.length,3); assert.equal(e.decoded,1);
   e.step(.5); const n=e.sounding.length; j.reward();
   assert.equal(e.sounding.length,n+1);
+  j.reward(true);assert.equal(e.sounding.length,n+7);
+  j.effects(false);j.reward(true);assert.equal(e.sounding.length,n+7);j.effects(true);
   j.duck(true); assert.equal(e.gains[1].value,.62*.19); assert.equal(e.gains[2].value,0);
   j.duck(false); j.volume(.3); assert.equal(e.gains[1].value,.3);
   j.volume(NaN); assert.equal(j.level,.3);
