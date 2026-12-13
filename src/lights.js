@@ -1,7 +1,7 @@
 // All shared data is in the URL. No family preferences, custom entries,
 // titles, query parameters or prior navigation are copied into it.
 window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
- const {lights,encode,decode}=window.season
+ const {lights,encode,unpack}=window.season
  const bulbs=$('bulbs'),tip=$('bulbName')
  const title=({id,part})=>{
   const e=byId(id)
@@ -19,6 +19,9 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   fill(bulbs,tip,bits)
  }
  function fill(strip,hint,bits=db.lightBits()){
+  strip.style.setProperty('--bulbs',lights.length)
+  strip.style.setProperty('--half',Math.ceil(lights.length/2))
+  strip.style.setProperty('--third',Math.ceil(lights.length/3))
   let cursor=0
   strip.replaceChildren(...lights.map(row=>{
    const lit=bits.has(row.bit)
@@ -72,7 +75,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
    '<div class="actions">'+btn('sync','Share / Sync lights','primary')+
    (bits.size?btn('seasonReset','Reset season lights'):'')+'</div>'+
    '<input type="text" readonly hidden id="shareLink" aria-label="Copy this season link">'+
-   '<p class="stats">A snapshot of the original 49 lights. Anyone with your link can see which episodes you watched.</p>'+
+   '<p class="stats">A snapshot of the '+lights.length+' built-in lights. Anyone with your link can see which episodes you watched.</p>'+
    '<div class="switches"><button aria-pressed="'+lit+'" data-do="lit">Lit · '+bits.size+'</button>'+
    '<button aria-pressed="'+!lit+'" data-do="unlit">Unlit · '+(lights.length-bits.size)+'</button></div>'+
    '<div class="seasonRows">'+(list.map(row=>{
@@ -80,7 +83,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
     return '<button data-do="light:'+row.bit+'"><i class="'+(lit?'lit':'')+'"></i><span><small>'+
      esc(ep.show.title)+(ep.show.off?' · Outside rotation':'')+'</small>'+esc(ep.title)+
      (ep.n===2?' · Part '+row.part:'')+'</span><small>'+row.runtime+'m</small></button>'
-   }).join('')||(lit?'<p>No lights yet. Mark an episode watched to light the first one.</p>':'<p>All 49 lights are shining!</p>'))+'</div>','')
+   }).join('')||(lit?'<p>No lights yet. Mark an episode watched to light the first one.</p>':'<p>All '+lights.length+' lights are shining!</p>'))+'</div>','')
   host.dataset.list=lit?'lit':'unlit'
   if(tab!==undefined)host.querySelector('[aria-pressed=true]').focus({preventScroll:true})
  }
@@ -99,22 +102,25 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
  function importLink(){
   const url=new URL(location.href),params=url.searchParams.getAll('lights')
   if(!params.length)return false
-  const bits=params.length===1?decode(params[0]):null
+  const snapshot=params.length===1?unpack(params[0]):null
   const clear=()=>{
    url.searchParams.delete('lights')
    try{history.replaceState(history.state,'',url.href)}catch{}
   }
-  if(!bits){clear();notify('Invalid lights link. Your progress is unchanged.');return false}
+  if(!snapshot){clear();notify('Invalid lights link. Your progress is unchanged.');return false}
+  const {bits,count:scope}=snapshot
   const local=db.lightBits(),merged=new Set([...bits,...local])
+  const preserved=[...local].filter(bit=>bit>=scope).length
+  const keep=scope<lights.length?'Both choices keep your progress on newer titles. ':''
   const rev=db.revision
   const count=n=>n+(n===1?' light':' lights')
   panel('import','Shared season lights',
-   '<p>This link contains '+bits.size+' of 49 lights. You have '+local.size+' on this device.</p>'+
-   '<p>Merge keeps both sets. Replace uses only the shared lights. Added shows and settings stay on this device.</p>'+
+   '<p>This link contains '+bits.size+' of '+scope+' lights. You have '+local.size+' on this device.</p>'+
+   '<p>Merge keeps both sets. Replace overwrites the '+scope+' lights covered by this link. '+keep+'Your own shows and settings stay on this device.</p>'+
    '<div class="actions"><button id="mergeLights" class="primary">Merge · '+count(merged.size)+'</button>'+
-   '<button id="replaceLights">Replace · '+count(bits.size)+'</button>'+btn('close','Cancel')+'</div>','')
+   '<button id="replaceLights">Replace · '+count(bits.size+preserved)+'</button>'+btn('close','Cancel')+'</div>','')
   const apply=mode=>{
-   const err=db.applyLights(bits,mode,rev)
+   const err=db.applyLights(bits,mode,rev,scope)
    if(err){if(rev!==db.revision)importLink();return notify(err)}
    if(!db.pool().includes(db.pick))db.shake()
    $('sheet').close()

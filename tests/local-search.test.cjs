@@ -105,3 +105,24 @@ test('Open search respects a preference refresh and unsubscribes on cleanup',t=>
   cleanup();db.setServices([]);
   assert.equal(links()[0],last);
 });
+
+test('Classics, animation formats, Christmas Day specials and Glee resolve without online search',t=>{
+  const {type,calls,links}=setup(t)
+  assert.deepEqual(type('Rudolph (1964)'),['christmas-classics-rudolph'])
+  assert.deepEqual(type('Grinch'),['christmas-classics-grinch'])
+  assert.match(links()[0].href,/peacocktv\.com\/watch-online\/movies\//)
+  assert.deepEqual(type('California Raisins'),['christmas-classics-claymation'])
+  assert.match(links()[0].textContent,/Rent on Prime Video/)
+  for(const q of ['cartoons','Christmas cartoons','classic cartoons','Snoopy','Christmas specials']){
+    assert(type(q).includes('christmas-classics-charlie-brown'),q)
+  }
+  assert(type('stop motion').includes('christmas-classics-rudolph'))
+  assert(type('Rankin/Bass').includes('christmas-classics-frosty'))
+  assert.deepEqual(type('Doctor Who (2010)'),['doctor-who-2010'])
+  assert.deepEqual(type('Dr Who The Snowmen'),['doctor-who-2012'])
+  assert.deepEqual(type('The End of Time Part 1'),['doctor-who-2009'])
+  assert.deepEqual(type('Doctor Who (1963)'),[])
+  assert.deepEqual(type('Glee S5 E8'),['glee-5-8'])
+  assert.equal(type('Glee').length,4)
+  assert.deepEqual(calls,[])
+})

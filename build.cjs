@@ -46,4 +46,13 @@ fs.writeFileSync('index.html',html(css,'window.asset=p=>p',preview))
 const embedded=Object.fromEntries(files.map(f=>[f,'data:image/webp;base64,'+fs.readFileSync(f).toString('base64')]))
 const song='assets/window-seat-december.mp3'
 embedded[song]='data:audio/mpeg;base64,'+fs.readFileSync(song).toString('base64')
-fs.writeFileSync('Christmas-Throwbacks.html',html(css.replaceAll('assets/room.webp',()=>embedded['assets/room.webp']),'const artFiles=('+JSON.stringify(embedded)+');window.asset=p=>artFiles[p]'))
+// File viewers may suppress scripts. Show the initial scene and explain how
+// to get the interactive experience instead of leaving an empty canvas.
+const portable=html(css.replaceAll('assets/room.webp',()=>embedded['assets/room.webp']),
+  'document.getElementById("filePreview").remove();const artFiles=('+JSON.stringify(embedded)+');window.asset=p=>artFiles[p]')
+fs.writeFileSync('Christmas-Throwbacks.html',portable.replace('<canvas id="world"',()=>`
+  <span id="filePreview" style="position:absolute;inset:0;pointer-events:none">
+    <img alt="Snow globe" width="600" height="660" style="width:100%;height:auto" src="${embedded['assets/the-office.webp']}">
+    <span style="position:absolute;bottom:2%;left:5%;width:90%;background:#08140ff2;color:#fff;padding:8px;border-radius:12px;font:15px/1.3 system-ui">Static preview · Open the file in a browser to shake the globe.</span>
+  </span>
+  <canvas id="world"`))

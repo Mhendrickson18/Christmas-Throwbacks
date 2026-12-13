@@ -351,13 +351,14 @@ function pace(){
 setInterval(()=>{if(!document.hidden&&$('pace'))$('pace').innerHTML=pace()},1000)
 function favoriteButton(s){
  const active=db.favorites.includes(s.id)
- return '<button data-do="favorite:'+esc(s.id)+'" aria-pressed="'+active+'">'+(active?'Remove favorite':'Favorite show')+'</button>'
+ return '<button data-do="favorite:'+esc(s.id)+'" aria-pressed="'+active+'">'+(active?'Remove favorite':s.id==='christmas-classics'?'Favorite collection':'Favorite show')+'</button>'
 }
 function browse(){
  const favorites=db.favorites.map(byShow).filter(Boolean)
+ const shelf=db.shows.slice().sort((a,b)=>Number(!!b.collection)-Number(!!a.collection))
  panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('settings','Family settings'))+
- (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title)).join('')+'</nav>':'')+
- '<div class="shelf">'+db.shows.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
+ (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title+(s.custom?' · Yours':''))).join('')+'</nav>':'')+
+ '<div class="shelf">'+shelf.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.list[0].plate||s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.custom?'Yours · ':'')+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
  lights.fill($('collectionBulbs'),$('collectionHint'))
 }
 function providerLink(e,part,v,primary){
@@ -368,7 +369,7 @@ function row(e,full=false){
  const d=window.details?.[e.id],note=e.displayNote??e.note,part=partOf(e)
  const links=db.links(e,part).slice(0,full?undefined:1).map((v,i)=>providerLink(e,part,v,!i))
  if(full&&e.n===2)links.splice(1,0,providerLink(e,3-part,getLink(e,3-part),false))
- return '<article><small>'+esc(full?e.show.title+'  ·  ':'')+esc(e.display)+'</small><h3>'+esc(e.title)+'</h3>'+
+ return '<article><small>'+esc(full?e.show.title+'  ·  ':'')+esc(e.display)+(e.runtime?' · '+e.runtime+'m':'')+'</small><h3>'+esc(e.title)+'</h3>'+
  (full&&e.line?'<p>'+esc(e.line)+'</p>':'')+
  (note?'<p>'+esc(note)+'</p>':'')+
  (full?'<p>'+(e.pair?'Pairs with '+esc(e.pair)+'.':'')+'</p>'+(d?'<p class="clue">Look for the '+esc(d.label.toLowerCase())+'. '+esc(d.why)+'</p>':''):'')+
@@ -379,7 +380,7 @@ function row(e,full=false){
 const availability='<p class="stats">U.S. links. Access depends on your plan and location. Apple TV lists viewing or purchase options.</p>'
 function show(id){
  const s=byShow(id);if(!s)return browse()
- panel(id,s.title,'<div class="actions"><small>'+lit(s.list)+' of '+s.count+' lights'+(s.from?' · '+s.from+(s.to!==s.from?'–'+s.to:''):'')+'</small>'+favoriteButton(s)+'</div>'+s.list.map(e=>row(e)).join('')+'<h3 class="manage">About this show</h3>'+actions(btn('enable:'+id,s.off?'Add to rotation':'Remove from rotation')+(s.custom?btn('remove:'+id,'Delete show'):'')+btn('copy:'+id,'Copy show link'))+
+ panel(id,s.title,'<div class="actions"><small>'+lit(s.list)+' of '+s.count+' lights'+(s.from?' · '+s.from+(s.to!==s.from?'–'+s.to:''):'')+'</small>'+favoriteButton(s)+'</div>'+s.list.map(e=>row(e)).join('')+'<h3 class="manage">'+(s.id==='christmas-classics'?'About this collection':'About this show')+'</h3>'+actions(btn('enable:'+id,s.off?'Add to rotation':'Remove from rotation')+(s.custom?btn('remove:'+id,'Delete show'):'')+btn('copy:'+id,s.id==='christmas-classics'?'Copy collection link':'Copy show link'))+
  availability+
  (s.bonus.length?'<h3>Also worth a look</h3>'+s.bonus.map(b=>'<p>'+esc(b.filter(Boolean).join(' · '))+'</p>').join(''):''))
 }

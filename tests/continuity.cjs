@@ -45,13 +45,14 @@ assert(restored.enable('coach',true))
 assert(restored.setFilters({...restored.filters,reruns:true}))
 const ids=new Set([restored.pick.id])
 const start=performance.now(),times=[]
-for(let i=1;i<239;i++){
+assert.equal(restored.all.length,276)
+for(let i=1;i<restored.all.length;i++){
  const a=performance.now()
  assert(restored.shake());times.push(performance.now()-a)
  assert(!ids.has(restored.pick.id));ids.add(restored.pick.id)
 }
 const ms=performance.now()-start
 const resumed=boot(current,fresh)
-for(let i=0;i<238;i++)assert(resumed.back())
+for(let i=0;i<times.length;i++)assert(resumed.back())
 assert.equal(resumed.pick.id,chosen)
-console.log(JSON.stringify({distinct:ids.size,draws:times.length,previous:238,elapsedMs:ms,meanDrawMs:ms/times.length,maxDrawMs:Math.max(...times)}))
+console.log(JSON.stringify({distinct:ids.size,draws:times.length,previous:times.length,elapsedMs:ms,meanDrawMs:ms/times.length,maxDrawMs:Math.max(...times)}))

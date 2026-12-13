@@ -46,7 +46,7 @@ test('all legacy URLs retained and each public target bound to reviewed story an
    }
   }
  }
- assert.equal(exact,47);assert.equal(sub,17);assert.equal(parts,49)
+ assert.equal(exact,83);assert.equal(sub,32);assert.equal(parts,86)
 })
 test('provider order and strength of fallback are visible',()=>{
  assert.equal(get(family)[0].provider,'peacock')
@@ -101,4 +101,27 @@ test('unknown custom record gets escaped US lookup, never a guessed destination'
  const r=d.resolve({id:'c-a-b-1-1',show:{title}},[{url:'https://www.peacocktv.com/watch-online/tv/bogus'}],['peacock'])
  assert.equal(r.length,1);assert.equal(r[0].verified,false);assert.equal(r[0].level,5)
  assert.equal(new URL(r[0].url).searchParams.get('q'),title)
+})
+
+test('All new reviewed public targets survive generation, allowlisting and route resolution',()=>{
+ const additions=db.all.filter(ep=>ep.show.collection)
+ assert.equal(additions.length,37)
+ for(const e of additions){
+  const urls=get(e.id).slice(0,-1).map(r=>r.url)
+  const rows=ledger.records.filter(r=>r.id===e.id&&r.status==='verified'&&!r.exclude)
+  assert(rows.length)
+  assert.deepEqual([...urls].sort(),rows.map(r=>r.url).sort(),e.id)
+  assert(e.format&&e.runtime&&e.hook)
+  if(e.show.id!=='glee'){
+   assert.equal(e.s,null);assert.equal(e.e,null)
+   assert(!/Season|Episode/.test(e.display))
+  }
+ }
+ for(const name of ['garfield','drummer-boy','santa-claus','frosty'])
+  assert.equal(get('christmas-classics-'+name)[0].provider,'paramount')
+ assert.equal(get('christmas-classics-charlie-brown')[0].provider,'appletvplus')
+ assert.equal(get('christmas-classics-claymation',['prime'])[0].preferred,false)
+ assert.equal(get('glee-2-10',['hulu'])[0].level,3)
+ assert.equal(get('doctor-who-2024',['disney'])[0].provider,'disney')
+ assert.equal(get('doctor-who-2010',['appletvplus'])[0].preferred,false)
 })

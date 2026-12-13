@@ -1,6 +1,6 @@
 {
   "checkedAt": "2026-12-12",
-  "scope": "Individual installments, in permanent lights v1 bit order. Minutes approximate the sourced cut. Original hooks and vibe labels are editorial. Kid-Friendly means a parent-guided pick, not an age certification.",
+  "scope": "Permanent append-only light order. First 49 positions also support the original shares. Approximate runtime for the cited cut. Original hooks and tags are editorial. Kid-Friendly is for parent-guided viewing.",
   "episodes": [
     {
       "id": "modern-family-1-10",
@@ -638,6 +638,1001 @@
       "source": "https://tv.apple.com/us/episode/mr-monk-and-the-miracle/umc.cmc.2aisaig1znv30ba95vuet603i?showId=umc.cmc.3ex33ik94lruzc3atqc4nb66d",
       "note": "TV-PG. Three friends seek answers while the captain experiences a change of faith.",
       "bit": 48
+    },
+    {
+      "id": "christmas-classics-charlie-brown",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "A Charlie Brown Christmas",
+      "year": 1965,
+      "s": null,
+      "e": null,
+      "runtime": 25,
+      "hook": "Charlie Brown needs a Christmas tree and a cast that can stop dancing long enough to rehearse.",
+      "vibes": [
+        "Classic",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Peanuts",
+        "Snoopy",
+        "Linus",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "modern-family-5-10",
+      "source": "https://www.justwatch.com/us/movie/a-charlie-brown-christmas",
+      "note": "The 25m Apple TV holiday special offers an Apple subscription. A temporary free viewing option was also visible. No permanent free access assumed.",
+      "bit": 49
+    },
+    {
+      "id": "christmas-classics-rudolph",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Rudolph the Red-Nosed Reindeer",
+      "year": 1964,
+      "s": null,
+      "e": null,
+      "runtime": 53,
+      "hook": "A reindeer with a glowing nose and an elf who wants to fix teeth find kindred spirits.",
+      "vibes": [
+        "Classic",
+        "Kid-Friendly"
+      ],
+      "format": "Stop-motion",
+      "tags": [
+        "Rankin Bass",
+        "Hermey",
+        "Burl Ives",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "the-nanny-3-14",
+      "source": "https://tv.apple.com/us/movie/rudolph-the-red-nosed-reindeer/umc.cmc.fv6sarqy2chcno2uu9nylgtq",
+      "note": "Apple labels this release 2016. Burl Ives, Larry Roemer and the 1964 Universal copyright identify the original stop-motion production. The US guide confirms a purchase route.",
+      "bit": 50,
+      "guide": "https://www.justwatch.com/us/movie/rudolph-the-red-nosed-reindeer"
+    },
+    {
+      "id": "christmas-classics-grinch",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "How the Grinch Stole Christmas!",
+      "year": 1966,
+      "s": null,
+      "e": null,
+      "runtime": 25,
+      "hook": "A grouch in a Santa suit sets out to steal Christmas, right down to Whoville’s last decoration.",
+      "vibes": [
+        "Classic",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Dr Seuss",
+        "Boris Karloff",
+        "Whoville",
+        "animation",
+        "animated"
+      ],
+      "plate": "the-nanny",
+      "prop": "monk-6-10",
+      "source": "https://www.justwatch.com/us/movie/how-the-grinch-stole-christmas-1966",
+      "note": "The original Chuck Jones cartoon with Boris Karloff. Peacock's exact TV-G page lists 25m. Apple lists 26m, 100% Tomatometer and the 1966 credits. The US guide lists Peacock Premium, Apple Store and physical releases.",
+      "bit": 51
+    },
+    {
+      "id": "christmas-classics-frosty",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Frosty the Snowman",
+      "year": 1969,
+      "s": null,
+      "e": null,
+      "runtime": 25,
+      "hook": "An old silk hat brings Frosty to life, and a furious magician wants it back.",
+      "vibes": [
+        "Classic",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Rankin Bass",
+        "snowman",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "the-office-7-11",
+      "source": "https://tv.apple.com/us/movie/frosty-the-snowman/umc.cmc.7jz3886hoknw0y27vralw48ay",
+      "note": "The original Jimmy Durante cartoon. Paramount+ confirms 1969, G and 25 minutes. The US guide lists Paramount+ plans. Apple lists the title but a sale was not confirmed.",
+      "bit": 52,
+      "guide": "https://www.justwatch.com/us/movie/rankin-bass-frosty-the-snowman"
+    },
+    {
+      "id": "christmas-classics-santa-claus",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Santa Claus Is Comin' to Town",
+      "year": 1970,
+      "s": null,
+      "e": null,
+      "runtime": 51,
+      "hook": "Young Kris Kringle has toys to deliver and a mayor determined to stop him.",
+      "vibes": [
+        "Classic",
+        "Kid-Friendly"
+      ],
+      "format": "Stop-motion",
+      "tags": [
+        "Rankin Bass",
+        "Kris Kringle",
+        "Santa Claus is coming to town",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "seinfeld-6-10",
+      "source": "https://tv.apple.com/us/movie/santa-claus-is-comin-to-town/umc.cmc.12cqb6eldlygfn6svgk9dmtr6",
+      "note": "Fred Astaire and Mickey Rooney. The Apple movie page and Paramount+ both list 51 minutes. A separate 49-minute Apple TV episode listing exists. US guide confirms Paramount+ plans.",
+      "bit": 53,
+      "guide": "https://www.justwatch.com/us/movie/santa-claus-is-comin-to-town"
+    },
+    {
+      "id": "christmas-classics-year-without-santa",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "The Year Without a Santa Claus",
+      "year": 1974,
+      "s": null,
+      "e": null,
+      "runtime": 50,
+      "hook": "Santa calls in sick, leaving his wife to referee Heat Miser and Snow Miser.",
+      "vibes": [
+        "Nostalgic",
+        "Kid-Friendly"
+      ],
+      "format": "Stop-motion",
+      "tags": [
+        "Rankin Bass",
+        "Heat Miser",
+        "Snow Miser",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "the-office-6-13",
+      "source": "https://tv.apple.com/us/movie/the-year-without-a-santa-claus/umc.cmc.yzbmqq31xcqf2rvfe7r9aee0",
+      "note": "The original 1974 stop-motion special with Shirley Booth and Mickey Rooney. US guide confirms a store option. AMC+ availability does not imply Apple TV+ coverage.",
+      "bit": 54,
+      "guide": "https://www.justwatch.com/us/movie/the-year-without-a-santa-claus"
+    },
+    {
+      "id": "christmas-classics-claymation",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "A Claymation Christmas Celebration",
+      "year": 1987,
+      "s": null,
+      "e": null,
+      "runtime": 24,
+      "hook": "Two dinosaurs host a Christmas concert with singing camels, skating penguins and the California Raisins.",
+      "vibes": [
+        "Nostalgic",
+        "Kid-Friendly"
+      ],
+      "format": "Claymation",
+      "tags": [
+        "Will Vinton",
+        "California Raisins",
+        "stop motion",
+        "animation",
+        "animated"
+      ],
+      "plate": "the-nanny",
+      "prop": "the-office-9-9",
+      "source": "https://www.justwatch.com/us/movie/will-vintons-claymation-christmas-celebration",
+      "note": "Will Vinton's Emmy-winning clay animation special. Prime Video lists Claymation Christmas Celebration, 1987, 24m, IMDb 8.0, rent or buy. US guide confirms both paid options and a G rating. Exclude from Prime subscription matches.",
+      "bit": 55
+    },
+    {
+      "id": "christmas-classics-garfield",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "A Garfield Christmas Special",
+      "year": 1987,
+      "s": null,
+      "e": null,
+      "runtime": 23,
+      "hook": "Garfield heads to the Arbuckle farm and finds a kindred spirit in Jon’s grandma.",
+      "vibes": [
+        "Warm",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Jim Davis",
+        "Odie",
+        "animation",
+        "animated"
+      ],
+      "plate": "seinfeld",
+      "prop": "raymond-6-12",
+      "source": "https://www.justwatch.com/us/movie/a-garfield-christmas-special",
+      "note": "Paramount+ lists the 1987 TV-G special as A Garfield Christmas, 23m. Apple uses the longer title and also lists 23m. US guide confirms Paramount+ and uses rounded 24m. No Apple purchase inferred.",
+      "bit": 56
+    },
+    {
+      "id": "christmas-classics-mickey",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Mickey's Christmas Carol",
+      "year": 1983,
+      "s": null,
+      "e": null,
+      "runtime": 26,
+      "hook": "Scrooge McDuck steps into Dickens’s countinghouse, with Mickey Mouse working for pennies as Bob Cratchit.",
+      "vibes": [
+        "Classic",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Disney",
+        "Scrooge McDuck",
+        "Mickey Mouse",
+        "animation",
+        "animated"
+      ],
+      "plate": "the-nanny",
+      "prop": "raymond-7-11",
+      "source": "https://www.disneyplus.com/browse/entity-fbac23ec-6c2e-43f5-9250-51e64745324d",
+      "note": "Disney+ lists 26m, G and tobacco depictions. Apple lists 25m. The US guide lists Disney+, DVD and Blu-ray. This is the 1983 theatrical short.",
+      "bit": 57,
+      "guideUrl": "https://www.justwatch.com/us/movie/mickeys-christmas-carol"
+    },
+    {
+      "id": "christmas-classics-emmet-otter",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Emmet Otter's Jug-Band Christmas",
+      "year": 1977,
+      "s": null,
+      "e": null,
+      "runtime": 49,
+      "hook": "Emmet and Ma secretly enter the same talent contest to buy each other Christmas presents.",
+      "vibes": [
+        "Warm",
+        "Kid-Friendly"
+      ],
+      "format": "Puppets",
+      "tags": [
+        "Jim Henson",
+        "Muppets"
+      ],
+      "plate": "custom",
+      "prop": "the-office-9-9",
+      "source": "https://www.primevideo.com/detail/0L45NDU494JDMTZDNPWKF2SOZB",
+      "note": "Prime lists 49m, TV-G and a Prime trial. The US guide lists Prime and DVD. Apple’s 2010 label is later than the original 1977 Canadian premiere confirmed at https://www.henson.com/jimsredbook/2013/01/1-1978/.",
+      "bit": 58,
+      "guideUrl": "https://www.justwatch.com/us/movie/emmet-otters-jug-band-christmas"
+    },
+    {
+      "id": "christmas-classics-snowman",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "The Snowman",
+      "year": 1982,
+      "s": null,
+      "e": null,
+      "runtime": 26,
+      "hook": "At midnight on Christmas Eve, a boy discovers his snowman has plans for the evening.",
+      "vibes": [
+        "Nostalgic",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Raymond Briggs",
+        "Walking in the Air",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "seinfeld-3-12",
+      "source": "https://tv.apple.com/us/movie/the-snowman/umc.cmc.6gg0dfkkdgp23gdbo7cbnktyv",
+      "note": "Apple lists Raymond Briggs’s 1982 animation at 26m. The US guide lists G, DVD, Blu-ray, Fandango free with ads and an Amazon add-on. No Apple TV+ or base Prime subscription confirmed. Prefer the JustWatch title page for viewing options.",
+      "bit": 59,
+      "guideUrl": "https://www.justwatch.com/us/movie/the-snowman"
+    },
+    {
+      "id": "christmas-classics-drummer-boy",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "The Little Drummer Boy",
+      "year": 1968,
+      "s": null,
+      "e": null,
+      "runtime": 25,
+      "hook": "An orphan with a drum crosses the desert toward a stable in Bethlehem.",
+      "vibes": [
+        "Classic",
+        "Warm"
+      ],
+      "format": "Stop-motion",
+      "tags": [
+        "Rankin Bass",
+        "Nativity",
+        "animation",
+        "animated"
+      ],
+      "plate": "raymond",
+      "prop": "coach-3-12",
+      "source": "https://tv.apple.com/us/movie/the-little-drummer-boy/umc.cmc.6q51lgfdad449td6j97wsgrs5",
+      "note": "Apple labels the release 2021. Greer Garson, the 1968 copyright and the Paramount+ listing establish the original production. US guide confirms Paramount+ plans. Includes a dark opening.",
+      "bit": 60,
+      "guide": "https://www.justwatch.com/us/movie/the-little-drummer-boy"
+    },
+    {
+      "id": "christmas-classics-twas-the-night",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "'Twas the Night Before Christmas",
+      "year": 1974,
+      "s": null,
+      "e": null,
+      "runtime": 24,
+      "hook": "A mouse writes one rude letter, and suddenly Santa skips an entire town.",
+      "vibes": [
+        "Nostalgic",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Rankin Bass",
+        "clock",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "modern-family-3-10",
+      "source": "https://tv.apple.com/us/movie/twas-the-night-before-christmas-deluxe-edition/umc.cmc.1y8pgfsqmqlt3ooyrkpmz3hll",
+      "note": "The 1974 Rankin/Bass animated mouse story, listed by Apple as Deluxe Edition. US guide confirms store options.",
+      "bit": 61,
+      "guide": "https://www.justwatch.com/us/movie/twas-the-night-before-christmas"
+    },
+    {
+      "id": "christmas-classics-magoo",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Mr. Magoo’s Christmas Carol",
+      "year": 1962,
+      "s": null,
+      "e": null,
+      "runtime": 52,
+      "hook": "Magoo takes the stage as Scrooge in a musical with three very unexpected visitors.",
+      "vibes": [
+        "Classic",
+        "Nostalgic"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Scrooge",
+        "Dickens",
+        "animation",
+        "animated"
+      ],
+      "plate": "the-nanny",
+      "prop": "the-west-wing-4-11",
+      "source": "https://www.justwatch.com/us/movie/mr-magoos-christmas-carol",
+      "note": "Peacock lists the original 1962 Jim Backus TV-G special, 52m. Apple's 2021 listing retains the 1962 copyright, cast and running time. US guide lists Peacock Premium, Apple Store, DVD and Blu-ray.",
+      "bit": 62
+    },
+    {
+      "id": "christmas-classics-charlie-brown-again",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "It’s Christmastime Again, Charlie Brown",
+      "year": 1992,
+      "s": null,
+      "e": null,
+      "runtime": 22,
+      "hook": "Charlie Brown scrambles for gift money while Sally worries about her big moment in the Christmas play.",
+      "vibes": [
+        "Nostalgic",
+        "Kid-Friendly"
+      ],
+      "format": "Cartoon",
+      "tags": [
+        "Peanuts",
+        "Snoopy",
+        "animation",
+        "animated"
+      ],
+      "plate": "modern-family",
+      "prop": "seinfeld-4-12",
+      "source": "https://www.justwatch.com/us/movie/its-christmastime-again-charlie-brown",
+      "note": "Apple TV offers the 1992 special with a subscription and lists 22m. The US guide confirms Apple TV and lists 23m. This later sequel is optional for a tightly rated shortlist.",
+      "bit": 63
+    },
+    {
+      "id": "christmas-classics-muppets-letters",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "A Muppets Christmas: Letters to Santa",
+      "year": 2008,
+      "s": null,
+      "e": null,
+      "runtime": 45,
+      "hook": "Gonzo forgets to mail three letters, so the Muppets set off to make the delivery themselves.",
+      "vibes": [
+        "Chaotic",
+        "Kid-Friendly"
+      ],
+      "format": "Puppets",
+      "tags": [
+        "Jim Henson",
+        "Kermit",
+        "Gonzo"
+      ],
+      "plate": "modern-family",
+      "prop": "raymond-6-12",
+      "source": "https://www.disneyplus.com/browse/entity-1b89aa5d-d2ab-4396-adcd-ba8c3e3776fd",
+      "note": "Disney+ and Apple list 45m. Disney rates this special G. The US guide lists Disney+ and DVD, with a shorter 43m runtime.",
+      "bit": 64,
+      "guideUrl": "https://www.justwatch.com/us/movie/a-muppets-christmas-letters-to-santa"
+    },
+    {
+      "id": "christmas-classics-prep-landing",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Prep & Landing",
+      "year": 2009,
+      "s": null,
+      "e": null,
+      "runtime": 23,
+      "hook": "After 227 years on the job, Wayne gets a rookie partner instead of a promotion.",
+      "vibes": [
+        "Chaotic",
+        "Kid-Friendly"
+      ],
+      "format": "CG animation",
+      "tags": [
+        "Disney",
+        "cartoon",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "the-nanny-3-12",
+      "source": "https://www.justwatch.com/us/movie/prep-and-landing",
+      "note": "Disney+ lists the original TV-G special as 23m. The US guide lists Disney+ and gives 30m. Use the provider runtime for the stream.",
+      "bit": 65
+    },
+    {
+      "id": "christmas-classics-naughty-nice",
+      "part": 1,
+      "showId": "christmas-classics",
+      "title": "Prep & Landing: Naughty vs. Nice",
+      "year": 2011,
+      "s": null,
+      "e": null,
+      "runtime": 23,
+      "hook": "A kid hacks North Pole technology, forcing Wayne to call in his brother from the Coal Bucket Brigade.",
+      "vibes": [
+        "Chaotic",
+        "Kid-Friendly"
+      ],
+      "format": "CG animation",
+      "tags": [
+        "Disney",
+        "cartoon",
+        "animation",
+        "animated"
+      ],
+      "plate": "custom",
+      "prop": "monk-6-10",
+      "source": "https://www.justwatch.com/us/movie/prep-and-landing-naughty-vs-nice",
+      "note": "Disney+ lists the 2011 TV-G sequel as 23m. The US guide lists Disney+ and DVD.",
+      "bit": 66
+    },
+    {
+      "id": "doctor-who-2005",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Christmas Invasion",
+      "year": 2005,
+      "s": null,
+      "e": null,
+      "runtime": 58,
+      "hook": "Rose comes home for Christmas just as the Sycorax put Earth on their wish list.",
+      "vibes": [
+        "Classic",
+        "Chaotic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "David Tennant"
+      ],
+      "plate": "modern-family",
+      "prop": "the-west-wing-5-9",
+      "source": "https://tv.apple.com/us/episode/the-christmas-invasion/umc.cmc.12psa732h3phqctu5yf8sx6fx?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this Christmas Day 2005 special under S1, E14. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-christmas-invasion . AMC+ announced US subscription rights including specials for the 2005–2022 run at https://www.amcglobalmedia.com/2026/05/14/doctor-who-lands-a-new-streaming-home-on-amc-beginning-june-11/ . Observed season links redirected to the generic home or a region warning. No confirmed AMC+ deep link.",
+      "bit": 67
+    },
+    {
+      "id": "doctor-who-2006",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Runaway Bride",
+      "year": 2006,
+      "s": null,
+      "e": null,
+      "runtime": 59,
+      "hook": "A furious bride materializes in the TARDIS, and she’s already late for her own wedding.",
+      "vibes": [
+        "Chaotic",
+        "Absurd"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "David Tennant"
+      ],
+      "plate": "the-nanny",
+      "prop": "coach-5-12",
+      "source": "https://tv.apple.com/us/episode/the-runaway-bride/umc.cmc.28rscmndx98wfr58zzbppulii?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this Christmas Day 2006 special under S2, E14. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-runaway-bride .",
+      "bit": 68
+    },
+    {
+      "id": "doctor-who-2007",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "Voyage of the Damned",
+      "year": 2007,
+      "s": null,
+      "e": null,
+      "runtime": 70,
+      "hook": "The Titanic crashes into the TARDIS on Christmas Eve, and the angels aboard are armed.",
+      "vibes": [
+        "Chaotic",
+        "Nostalgic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "David Tennant"
+      ],
+      "plate": "monk",
+      "prop": "seinfeld-8-10",
+      "source": "https://tv.apple.com/us/episode/voyage-of-the-damned/umc.cmc.3zmf2wracccptan65os47vwse?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this Christmas Day 2007 special under S3, E14. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/voyage-of-the-damned .",
+      "bit": 69
+    },
+    {
+      "id": "doctor-who-2008",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Next Doctor",
+      "year": 2008,
+      "s": null,
+      "e": null,
+      "runtime": 60,
+      "hook": "Cybermen prowl Victorian London on Christmas Eve, and a stranger claims to be the Doctor.",
+      "vibes": [
+        "Classic",
+        "Chaotic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "David Tennant"
+      ],
+      "plate": "monk",
+      "prop": "modern-family-3-10",
+      "source": "https://tv.apple.com/us/episode/the-next-doctor/umc.cmc.2fnu1mdsku1t0yq3piw5rv404?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this special under S4, E14. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-next-doctor .",
+      "bit": 70
+    },
+    {
+      "id": "doctor-who-2009",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The End of Time, Part One",
+      "year": 2009,
+      "s": null,
+      "e": null,
+      "runtime": 59,
+      "hook": "The Master returns on Christmas Eve, and the Doctor finds an unlikely ally in Wilf.",
+      "vibes": [
+        "Chaotic",
+        "Nostalgic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "David Tennant"
+      ],
+      "plate": "monk",
+      "prop": "the-west-wing-1-10",
+      "source": "https://tv.apple.com/us/episode/the-end-of-time-pt-1/umc.cmc.ym27mtd8wd1u0yxqm2g0gvla?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this special under S4, E103. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. The Christmas Day installment continues on New Year’s Day 2010 in Part Two, separately indexed at https://www.doctorwho.tv/stories/the-end-of-time-part-2 . Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-end-of-time-part-1 .",
+      "bit": 71,
+      "displayNote": "The story concludes in The End of Time, Part Two, the New Year’s special."
+    },
+    {
+      "id": "doctor-who-2010",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "A Christmas Carol",
+      "year": 2010,
+      "s": null,
+      "e": null,
+      "runtime": 60,
+      "hook": "A crashing spaceship gives the Doctor one Christmas Eve to change a miser’s heart.",
+      "vibes": [
+        "Classic",
+        "Warm"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Matt Smith"
+      ],
+      "plate": "custom",
+      "prop": "the-west-wing-6-9",
+      "source": "https://tv.apple.com/us/episode/a-christmas-carol/umc.cmc.2ldvwkpczxr40xvjsmkifzhjk?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this Christmas Day 2010 special under S5, E14. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/a-christmas-carol .",
+      "bit": 72
+    },
+    {
+      "id": "doctor-who-2011",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Doctor, the Widow and the Wardrobe",
+      "year": 2011,
+      "s": null,
+      "e": null,
+      "runtime": 58,
+      "hook": "A wartime Christmas in Dorset takes a fantastical turn when the caretaker brings a mysterious present.",
+      "vibes": [
+        "Warm",
+        "Nostalgic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Matt Smith"
+      ],
+      "plate": "the-nanny",
+      "prop": "coach-3-12",
+      "source": "https://tv.apple.com/us/episode/the-doctor-the-widow-and-the-wardrobe/umc.cmc.1cpum001nuprlwrn555o4iz41?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this special under S6, E14. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-doctor-the-widow-and-the-wardrobe .",
+      "bit": 73
+    },
+    {
+      "id": "doctor-who-2012",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Snowmen",
+      "year": 2012,
+      "s": null,
+      "e": null,
+      "runtime": 60,
+      "hook": "A Victorian governess needs the Doctor’s help when the Christmas Eve snow starts fighting back.",
+      "vibes": [
+        "Classic",
+        "Chaotic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Matt Smith"
+      ],
+      "plate": "the-nanny",
+      "prop": "the-office-7-11",
+      "source": "https://www.justwatch.com/us/movie/doctor-who-the-snowmen",
+      "note": "Apple TV US lists this special under S7, E6. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Approximate 60m full runtime from US JustWatch and https://www.imdb.com/title/tt2380513 . Apple displays 45m. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-snowmen .",
+      "bit": 74
+    },
+    {
+      "id": "doctor-who-2013",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Time of the Doctor",
+      "year": 2013,
+      "s": null,
+      "e": null,
+      "runtime": 60,
+      "hook": "Clara’s family Christmas dinner gets interrupted by a signal drawing the Doctor’s enemies to one planet.",
+      "vibes": [
+        "Nostalgic",
+        "Chaotic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Matt Smith"
+      ],
+      "plate": "modern-family",
+      "prop": "psych-2-10",
+      "source": "https://tv.apple.com/us/episode/the-time-of-the-doctor/umc.cmc.4tif1lrrdryfkooxe0tzlawo1?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this special under S7, E103. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-time-of-the-doctor .",
+      "bit": 75
+    },
+    {
+      "id": "doctor-who-2014",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "Last Christmas",
+      "year": 2014,
+      "s": null,
+      "e": null,
+      "runtime": 60,
+      "hook": "The Doctor and Clara need backup at an Arctic base, and Santa Claus answers the call.",
+      "vibes": [
+        "Absurd",
+        "Nostalgic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Peter Capaldi"
+      ],
+      "plate": "psych",
+      "prop": "seinfeld-6-10",
+      "source": "https://www.primevideo.com/detail/0MNKEGIB3SPGLR8XVMWQKQQRV2?tr=bv",
+      "note": "Apple TV US lists this Christmas Day 2014 special under S8, E13. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Approximate full runtime uses Prime Video’s 1h listing (regional notice, metadata only) and IMDb’s 61m at https://www.imdb.com/title/tt4050552 . Apple displays an anomalous 42m. Official special identity at https://www.doctorwho.tv/stories/last-christmas . AMC+ also lists 61m in cached season 8 metadata.",
+      "bit": 76
+    },
+    {
+      "id": "doctor-who-2015",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Husbands of River Song",
+      "year": 2015,
+      "s": null,
+      "e": null,
+      "runtime": 56,
+      "hook": "The Doctor dodges Christmas carols only to get swept into River Song’s latest intergalactic caper.",
+      "vibes": [
+        "Warm",
+        "Chaotic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Peter Capaldi"
+      ],
+      "plate": "monk",
+      "prop": "the-nanny-3-14",
+      "source": "https://tv.apple.com/us/episode/the-husbands-of-river-song/umc.cmc.2ezpqu8ph2miw0nrpj6002prq?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this Christmas Day 2015 special under S9, E13. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-husbands-of-river-song .",
+      "bit": 77
+    },
+    {
+      "id": "doctor-who-2016",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Return of Doctor Mysterio",
+      "year": 2016,
+      "s": null,
+      "e": null,
+      "runtime": 59,
+      "hook": "A masked superhero joins the Doctor to keep brain-swapping aliens out of New York this Christmas.",
+      "vibes": [
+        "Absurd",
+        "Chaotic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Peter Capaldi"
+      ],
+      "plate": "monk",
+      "prop": "the-west-wing-6-9",
+      "source": "https://tv.apple.com/us/episode/the-return-of-doctor-mysterio/umc.cmc.3lamn2y0aprnj8e5i9fwdsajw?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this special under S9, E14. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-return-of-doctor-mysterio .",
+      "bit": 78
+    },
+    {
+      "id": "doctor-who-2017",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "Twice Upon a Time",
+      "year": 2017,
+      "s": null,
+      "e": null,
+      "runtime": 59,
+      "hook": "Two Doctors meet in the snow, each determined to stay exactly who he is.",
+      "vibes": [
+        "Warm",
+        "Nostalgic"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Peter Capaldi"
+      ],
+      "plate": "the-nanny",
+      "prop": "the-office-6-13",
+      "source": "https://tv.apple.com/us/episode/twice-upon-a-time/umc.cmc.tixcw8qpumcqd5woeap96fdb?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq",
+      "note": "Apple TV US lists this special under S10, E13. This numbering belongs to Apple. Exact options page only, no subscription or playback claim. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/twice-upon-a-time .",
+      "bit": 79
+    },
+    {
+      "id": "doctor-who-2023",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "The Church on Ruby Road",
+      "year": 2023,
+      "s": null,
+      "e": null,
+      "runtime": 56,
+      "hook": "Ruby Sunday’s mysterious Christmas Eve beginnings lead her to the Doctor and a crew of baby-stealing goblins.",
+      "vibes": [
+        "Chaotic",
+        "Absurd"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Ncuti Gatwa"
+      ],
+      "plate": "custom",
+      "prop": "modern-family-10-10",
+      "source": "https://www.disneyplus.com/browse/entity-7b46f56b-68b4-4add-a604-71ccf8248866",
+      "note": "Disney+ lists this 56m special. US guide corroboration at https://www.justwatch.com/us/movie/doctor-who-the-church-on-ruby-road-2023 . No playback or account check. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/the-church-on-ruby-road .",
+      "bit": 80
+    },
+    {
+      "id": "doctor-who-2024",
+      "part": 1,
+      "showId": "doctor-who",
+      "title": "Joy to the World",
+      "year": 2024,
+      "s": null,
+      "e": null,
+      "runtime": 56,
+      "hook": "Joy opens a door to the Time Hotel and finds dinosaurs on her Christmas itinerary.",
+      "vibes": [
+        "Warm",
+        "Absurd"
+      ],
+      "format": "Christmas special",
+      "tags": [
+        "TARDIS",
+        "Dr Who",
+        "Ncuti Gatwa"
+      ],
+      "plate": "seinfeld",
+      "prop": "the-nanny-3-12",
+      "source": "https://www.disneyplus.com/browse/entity-d18f08d4-d7e3-489f-b117-b56ecdb44fbb",
+      "note": "Disney+ lists the exact 2024 Christmas special, 56m. US subscription corroborated by https://www.justwatch.com/us/movie/doctor-who-joy-to-the-world-2024 . No playback or account check. Christmas Day premiere and premise at https://www.doctorwho.tv/stories/Joy-to-the-World .",
+      "bit": 81
+    },
+    {
+      "id": "glee-2-10",
+      "part": 1,
+      "showId": "glee",
+      "title": "A Very Glee Christmas",
+      "year": 2010,
+      "s": 2,
+      "e": 10,
+      "runtime": 40,
+      "hook": "Sue rigs Secret Santa while Artie discovers Brittany still believes in the real thing.",
+      "vibes": [
+        "Warm",
+        "Chaotic"
+      ],
+      "format": "Musical",
+      "tags": [
+        "New Directions",
+        "McKinley"
+      ],
+      "plate": "the-nanny",
+      "prop": "the-office-3-10",
+      "source": "https://tv.apple.com/us/episode/a-very-glee-christmas/umc.cmc.5h33zgokrj84tn8j772a1vnc9?showId=umc.cmc.6w77kdw1rml5t946rdv9b9ym7",
+      "note": "Apple TV US lists S2 E10, 40 minutes and TV-14. Disney confirms all 121 episodes on Disney+ and Hulu. Both links are series pages. Apple is an episode options page, not Apple TV+ access.",
+      "bit": 82,
+      "subscriptionSource": "https://www.disneyplus.com/explore/articles/teen-dramas"
+    },
+    {
+      "id": "glee-3-9",
+      "part": 1,
+      "showId": "glee",
+      "title": "Extraordinary Merry Christmas",
+      "year": 2011,
+      "s": 3,
+      "e": 9,
+      "runtime": 41,
+      "hook": "Two Christmas gigs put New Directions in demand at exactly the wrong time.",
+      "vibes": [
+        "Warm",
+        "Nostalgic"
+      ],
+      "format": "Musical",
+      "tags": [
+        "New Directions",
+        "McKinley"
+      ],
+      "plate": "the-nanny",
+      "prop": "psych-5-14",
+      "source": "https://tv.apple.com/us/episode/extraordinary-merry-christmas/umc.cmc.4fsxk4nkudv6kgp5x3bgnjuos?showId=umc.cmc.6w77kdw1rml5t946rdv9b9ym7",
+      "note": "Apple TV US lists S3 E9, 41 minutes and TV-14. Disney confirms all 121 episodes on Disney+ and Hulu. Both links are series pages. Apple is an episode options page, not Apple TV+ access.",
+      "bit": 83,
+      "subscriptionSource": "https://www.disneyplus.com/explore/articles/teen-dramas"
+    },
+    {
+      "id": "glee-4-10",
+      "part": 1,
+      "showId": "glee",
+      "title": "Glee, Actually",
+      "year": 2012,
+      "s": 4,
+      "e": 10,
+      "runtime": 41,
+      "hook": "The kids get their own Love Actually as separate holiday stories start to overlap.",
+      "vibes": [
+        "Warm",
+        "Nostalgic"
+      ],
+      "format": "Musical",
+      "tags": [
+        "New Directions",
+        "McKinley"
+      ],
+      "plate": "the-nanny",
+      "prop": "the-west-wing-2-10",
+      "source": "https://tv.apple.com/us/episode/glee-actually/umc.cmc.xrht7b92hz66alcbshtmdiu2?showId=umc.cmc.6w77kdw1rml5t946rdv9b9ym7",
+      "note": "Apple TV US lists S4 E10, 41 minutes and TV-14. Disney confirms all 121 episodes on Disney+ and Hulu. Both links are series pages. Disney+ lists the Love Actually homage. Apple is an episode options page, not Apple TV+ access.",
+      "bit": 84,
+      "subscriptionSource": "https://www.disneyplus.com/explore/articles/teen-dramas"
+    },
+    {
+      "id": "glee-5-8",
+      "part": 1,
+      "showId": "glee",
+      "title": "Previously Unaired Christmas",
+      "year": 2013,
+      "s": 5,
+      "e": 8,
+      "runtime": 40,
+      "hook": "McKinley casts a living Nativity while Rachel, Kurt and Santana take jobs as mall elves.",
+      "vibes": [
+        "Chaotic",
+        "Absurd"
+      ],
+      "format": "Musical",
+      "tags": [
+        "New Directions",
+        "McKinley"
+      ],
+      "plate": "the-nanny",
+      "prop": "the-west-wing-5-9",
+      "source": "https://tv.apple.com/us/episode/previously-unaired-christmas/umc.cmc.7bx1z2bi9p9mupbqp03i7ln31?showId=umc.cmc.6w77kdw1rml5t946rdv9b9ym7",
+      "note": "Apple TV US lists S5 E8, 40 minutes and TV-14. Disney confirms all 121 episodes on Disney+ and Hulu. Both links are series pages. Apple is an episode options page, not Apple TV+ access.",
+      "bit": 85,
+      "subscriptionSource": "https://www.disneyplus.com/explore/articles/teen-dramas"
     }
   ]
 }

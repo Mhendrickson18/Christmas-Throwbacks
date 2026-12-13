@@ -2,7 +2,7 @@
 
 Open tonight’s pick or shake the snow globe for another episode. Use the labeled link to visit a provider, viewing guide or search. Confirm after the credits to light the tree and get the next pick. A return alone does not mark anything watched. Tap the speaker to start the jazz without changing your pick. A new browser starts muted. Use Music to mute, restart or open the song in a new tab. If the phone controls volume, use its side buttons. Browse shows opens the collection, progress lights, bingo and backup controls. Episode details include alternate links, narration and a picture to save or share. Streaming availability and subscriptions vary.
 
-[Season lights and filters](docs/playback/season.md) cover 49 installments across 47 picks. Tap the pool to limit shakes and the lights counter to review or share progress.
+[Season lights and filters](docs/playback/season.md) now cover 86 installments across 84 picks with the [Christmas Classics, Doctor Who and Glee expansion](docs/playback/classics.md). Tap the pool to limit shakes and the lights counter to review or share progress.
 
 Find searches the collection locally by episode, show, part and number. For another show, search online by name or include the premiere year in parentheses. Review the holiday matches before adding episodes. You can enter missing episodes manually. Search results use filtered and reformatted data from [TVmaze](https://www.tvmaze.com/api) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 

@@ -3,6 +3,9 @@ const fs=require('node:fs'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const {records}=JSON.parse(fs.readFileSync(path.join(root,'docs/playback/destinations.json'),'utf8'))
 const ids=new Map([['Prime Video','prime'],['Peacock','peacock'],['Apple TV','apple'],['Hulu','hulu'],['Netflix','netflix'],['Paramount+','paramount'],['The Roku Channel','roku'],['Roku guide','rokuGuide']])
+ids.set('Disney+','disney')
+ids.set('Apple TV+','appletvplus')
+ids.set('JustWatch title','guide')
 const pages=Object.create(null)
 for(const row of records){
  const {id,kind,url,checkedAt,territory,status,access}=row
@@ -18,3 +21,20 @@ const out=source.replace(/(\/\/ BEGIN REVIEWED PAGES\n)[\s\S]*?(\/\/ END REVIEWE
 if(process.argv.includes('--check')){
  if(source!==out)throw Error('Run node tools/pages.cjs, then node build.cjs')
 }else fs.writeFileSync(target,out)
+
+// Keep the browser copy small and the permanent light order explicit.
+const {episodes}=JSON.parse(fs.readFileSync(path.join(root,'docs/playback/episodes.json'),'utf8'))
+const seasonPath=path.join(root,'src/season.js')
+const season=fs.readFileSync(seasonPath,'utf8')
+const additions=episodes.slice(49).map(({id,showId,part,title,year,s,e,runtime,hook,vibes,format,tags,plate,prop,displayNote,bit},i)=>{
+ if(bit!==49+i||!showId||!id.startsWith(showId+'-')||!format||part!==1)throw Error('Invalid addition '+id)
+ for(const img of [plate,'props/'+prop]){
+  if(!fs.existsSync(path.join(root,'assets',img+'.webp')))throw Error('Missing art '+img)
+ }
+ return JSON.stringify({id,showId,part,title,year,s,e,runtime,hook,vibes,format,tags,plate,prop,displayNote})
+})
+const updated=season.replace(/\/\/ BEGIN CLASSICS[\s\S]*?\/\/ END CLASSICS/,()=>
+ '// BEGIN CLASSICS\nconst additions=[\n  '+additions.join(',\n  ')+'\n]\n// END CLASSICS')
+if(process.argv.includes('--check')){
+ if(updated!==season)throw Error('Run node tools/pages.cjs, then node build.cjs')
+}else fs.writeFileSync(seasonPath,updated)

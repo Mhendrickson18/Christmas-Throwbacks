@@ -21,11 +21,17 @@ def sweep(browser):
         db.mark("the-office-2-10",true)
         db.mark("the-office-7-11",true,1)
     }""")
-    assert page.evaluate("db.all.length") == 47
+    cards = page.evaluate("db.all.length")
+    assert cards > 47 and page.locator("#bulbs > *").count() == cards + 2
     for w, h in SIZES:
         page.set_viewport_size(dict(width=w,height=h))
         issues = page.evaluate("""()=>{
             const failures=[]
+            const strip=document.getElementById('bulbs')
+            const rows=new Set([...strip.children].map(el=>el.offsetTop))
+            const columns=Number(getComputedStyle(strip).getPropertyValue('--columns'))
+            if(!columns||rows.size!==Math.ceil(strip.children.length/columns))
+                failures.push(['unexpected light wrapping',rows.size,columns])
             for(const ep of db.all){
                 db.select(ep.id)
                 const root=document.documentElement
@@ -43,7 +49,7 @@ def sweep(browser):
         }""")
         assert not issues, (w, h, issues[:5])
     assert not errors, errors
-    print('PASS', len(SIZES), 'viewports × 47 cards, page fit, globe size and control hit tests')
+    print('PASS', len(SIZES), 'viewports ×', cards, 'cards, page fit, lights, globe size and control hit tests')
 
 
 if __name__ == '__main__':

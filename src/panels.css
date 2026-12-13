@@ -88,8 +88,8 @@ body:has(dialog[open]){overflow:hidden}
   .streamers{font-size:.84rem;gap:.22rem .7rem}
   #filterForm .streamers label{gap:.35em}
 }
-#sheet .string {display:grid;grid-template-columns:repeat(25,1fr);gap:0;margin:.6rem 0 1.2rem}
-#sheet .string>* {display:grid;place-items:center;min-height:0;width:auto;height:20px;background:none}
-#sheet .string>*:nth-child(n+26){position:relative;left:50%}
+#sheet .string {display:flex;flex-wrap:wrap;--columns:var(--half);margin:.6rem 0 1.2rem}
+#sheet .string>* {flex:1 0 calc((100% - 1px) / var(--columns));display:grid;place-items:center;min-height:0;min-width:0;height:20px}
+@media(max-width:534px){#sheet .string {--columns:var(--third)}}
 #sheet .string>*::before {content:'';height:6px;width:6px;border-radius:50%;background:#91785d}
 #sheet .string .lit::before {background:#fff3d2;box-shadow:0 0 6px 1px #ff9838}

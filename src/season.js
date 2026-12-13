@@ -1,4 +1,4 @@
-// Public lights v1. Bit positions are permanent, independent of shelf order,
+// Public lights. Bit positions are permanent, independent of shelf order,
 // enabled shows, favorites and custom collections. See docs/playback/episodes.json.
 (() => {
 'use strict'
@@ -53,9 +53,53 @@ const rows=[
   ["monk-6-10", 1, 40, "A rooftop Santa causes a traffic jam, and Monk takes it personally.", "Absurd", "Chaotic"],
   ["monk-7-9", 1, 40, "Monk takes a Christmas case while Stottlemeyer puts his faith in a monastery fountain.", "Warm"]
 ]
+// Append new installments here. Never reorder released entries.
+// BEGIN CLASSICS
+const additions=[
+  {"id":"christmas-classics-charlie-brown","showId":"christmas-classics","part":1,"title":"A Charlie Brown Christmas","year":1965,"s":null,"e":null,"runtime":25,"hook":"Charlie Brown needs a Christmas tree and a cast that can stop dancing long enough to rehearse.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Peanuts","Snoopy","Linus","animation","animated"],"plate":"custom","prop":"modern-family-5-10"},
+  {"id":"christmas-classics-rudolph","showId":"christmas-classics","part":1,"title":"Rudolph the Red-Nosed Reindeer","year":1964,"s":null,"e":null,"runtime":53,"hook":"A reindeer with a glowing nose and an elf who wants to fix teeth find kindred spirits.","vibes":["Classic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Hermey","Burl Ives","animation","animated"],"plate":"custom","prop":"the-nanny-3-14"},
+  {"id":"christmas-classics-grinch","showId":"christmas-classics","part":1,"title":"How the Grinch Stole Christmas!","year":1966,"s":null,"e":null,"runtime":25,"hook":"A grouch in a Santa suit sets out to steal Christmas, right down to Whoville’s last decoration.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Dr Seuss","Boris Karloff","Whoville","animation","animated"],"plate":"the-nanny","prop":"monk-6-10"},
+  {"id":"christmas-classics-frosty","showId":"christmas-classics","part":1,"title":"Frosty the Snowman","year":1969,"s":null,"e":null,"runtime":25,"hook":"An old silk hat brings Frosty to life, and a furious magician wants it back.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Rankin Bass","snowman","animation","animated"],"plate":"custom","prop":"the-office-7-11"},
+  {"id":"christmas-classics-santa-claus","showId":"christmas-classics","part":1,"title":"Santa Claus Is Comin' to Town","year":1970,"s":null,"e":null,"runtime":51,"hook":"Young Kris Kringle has toys to deliver and a mayor determined to stop him.","vibes":["Classic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Kris Kringle","Santa Claus is coming to town","animation","animated"],"plate":"custom","prop":"seinfeld-6-10"},
+  {"id":"christmas-classics-year-without-santa","showId":"christmas-classics","part":1,"title":"The Year Without a Santa Claus","year":1974,"s":null,"e":null,"runtime":50,"hook":"Santa calls in sick, leaving his wife to referee Heat Miser and Snow Miser.","vibes":["Nostalgic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Heat Miser","Snow Miser","animation","animated"],"plate":"custom","prop":"the-office-6-13"},
+  {"id":"christmas-classics-claymation","showId":"christmas-classics","part":1,"title":"A Claymation Christmas Celebration","year":1987,"s":null,"e":null,"runtime":24,"hook":"Two dinosaurs host a Christmas concert with singing camels, skating penguins and the California Raisins.","vibes":["Nostalgic","Kid-Friendly"],"format":"Claymation","tags":["Will Vinton","California Raisins","stop motion","animation","animated"],"plate":"the-nanny","prop":"the-office-9-9"},
+  {"id":"christmas-classics-garfield","showId":"christmas-classics","part":1,"title":"A Garfield Christmas Special","year":1987,"s":null,"e":null,"runtime":23,"hook":"Garfield heads to the Arbuckle farm and finds a kindred spirit in Jon’s grandma.","vibes":["Warm","Kid-Friendly"],"format":"Cartoon","tags":["Jim Davis","Odie","animation","animated"],"plate":"seinfeld","prop":"raymond-6-12"},
+  {"id":"christmas-classics-mickey","showId":"christmas-classics","part":1,"title":"Mickey's Christmas Carol","year":1983,"s":null,"e":null,"runtime":26,"hook":"Scrooge McDuck steps into Dickens’s countinghouse, with Mickey Mouse working for pennies as Bob Cratchit.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Disney","Scrooge McDuck","Mickey Mouse","animation","animated"],"plate":"the-nanny","prop":"raymond-7-11"},
+  {"id":"christmas-classics-emmet-otter","showId":"christmas-classics","part":1,"title":"Emmet Otter's Jug-Band Christmas","year":1977,"s":null,"e":null,"runtime":49,"hook":"Emmet and Ma secretly enter the same talent contest to buy each other Christmas presents.","vibes":["Warm","Kid-Friendly"],"format":"Puppets","tags":["Jim Henson","Muppets"],"plate":"custom","prop":"the-office-9-9"},
+  {"id":"christmas-classics-snowman","showId":"christmas-classics","part":1,"title":"The Snowman","year":1982,"s":null,"e":null,"runtime":26,"hook":"At midnight on Christmas Eve, a boy discovers his snowman has plans for the evening.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Raymond Briggs","Walking in the Air","animation","animated"],"plate":"custom","prop":"seinfeld-3-12"},
+  {"id":"christmas-classics-drummer-boy","showId":"christmas-classics","part":1,"title":"The Little Drummer Boy","year":1968,"s":null,"e":null,"runtime":25,"hook":"An orphan with a drum crosses the desert toward a stable in Bethlehem.","vibes":["Classic","Warm"],"format":"Stop-motion","tags":["Rankin Bass","Nativity","animation","animated"],"plate":"raymond","prop":"coach-3-12"},
+  {"id":"christmas-classics-twas-the-night","showId":"christmas-classics","part":1,"title":"'Twas the Night Before Christmas","year":1974,"s":null,"e":null,"runtime":24,"hook":"A mouse writes one rude letter, and suddenly Santa skips an entire town.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Rankin Bass","clock","animation","animated"],"plate":"custom","prop":"modern-family-3-10"},
+  {"id":"christmas-classics-magoo","showId":"christmas-classics","part":1,"title":"Mr. Magoo’s Christmas Carol","year":1962,"s":null,"e":null,"runtime":52,"hook":"Magoo takes the stage as Scrooge in a musical with three very unexpected visitors.","vibes":["Classic","Nostalgic"],"format":"Cartoon","tags":["Scrooge","Dickens","animation","animated"],"plate":"the-nanny","prop":"the-west-wing-4-11"},
+  {"id":"christmas-classics-charlie-brown-again","showId":"christmas-classics","part":1,"title":"It’s Christmastime Again, Charlie Brown","year":1992,"s":null,"e":null,"runtime":22,"hook":"Charlie Brown scrambles for gift money while Sally worries about her big moment in the Christmas play.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Peanuts","Snoopy","animation","animated"],"plate":"modern-family","prop":"seinfeld-4-12"},
+  {"id":"christmas-classics-muppets-letters","showId":"christmas-classics","part":1,"title":"A Muppets Christmas: Letters to Santa","year":2008,"s":null,"e":null,"runtime":45,"hook":"Gonzo forgets to mail three letters, so the Muppets set off to make the delivery themselves.","vibes":["Chaotic","Kid-Friendly"],"format":"Puppets","tags":["Jim Henson","Kermit","Gonzo"],"plate":"modern-family","prop":"raymond-6-12"},
+  {"id":"christmas-classics-prep-landing","showId":"christmas-classics","part":1,"title":"Prep & Landing","year":2009,"s":null,"e":null,"runtime":23,"hook":"After 227 years on the job, Wayne gets a rookie partner instead of a promotion.","vibes":["Chaotic","Kid-Friendly"],"format":"CG animation","tags":["Disney","cartoon","animation","animated"],"plate":"custom","prop":"the-nanny-3-12"},
+  {"id":"christmas-classics-naughty-nice","showId":"christmas-classics","part":1,"title":"Prep & Landing: Naughty vs. Nice","year":2011,"s":null,"e":null,"runtime":23,"hook":"A kid hacks North Pole technology, forcing Wayne to call in his brother from the Coal Bucket Brigade.","vibes":["Chaotic","Kid-Friendly"],"format":"CG animation","tags":["Disney","cartoon","animation","animated"],"plate":"custom","prop":"monk-6-10"},
+  {"id":"doctor-who-2005","showId":"doctor-who","part":1,"title":"The Christmas Invasion","year":2005,"s":null,"e":null,"runtime":58,"hook":"Rose comes home for Christmas just as the Sycorax put Earth on their wish list.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"modern-family","prop":"the-west-wing-5-9"},
+  {"id":"doctor-who-2006","showId":"doctor-who","part":1,"title":"The Runaway Bride","year":2006,"s":null,"e":null,"runtime":59,"hook":"A furious bride materializes in the TARDIS, and she’s already late for her own wedding.","vibes":["Chaotic","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"the-nanny","prop":"coach-5-12"},
+  {"id":"doctor-who-2007","showId":"doctor-who","part":1,"title":"Voyage of the Damned","year":2007,"s":null,"e":null,"runtime":70,"hook":"The Titanic crashes into the TARDIS on Christmas Eve, and the angels aboard are armed.","vibes":["Chaotic","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"monk","prop":"seinfeld-8-10"},
+  {"id":"doctor-who-2008","showId":"doctor-who","part":1,"title":"The Next Doctor","year":2008,"s":null,"e":null,"runtime":60,"hook":"Cybermen prowl Victorian London on Christmas Eve, and a stranger claims to be the Doctor.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"monk","prop":"modern-family-3-10"},
+  {"id":"doctor-who-2009","showId":"doctor-who","part":1,"title":"The End of Time, Part One","year":2009,"s":null,"e":null,"runtime":59,"hook":"The Master returns on Christmas Eve, and the Doctor finds an unlikely ally in Wilf.","vibes":["Chaotic","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"monk","prop":"the-west-wing-1-10","displayNote":"The story concludes in The End of Time, Part Two, the New Year’s special."},
+  {"id":"doctor-who-2010","showId":"doctor-who","part":1,"title":"A Christmas Carol","year":2010,"s":null,"e":null,"runtime":60,"hook":"A crashing spaceship gives the Doctor one Christmas Eve to change a miser’s heart.","vibes":["Classic","Warm"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"custom","prop":"the-west-wing-6-9"},
+  {"id":"doctor-who-2011","showId":"doctor-who","part":1,"title":"The Doctor, the Widow and the Wardrobe","year":2011,"s":null,"e":null,"runtime":58,"hook":"A wartime Christmas in Dorset takes a fantastical turn when the caretaker brings a mysterious present.","vibes":["Warm","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"the-nanny","prop":"coach-3-12"},
+  {"id":"doctor-who-2012","showId":"doctor-who","part":1,"title":"The Snowmen","year":2012,"s":null,"e":null,"runtime":60,"hook":"A Victorian governess needs the Doctor’s help when the Christmas Eve snow starts fighting back.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"the-nanny","prop":"the-office-7-11"},
+  {"id":"doctor-who-2013","showId":"doctor-who","part":1,"title":"The Time of the Doctor","year":2013,"s":null,"e":null,"runtime":60,"hook":"Clara’s family Christmas dinner gets interrupted by a signal drawing the Doctor’s enemies to one planet.","vibes":["Nostalgic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"modern-family","prop":"psych-2-10"},
+  {"id":"doctor-who-2014","showId":"doctor-who","part":1,"title":"Last Christmas","year":2014,"s":null,"e":null,"runtime":60,"hook":"The Doctor and Clara need backup at an Arctic base, and Santa Claus answers the call.","vibes":["Absurd","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"psych","prop":"seinfeld-6-10"},
+  {"id":"doctor-who-2015","showId":"doctor-who","part":1,"title":"The Husbands of River Song","year":2015,"s":null,"e":null,"runtime":56,"hook":"The Doctor dodges Christmas carols only to get swept into River Song’s latest intergalactic caper.","vibes":["Warm","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"monk","prop":"the-nanny-3-14"},
+  {"id":"doctor-who-2016","showId":"doctor-who","part":1,"title":"The Return of Doctor Mysterio","year":2016,"s":null,"e":null,"runtime":59,"hook":"A masked superhero joins the Doctor to keep brain-swapping aliens out of New York this Christmas.","vibes":["Absurd","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"monk","prop":"the-west-wing-6-9"},
+  {"id":"doctor-who-2017","showId":"doctor-who","part":1,"title":"Twice Upon a Time","year":2017,"s":null,"e":null,"runtime":59,"hook":"Two Doctors meet in the snow, each determined to stay exactly who he is.","vibes":["Warm","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"the-nanny","prop":"the-office-6-13"},
+  {"id":"doctor-who-2023","showId":"doctor-who","part":1,"title":"The Church on Ruby Road","year":2023,"s":null,"e":null,"runtime":56,"hook":"Ruby Sunday’s mysterious Christmas Eve beginnings lead her to the Doctor and a crew of baby-stealing goblins.","vibes":["Chaotic","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","Ncuti Gatwa"],"plate":"custom","prop":"modern-family-10-10"},
+  {"id":"doctor-who-2024","showId":"doctor-who","part":1,"title":"Joy to the World","year":2024,"s":null,"e":null,"runtime":56,"hook":"Joy opens a door to the Time Hotel and finds dinosaurs on her Christmas itinerary.","vibes":["Warm","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","Ncuti Gatwa"],"plate":"seinfeld","prop":"the-nanny-3-12"},
+  {"id":"glee-2-10","showId":"glee","part":1,"title":"A Very Glee Christmas","year":2010,"s":2,"e":10,"runtime":40,"hook":"Sue rigs Secret Santa while Artie discovers Brittany still believes in the real thing.","vibes":["Warm","Chaotic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"the-nanny","prop":"the-office-3-10"},
+  {"id":"glee-3-9","showId":"glee","part":1,"title":"Extraordinary Merry Christmas","year":2011,"s":3,"e":9,"runtime":41,"hook":"Two Christmas gigs put New Directions in demand at exactly the wrong time.","vibes":["Warm","Nostalgic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"the-nanny","prop":"psych-5-14"},
+  {"id":"glee-4-10","showId":"glee","part":1,"title":"Glee, Actually","year":2012,"s":4,"e":10,"runtime":41,"hook":"The kids get their own Love Actually as separate holiday stories start to overlap.","vibes":["Warm","Nostalgic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"the-nanny","prop":"the-west-wing-2-10"},
+  {"id":"glee-5-8","showId":"glee","part":1,"title":"Previously Unaired Christmas","year":2013,"s":5,"e":8,"runtime":40,"hook":"McKinley casts a living Nativity while Rachel, Kurt and Santana take jobs as mall elves.","vibes":["Chaotic","Absurd"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"the-nanny","prop":"the-west-wing-5-9"}
+]
+// END CLASSICS
 const parts=new Map()
-const lights=Object.freeze(rows.map(([id,part,runtime,hook,...vibes],bit)=>{
-  const entry=Object.freeze({id,part,runtime,hook,vibes:Object.freeze(vibes),bit})
+const originals=rows.map(([id,part,runtime,hook,...vibes])=>({id,part,runtime,hook,vibes}))
+const lights=Object.freeze([...originals,...additions].map((row,bit)=>{
+  const {id}=row
+  const entry=Object.freeze({...row,vibes:Object.freeze(row.vibes),tags:Object.freeze(row.tags||[]),bit})
   if(!parts.has(id))parts.set(id,[])
   parts.get(id).push(entry)
   return entry
@@ -63,25 +107,35 @@ const lights=Object.freeze(rows.map(([id,part,runtime,hook,...vibes],bit)=>{
 function decorate(ep){
   const entries=parts.get(ep.id)
   if(!entries||ep.show.custom)return ep
-  const {runtime,hook,vibes}=entries[0]
+  const {runtime,hook,vibes,tags}=entries[0]
   const installments=ep.parts.map((p,i)=>{
     const {runtime,hook,vibes}=entries[i]
     return Object.freeze({...p,runtime,hook,vibes})
   })
-  return Object.freeze({...ep,runtime,hook,vibes,parts:Object.freeze(installments)})
+  return Object.freeze({...ep,runtime,hook,vibes,tags,parts:Object.freeze(installments)})
 }
-function encode(bits){
-  const bytes=new Uint8Array(7)
-  for(const {bit} of lights)if(bits.has(bit))bytes[bit>>3]|=1<<(bit%8)
-  return btoa(String.fromCharCode(...bytes)).slice(0,10).replaceAll('+','-').replaceAll('/','_')
+// v1 covers the original 49 lights. v2 carries the number of positions
+// represented, so an older snapshot cannot clear later additions.
+function encode(bits,count=lights.length){
+  if(!Number.isInteger(count)||count<originals.length||count>lights.length)throw Error('Invalid light count')
+  const bytes=new Uint8Array(Math.ceil(count/8))
+  for(let bit=0;bit<count;bit++)if(bits.has(bit))bytes[bit>>3]|=1<<(bit%8)
+  const token=btoa(String.fromCharCode(...bytes)).replace(/=+$/,'').replaceAll('+','-').replaceAll('/','_')
+  return count===originals.length?token:'v2.'+count+'.'+token
 }
-function decode(token){
-  if(typeof token!=='string'||!/^[\w-]{10}$/.test(token))return null
-  const bytes=atob(token.replaceAll('-','+').replaceAll('_','/')+'==')
+function unpack(token){
+  if(typeof token!=='string')return null
+  const match=token.match(/^v2\.([1-9]\d*)\.([\w-]+)$/)
+  const count=match?Number(match[1]):originals.length
+  const body=match?match[2]:token
+  if(count<originals.length||count>lights.length||!/^[-\w]+$/.test(body)||
+     body.length!==Math.ceil(Math.ceil(count/8)*4/3))return null
+  const bytes=atob(body.replaceAll('-','+').replaceAll('_','/'))
   const bits=new Set()
-  for(const {bit} of lights)if(bytes.charCodeAt(bit>>3)&(1<<(bit%8)))bits.add(bit)
+  for(let bit=0;bit<count;bit++)if(bytes.charCodeAt(bit>>3)&(1<<(bit%8)))bits.add(bit)
   // Reject nonzero reserved bits and noncanonical trailing padding bits.
-  return encode(bits)===token?bits:null
+  return encode(bits,count)===token?{bits,count}:null
 }
-window.season=Object.freeze({lights,decorate,encode,decode})
+function decode(token){return unpack(token)?.bits??null}
+window.season=Object.freeze({lights,additions:Object.freeze(lights.slice(originals.length)),decorate,encode,decode,unpack})
 })()

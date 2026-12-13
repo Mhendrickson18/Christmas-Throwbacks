@@ -227,7 +227,13 @@ const legacy=[KCUSTOM,KOFF,KEY,KTONIGHT], backupKeys=[...legacy,KSND,KBINGO];
 const KFILTERS='xmas-episodes-filters-v1';
 const defaults=()=>({services:[],quick:false,kids:false,reruns:false});
 const keys=[...legacy,KSERVICES,KFAVORITES,KOFFERS,KFILTERS],allKeys=[...keys,KSND,KBINGO];
-const maxRows=SHOWS.reduce((n,s)=>n+s.eps.length,0)+MAXSHOWS*MAXEPS;
+// Keep legacy SHOWS separate. Older backups may already contain a custom
+// Doctor Who or Glee with different IDs, numbering and watched history.
+const shelves=[['christmas-classics','Christmas Classics'],['doctor-who','Doctor Who'],['glee','Glee']]
+  .map(([id,title])=>({id,title,bonus:[],collection:true,
+    eps:window.season.additions.filter(row=>row.showId===id)
+      .map(row=>[row.s,row.e,row.title,row.year,row.hook,'',row.displayNote,1,row])}));
+const maxRows=window.season.additions.length+SHOWS.reduce((n,s)=>n+s.eps.length,0)+MAXSHOWS*MAXEPS;
 const supported=id=>window.destinations.services.some(service=>service.id===id);
 const keyName=k=>k.slice(14,-3);
 const invalid=msg=>{throw Error(msg)};
@@ -271,11 +277,14 @@ function buildCatalog(custom,off){
   const extras=custom.map(c=>({id:c.id,title:c.title,motif:c.motif,hue:c.hue,custom:true,bonus:[],
     eps:c.eps.map(e=>[e.s,e.e,e.title,e.year,e.line,e.pair])}));
   const shows=[],all=[],byId=new Map();
-  for(const item of [...SHOWS,...extras]){
+  for(const item of [...SHOWS,...shelves,...extras]){
     const show={...item,off:off.has(item.id),count:0};
-    show.list=show.eps.map(([s,e,title,year=0,line='',pair='',note='',n=1])=>{
-      const id=show.id+'-'+s+'-'+e;
-      const ep=window.season.decorate(window.episodeIdentity.decorate({show,id,s,e,title,year,line,pair,note,n}));
+    show.list=show.eps.map(([s,e,title,year=0,line='',pair='',note='',n=1,entry])=>{
+      const id=entry?.id||show.id+'-'+s+'-'+e;
+      const identity=window.episodeIdentity.decorate({show,id,s,e,title,year,line,pair,note,n});
+      const ep=window.season.decorate(entry?{...identity,classification:'christmas',
+        plate:entry.plate,prop:entry.prop,format:entry.format,
+        display:e==null?entry.format+' · '+year:identity.display}:identity);
       byId.set(id,ep);
       show.count+=n;
       if(!show.off)all.push(ep);
@@ -285,7 +294,16 @@ function buildCatalog(custom,off){
     show.from=years.length?Math.min(...years):0; show.to=years.length?Math.max(...years):0;
     shows.push(show);
   }
-  return {shows,all,byId};
+  // Exact matches on a pre-existing family shelf stay independently editable.
+  // Deduplicate only the automatic draw, never merge or rewrite watched IDs.
+  const duplicates=new Map();
+  for(const ep of all)if(ep.show.custom&&ep.year){
+    const match=all.find(other=>other.show.collection&&norm(other.show.title)===norm(ep.show.title)&&
+      other.year===ep.year&&norm(other.title)===norm(ep.title)&&
+      (other.e==null||(ep.s===other.s&&ep.e===other.e)));
+    if(match)duplicates.set(ep.id,match.id);
+  }
+  return {shows,all,byId,duplicates};
 }
 function baseLinks(ep){
   const row=catalog.byId.get(ep?.id);
@@ -296,7 +314,7 @@ function baseLinks(ep){
   if(peacock?.startsWith('https://www.peacocktv.com/watch-online/tv/'))list.push({label:prefix+'Peacock',url:peacock});
   if(apple?.startsWith('https://tv.apple.com/us/episode/'))list.push({label:prefix+'Apple TV',url:apple});
   if(!list.length&&seriesPath)list.push({label:'View series on Apple TV',url:'https://tv.apple.com/us/show/'+seriesPath});
-  list.push({label:'Search JustWatch (US)',url:'https://www.justwatch.com/us/search?q='+encodeURIComponent(row.show.title)});
+  list.push({label:'Search JustWatch (US)',url:'https://www.justwatch.com/us/search?q='+encodeURIComponent(row.show.id==='christmas-classics'?row.title:row.show.title)});
   // Newly confirmed episode destination. Keep the original series fallback as well.
   if(row.id==='raymond-6-12')list.unshift({label:prefix+'Apple TV',url:'https://tv.apple.com/us/episode/seasons-greetings/umc.cmc.6w9uxxa2izw7f77edxhi339ry?showId=umc.cmc.6u71oc2i9xonb73wtftcd2lg6'});
   return list;
@@ -446,8 +464,10 @@ function nextPart(ep){
   return ep.n===2&&!watched.has(ep.id)&&partWatched(ep.id,1)?2:1;
 }
 function pool(filters=project(KFILTERS)){
+  const omitted=new Set(catalog.duplicates.keys());
+  if(!filters.reruns)for(const [local,builtin] of catalog.duplicates)if(watched.has(local))omitted.add(builtin);
   return catalog.all.filter(ep=>{
-    if(!filters.reruns&&watched.has(ep.id))return false;
+    if(omitted.has(ep.id)||(!filters.reruns&&watched.has(ep.id)))return false;
     const part=nextPart(ep),item=ep.parts[part-1]||ep;
     if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
     if(filters.kids&&!item.vibes?.includes('Kid-Friendly'))return false;
@@ -697,12 +717,13 @@ function idFor(title){
 // Modern_Family, Everybody_Loves_Raymond, The_Nanny, Coach_(TV_series),
 // Seinfeld, The_Office_(American_TV_series), The_West_Wing, Psych, Monk_(TV_series).
 const premieres=new Map([['modern-family',2009],['raymond',1996],['the-nanny',1993],['coach',1989],
-  ['seinfeld',1989],['the-office',2005],['the-west-wing',1999],['psych',2006],['monk',2002]]);
+  ['seinfeld',1989],['the-office',2005],['the-west-wing',1999],['psych',2006],['monk',2002],['doctor-who',2005],['glee',2009]]);
 function matchShow(title,year,episodes=[]){
   const split=s=>norm(s).match(/^(.*?)(?:\s*\((\d{4})\))?$/);
   const [,base,qualifier]=split(title);
   const wanted=+qualifier||year;
-  const exact=catalog.shows.find(sh=>norm(sh.title)===norm(title));
+  const exact=catalog.shows.find(sh=>sh.custom&&norm(sh.title)===norm(title))||
+    catalog.shows.find(sh=>norm(sh.title)===norm(title));
   if(exact&&(!wanted||premieres.get(exact.id)===wanted||qualifier))return exact;
   return catalog.shows.find(sh=>{
     const [,name,suffix]=split(sh.title),start=premieres.get(sh.id)||+suffix;
@@ -801,13 +822,14 @@ function lightBits(){
   for(const {bit,id,part} of window.season.lights)if(partWatched(id,part))bits.add(bit);
   return bits;
 }
-function applyLights(bits,mode,expected=revision){
-  if(!['merge','replace','clear'].includes(mode)||!(bits instanceof Set)||
-    [...bits].some(bit=>!integer(bit,0,48))||(mode==='clear'&&bits.size))return 'Invalid season lights.';
+function applyLights(bits,mode,expected=revision,scope=window.season.lights.length){
+  if(!integer(scope,49,window.season.lights.length)||!['merge','replace','clear'].includes(mode)||!(bits instanceof Set)||
+    [...bits].some(bit=>!integer(bit,0,scope-1))||(mode==='clear'&&bits.size))return 'Invalid season lights.';
   return transaction('lights',expected,()=>{
     const next=new Set(watched);
     const additions=mode==='merge'?new Set([...lightBits(),...bits]):bits;
     for(const {id,part,bit} of window.season.lights){
+      if(bit>=scope)continue;
       if(catalog.byId.get(id).n===1){
         if(additions.has(bit))next.add(id);else next.delete(id);
       }else{

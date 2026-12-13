@@ -107,17 +107,24 @@ function collectionMatches(value){
   if(!query&&!number&&!requested)return {shows,episodes};
   const numbered=row=>row.s===+number[1]&&row.e===+number[2];
   for(const show of window.db.shows){
-    if(year&&window.db.matchShow(show.title.replace(/\s*\(\d{4}\)$/,''),+year[1])?.id!==show.id)continue;
+    const runMatches=!year||window.db.matchShow(show.title.replace(/\s*\(\d{4}\)$/,''),+year[1])?.id===show.id;
     const series=fold(show.title);
-    if(!number&&!requested&&series.includes(query))shows.push(show);
+    if(runMatches&&!number&&!requested&&series.includes(query))shows.push(show);
     for(const ep of show.list){
+      if(!runMatches&&(!show.collection||ep.year!==+year[1]))continue;
       const aliases=ep.aliases||[],parts=ep.parts||[];
       const part=(number||requested)&&parts.find(p=>(!number||numbered(p))&&(!requested||p.part===+requested[1]));
-      if(requested&&!part&&!fold(ep.title).includes(fold(requested[0])))continue;
+      if(requested&&!part&&!fold(ep.title).includes(fold(requested[0]))&&
+         !fold(ep.title).endsWith(+requested[1]===1?'partone':'parttwo'))continue;
       if(number&&!part&&!numbered(ep.numbering||ep)&&!aliases.some(numbered))continue;
       const titles=[ep.title,...aliases.map(a=>a.title),...parts.map(p=>p.title)].filter(Boolean).map(fold);
+      if(show.collection){
+        titles.push(...[ep.format,...ep.tags,String(ep.year)].map(fold));
+        if(ep.kind==='special')titles.push('specials');
+        if(ep.format==='Cartoon'||ep.format==='CG animation')titles.push('cartoons');
+      }
       if(ep.classification==='festivus')titles.push('festivus');
-      if(!titles.some(title=>(series+title).includes(query)||words.every(w=>series.includes(w)||title.includes(w))))continue;
+      if(!titles.some(title=>(series+title).includes(query))&&!words.every(w=>series.includes(w)||titles.some(title=>title.includes(w))))continue;
       episodes.push({ep,part:part?.part,exact:titles.includes(query)});
     }
   }
@@ -128,7 +135,7 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
   host.innerHTML=`<section class="lookup">
     <form class="query" role="search">
       <label for="findTitle">Search your collection</label>
-      <input id="findTitle" name="title" type="search" maxlength="180" placeholder="Noël or The Office S2 E10" autocomplete="off" required>
+      <input id="findTitle" name="title" type="search" maxlength="180" placeholder="Rudolph, Doctor Who, The Office S2 E10" autocomplete="off" required>
       <div class="shelfmatch"></div>
       <div class="external">
         <button class="primary" type="submit">Search TVmaze</button>
@@ -169,7 +176,7 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
     summary.setAttribute('role','status');
     matches.append(summary);
     for(const sh of shows){
-      const b=button(sh.title,()=>added(sh.id),'known');
+      const b=button(sh.title+(sh.custom?' · Yours':''),()=>added(sh.id),'known');
       b.dataset.show=sh.id;matches.append(b);
     }
     for(const {ep,part} of expanded?episodes:episodes.slice(0,localLimit)){
@@ -178,7 +185,7 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
       a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
       a.dataset.episode=ep.id;a.dataset.part=String(link.part||part||1);
       const info=node('span','');
-      info.append(node('strong',ep.title),node('small',ep.show.title+' · '+(ep.display||ep.when)));
+      info.append(node('strong',ep.title),node('small',ep.show.title+(ep.show.custom?' · Yours':'')+' · '+(ep.display||ep.when)));
       const note=ep.aliases?.length||ep.classification==='festivus'?ep.displayNote:'';
       if(note)info.append(node('small',note));
       const label=ep.n===2&&!/part [12]/i.test(link.label)?'Part '+a.dataset.part+' · '+link.label:link.label;

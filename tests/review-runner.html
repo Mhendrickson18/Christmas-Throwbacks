@@ -159,7 +159,7 @@ async function run(){
     const initial=db.pick.id
     await doc().fonts?.ready
     check('Opening pick',initial==='the-office-2-10')
-    check('Collection',db.shows.length===9&&db.all.reduce((n,e)=>n+e.n,0)===49)
+    check('Collection',db.shows.length===12&&db.all.reduce((n,e)=>n+e.n,0)===86)
     for(let i=0;i<sizes.length;i++){
       resize(i);status('Measuring viewport');await wait(290)
       emit('Geometry',metrics())
@@ -201,7 +201,8 @@ async function run(){
     for(const [i,ep] of db.all.entries()){
       status('Checking episode '+(i+1)+' of '+db.all.length)
       db.select(ep.id);await wait(75)
-      if(!get('stream').href||!title('episode')||!win().details?.[ep.id])emit('REVIEW',ep.id,'missing link, title or detail')
+      await win().prepareDetail(ep)
+      if(!get('stream').href||!title('episode')||!(ep.prop||win().details?.[ep.id]?.label))emit('REVIEW',ep.id,'missing link, title or detail')
     }
     db.select(initial);await wait(600)
     if(win().makePicture){

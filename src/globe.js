@@ -136,7 +136,7 @@
   }
   function keyOf(ep) {
     if (!ep || ep.show.custom) return 'custom';
-    return ep.show.id;
+    return ep.plate || ep.show.id;
   }
   window.globePlate = keyOf;
   const src = key => window.asset('assets/'+key+'.webp');
@@ -249,7 +249,7 @@
       const { image, lamps } = world.plate;
       g.globalAlpha = alpha;
       if (!shared) g.drawImage(image,0,0,w,h);
-      if (world.ep && (!world.plate.generic || world.ep.show.custom) && window.drawDetail) {
+      if (world.ep && (!world.plate.generic || keyOf(world.ep)==='custom') && window.drawDetail) {
         g.save();
         g.globalAlpha=detailAlpha;
         try { window.drawDetail(g, world.ep,w,h,time); } finally { g.restore(); }
@@ -429,7 +429,7 @@
     document.addEventListener('visibilitychange',sync);
     window.addEventListener('pagehide',stop);
     window.addEventListener('online',()=>{
-      if (target && (!current?.plate || (current.plate.generic && !target.show.custom))) {
+      if (target && (!current?.plate || (current.plate.generic && keyOf(target)!=='custom'))) {
         const retry = target;
         target = null;
         set(retry);

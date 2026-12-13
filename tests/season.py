@@ -31,7 +31,10 @@ def run(browser, root):
     assert page.locator("h1").count()==1 and page.inner_text("h1")=="Christmas Throwbacks"
     assert page.inner_text("h2#episode")=="Christmas Party"
     assert page.inner_text("#meta")=="Season 2 · Episode 10 · 2005 · 21m"
-    assert page.locator("#bulbs > *").count()==49
+    total=page.evaluate("season.lights.length")
+    cards=page.evaluate("db.all.length")
+    assert total>49 and total==cards+2
+    assert page.locator("#bulbs > *").count()==total
     initial=page.get_attribute("#stream","href")
     page.keyboard.press("Space")
     assert page.get_attribute("#stream","href")!=initial
@@ -46,9 +49,9 @@ def run(browser, root):
     page.click('[data-do="close"]')
     page.wait_for_function("document.activeElement===stream")
     page.keyboard.press("w")
-    assert page.inner_text("#count")=="1 of 49 lights"
+    assert page.inner_text("#count")==f"1 of {total} lights"
     page.click("#undo")
-    assert page.inner_text("#count")=="0 of 49 lights"
+    assert page.inner_text("#count")==f"0 of {total} lights"
     print('PASS hierarchy, direct link, shortcuts, Find, reduced motion and Undo')
 
     page.click("#filters")
@@ -64,7 +67,7 @@ def run(browser, root):
         page.keyboard.press("w")
     assert "0 unwatched" in page.inner_text("#pool") and page.is_visible("#resetFilters")
     page.click("#resetFilters")
-    assert page.inner_text("#pool")=="Pool: 41 unwatched" and "Netflix" not in page.inner_text("#stream")
+    assert page.inner_text("#pool")==f"Pool: {cards-6} unwatched" and "Netflix" not in page.inner_text("#stream")
     page.click("#filters")
     page.check("input[name=kids]")
     page.check("input[value=netflix]")
@@ -84,7 +87,7 @@ def run(browser, root):
     page.click("#lights")
     assert page.locator(".seasonRows button").count()==6
     page.click('[data-do=unlit]')
-    assert page.locator(".seasonRows button").count()==43
+    assert page.locator(".seasonRows button").count()==total-6
     page.click('[data-do="light:29"]')
     assert page.get_attribute("#stream","data-part")=="2"
     page.click("#shake");page.reload();page.click("#previous")
@@ -92,17 +95,22 @@ def run(browser, root):
     page.keyboard.press("w")
     assert page.inner_text("#undo")=="Undo part 2"
     page.click("#undo")
-    assert page.inner_text("#count")=="6 of 49 lights"
+    assert page.inner_text("#count")==f"6 of {total} lights"
     page.keyboard.press("w")
-    assert page.inner_text("#count")=="7 of 49 lights"
+    assert page.inner_text("#count")==f"7 of {total} lights"
     print('PASS bulb hover, direct jump, Lit/Unlit, out-of-order multipart, Previous and Undo')
 
+    # Include the very last new special so an incomplete byte range would fail.
+    page.evaluate("db.mark(season.lights.at(-1).id,true)")
+    assert page.inner_text("#count")==f"8 of {total} lights"
+    page.locator("#bulbs > button").last.click()
+    assert page.evaluate("stream.dataset.episode===season.lights.at(-1).id")
     page.evaluate("""()=>{Object.defineProperty(navigator,'clipboard',
       {value:{writeText:async value=>{window.copied=value}}})}""")
     page.click("#lights");page.click('[data-do=sync]')
     link=page.evaluate("copied")
     query=parse_qs(urlsplit(link).query)
-    assert list(query)==["lights"] and len(query["lights"][0])==10
+    assert list(query)==["lights"] and query["lights"][0].startswith(f"v2.{total}.")
     assert not urlsplit(link).fragment
     bits=page.evaluate("[...db.lightBits()]")
     other=home(touch=True)
@@ -128,7 +136,10 @@ def run(browser, root):
     assert other.evaluate("[...db.lightBits()]")==bits
     other.reload()
     assert other.evaluate("db.partWatched('the-office-3-10',2)&&!db.partWatched('the-office-3-10',1)")
-    for suffix in ['?lights=bad', '?lights=AAAAAAAAAg','?lights=AAAAAAAAAA&lights=AAAAAAAAAA']:
+    token=query["lights"][0]
+    invalid=['bad','AAAAAAAAAg','AAAAAAAAAA&lights=AAAAAAAAAA',
+             token[:-1],token+'A',token.replace('v2.', 'v3.'),token+'&lights=AAAAAAAAAA']
+    for suffix in ['?lights='+value for value in invalid]:
         other.goto(root+suffix)
         other.wait_for_url(root)
         assert other.evaluate("[...db.lightBits()]")==bits and not other.is_visible("#sheet")
@@ -136,6 +147,19 @@ def run(browser, root):
     other.tap('[data-do="close"]')
     other.wait_for_url(root)
     assert other.evaluate("[...db.lightBits()]")==bits
+    # The v1 snapshot contains only the first original light. Neither
+    # replacing nor merging that snapshot should touch newer installments.
+    other.goto(root+'?lights=AQAAAAAAAA')
+    assert other.inner_text('#replaceLights')=='Replace · 2 lights'
+    other.tap('#mergeLights');other.wait_for_url(root)
+    assert other.evaluate("[...db.lightBits()]")==[0]+bits
+    other.goto(root+'?lights=AQAAAAAAAA')
+    other.tap('#replaceLights');other.wait_for_url(root)
+    other.reload()
+    assert other.evaluate("[...db.lightBits()]")==[0,total-1]
+    other.goto(link);other.tap('#replaceLights');other.wait_for_url(root)
+    assert other.evaluate("[...db.lightBits()]")==bits
+    print('PASS legacy 49-bit merge and replace retain later titles, full v2 replacement')
     other.tap("#lights");other.tap('[data-do=seasonReset]')
     other.tap('[data-do=progress]')
     assert other.evaluate("[...db.lightBits()]")==bits
@@ -158,6 +182,21 @@ def run(browser, root):
     assert other.evaluate("[...db.lightBits()]")==[0]+bits
     print('PASS cross-tab change during import and failed-write rollback')
     page.context.close();other.context.close()
+
+    full=home(touch=True)
+    for _ in range(total):
+        full.keyboard.press("w")
+    assert full.inner_text("#count")==f"{total} of {total} lights"
+    assert full.evaluate('db.pool().length===0')
+    assert full.locator("#bulbs button").count()==total
+    assert full.evaluate("""()=>[...document.querySelectorAll('#bulbs button')].every((button,i)=>{
+        const r=button.getBoundingClientRect(),row=season.lights[i]
+        if(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==button)return false
+        button.click()
+        return stream.dataset.episode===row.id && Number(stream.dataset.part)===row.part
+    })""")
+    full.context.close()
+    print('PASS full season via W, no unrequested reruns, all bulb targets and part jumps')
 
     motion=home(reduced=False)
     assert motion.evaluate("""()=>{

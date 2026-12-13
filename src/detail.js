@@ -6,7 +6,7 @@
   const patch = 'assets/props/office-empty.webp'
   const office = 'the-office'
   const gift = 'assets/props/coach-3-12.webp'
-  const prop = ep => ep?.show?.custom ? gift : window.details?.[ep?.id]?.asset
+  const prop = ep => ep?.show?.custom ? gift : ep?.prop ? 'assets/props/'+ep.prop+'.webp' : window.details?.[ep?.id]?.asset
 
   function load(path) {
     const cached = cache.get(path)
@@ -50,7 +50,7 @@
   window.drawDetail = (ctx, ep, w, h) => {
     const image = cache.get(prop(ep))?.image
     if (!image) return
-    const show = ep.show.custom ? 'custom' : ep.show.id
+    const show = ep.show.custom ? 'custom' : ep.plate || ep.show.id
     if (show === office) {
       const desk = cache.get(patch)?.image
       if (!desk) return

@@ -58,8 +58,8 @@ function tab(seed={},args={}){
 }
 check('Complete R3 episode identity, title, season, year, description, pairing, note, count and bonus parity',()=>{
   const {d,writes}=tab()
-  assert.equal(d.shows.length,9);assert.equal(d.all.length,rows.length)
-  assert.equal(d.all.reduce((n,e)=>n+e.n,0),49)
+  assert.equal(d.shows.length,12);assert.equal(d.all.length,rows.length+37)
+  assert.equal(d.all.reduce((n,e)=>n+e.n,0),86)
   assert.equal(d.pick.id,office);assert.equal(d.previous,null);same(writes.map(([k])=>k),[key('tonight'),key('offers')])
   for(const {s,row,id} of rows){
     const ep=d.all.find(x=>x.id===id)
@@ -71,7 +71,7 @@ check('Complete R3 episode identity, title, season, year, description, pairing, 
 })
 check('Exact R3 primary and alternate episode, series and JustWatch destinations',()=>{
   const {d}=tab()
-  for(const ep of d.all){
+  for(const ep of d.all.slice(0,rows.length)){
     const destinations=(base.streams[ep.id]||[]).slice().reverse()
     if(!destinations.length&&base.series[ep.show.id])destinations.push('https://tv.apple.com/us/show/'+base.series[ep.show.id])
     destinations.push('https://www.justwatch.com/us/search?q='+encodeURIComponent(ep.show.title))
@@ -138,9 +138,9 @@ check('Custom addition, casefolded append, duplicate and range rejection, actual
   assert(b.d.add({title,eps:[z]}));assert(b.d.add({title,eps:[{...z,e:61}]}))
   assert(b.d.add({title:'The Office',eps:[z]}))
   const c=tab({custom:b.read('custom')})
-  assert.equal(c.d.shows.length,10);same(c.d.shows.at(-1).list.map(e=>e.e),[2,10])
+  assert.equal(c.d.shows.length,13);same(c.d.shows.at(-1).list.map(e=>e.e),[2,10])
   assert.equal(c.d.all.at(-1).year,0)
-  for(const s of c.d.shows.slice(0,9))c.d.enable(s.id,false)
+  for(const s of c.d.shows.filter(s=>!s.custom))c.d.enable(s.id,false)
   c.d.shake();assert(c.d.pick.show.custom)
   c.d.mark(c.d.pick.id,true);assert.equal(c.d.remove(c.d.pick.show.id),'')
   assert.equal(c.d.all.length,0);same(c.read('watched'),[]);assert.equal(c.read('tonight'),null)
@@ -167,7 +167,7 @@ check('Custom removal rejected when a newer record arrives after confirmation be
   const b=tab()
   b.d.add({title:'Winter',eps:[{s:1,e:1,title:'New'}]})
   const rev=b.d.revision
-  b.put('watched',[first]);assert(b.d.remove('c-winter',rev));assert.equal(b.d.shows.length,10)
+  b.put('watched',[first]);assert(b.d.remove('c-winter',rev));assert.equal(b.d.shows.length,13)
 })
 check('Custom removal rolls back pick and watch writes after partial failure',()=>{
   const b=tab()
@@ -186,7 +186,7 @@ check('Every active subset draw prefers unseen within unoffered options and keep
   let seed=7
   b.w.Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   for(let i=0;i<1000;i++){
-    if(i%20===0){const s=b.d.shows[(i/20)%9];b.d.enable(s.id,s.off)}
+    if(i%20===0){const s=b.d.shows[(i/20)%b.d.shows.length];b.d.enable(s.id,s.off)}
     const old=b.d.pick?.id,pool=b.d.all.filter(e=>e.id!==old&&!b.d.watched(e.id))
     const seen=new Set(b.read('offers')?.ids),remaining=pool.filter(e=>!seen.has(e.id))
     const candidates=remaining.length?remaining:pool
@@ -199,7 +199,7 @@ check('Every active subset draw prefers unseen within unoffered options and keep
   }
 })
 const result={kind:'Simulated Node VM storage and state checks, no browser rendering or live navigation',node:process.version,
-  builtInRows:rows.length,activeLights:rows.reduce((n,r)=>n+(r.row[7]||1),0),checked:reports.length,passed:reports.filter(r=>r.pass).length,reports}
+  builtInRows:tab().d.all.length,activeLights:tab().w.season.lights.length,checked:reports.length,passed:reports.filter(r=>r.pass).length,reports}
 fs.writeFileSync(path.join(root,'proof/review-regression.json'),JSON.stringify(result,null,2)+'\n')
 console.log('Independent state checks:',result.passed+'/'+result.checked)
 if(result.passed!==result.checked)process.exitCode=1

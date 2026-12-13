@@ -232,10 +232,14 @@ button:disabled { cursor: default }
 #ambient { margin-left: -.5em }
 #bulbs {
   grid-column: 1 / -1; width: 100%; position: relative;
-  display: grid; grid-template-columns: repeat(49,minmax(0,1fr));
-  background: linear-gradient(#bd95685e,#bd95685e) center / calc(100% - 2%) 1px no-repeat;
+  --columns: var(--bulbs);
+  display: flex; flex-wrap: wrap;
 }
 #bulbs > * {
+  /* Allow a fractional pixel per track for rounding, then spread the
+     remainder and any short final row evenly along the string. */
+  flex: 1 0 calc((100% - 1px) / var(--columns));
+  background: linear-gradient(#bd95685e,#bd95685e) center / 100% 1px no-repeat;
   min-width: 0; min-height: 0; height: max(26px,1.65vw);
   display: grid; place-items: center;
 }
@@ -323,12 +327,8 @@ button:disabled { cursor: default }
   .ambient .scene::before { display: none }
 }
 @media (max-width: 690px), (max-aspect-ratio: 11/10) and (min-height: 541px) {
-  #bulbs {
-    grid-template-columns: repeat(25,minmax(0,1fr));
-    background: linear-gradient(transparent calc(50% - .5px),#bd95685e 0 calc(50% + .5px),transparent 0) center / 96% 50% repeat-y;
-  }
+  #bulbs { --columns: var(--half) }
   #bulbs > * { height: 18px }
-  #bulbs > :nth-child(n+26) { position: relative; left: 50% }
   #bulbs > *::after { width: 5.5px }
   .hearth { column-gap: .45rem }
   #filters { gap: .42em }
@@ -339,6 +339,10 @@ button:disabled { cursor: default }
 }
 @media (max-width: 635px) {
   .wordmark { max-width: 5.1em }
+}
+@media (max-width: 534px) {
+  #bulbs { --columns: var(--third) }
+  #bulbs > * { height: 15px }
 }
 @media (max-width: 384px) {
   .mast nav { gap: .26em }
@@ -362,7 +366,7 @@ button:disabled { cursor: default }
   #vibes { margin-top: .25em }
   .screening { margin-top: .48em }
   .picks { margin: 0 }
-  #bulbs > * { height: 15px }
+  #bulbs > * { height: 11px }
   .hearth { padding-top: 0 }
 }
 /* Landscape phones use the two-column composition. */
@@ -487,9 +491,9 @@ body:has(dialog[open]){overflow:hidden}
   .streamers{font-size:.84rem;gap:.22rem .7rem}
   #filterForm .streamers label{gap:.35em}
 }
-#sheet .string {display:grid;grid-template-columns:repeat(25,1fr);gap:0;margin:.6rem 0 1.2rem}
-#sheet .string>* {display:grid;place-items:center;min-height:0;width:auto;height:20px;background:none}
-#sheet .string>*:nth-child(n+26){position:relative;left:50%}
+#sheet .string {display:flex;flex-wrap:wrap;--columns:var(--half);margin:.6rem 0 1.2rem}
+#sheet .string>* {flex:1 0 calc((100% - 1px) / var(--columns));display:grid;place-items:center;min-height:0;min-width:0;height:20px}
+@media(max-width:534px){#sheet .string {--columns:var(--third)}}
 #sheet .string>*::before {content:'';height:6px;width:6px;border-radius:50%;background:#91785d}
 #sheet .string .lit::before {background:#fff3d2;box-shadow:0 0 6px 1px #ff9838}
 
@@ -612,7 +616,7 @@ body:has(dialog[open]){overflow:hidden}
     </button>
     <button id="undo" type="button" hidden>Undo watched</button>
     <button id="lights" type="button" aria-haspopup="dialog" title="Season progress">
-      <span id="count" aria-live="polite" aria-atomic="true">0 of 49 lights</span>
+      <span id="count" aria-live="polite" aria-atomic="true">Season progress</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>
   </footer>
@@ -743,12 +747,15 @@ const services = [
 const names = Object.fromEntries(services.map(s=>[s.id,s.name]))
 const starts = {
   prime:'https://www.primevideo.com/detail/',
-  peacock:'https://www.peacocktv.com/watch-online/tv/',
-  apple:'https://tv.apple.com/us/', paramount:'https://www.paramountplus.com/shows/',
+  peacock:['https://www.peacocktv.com/watch-online/tv/','https://www.peacocktv.com/watch-online/movies/'],
+  disney:'https://www.disneyplus.com/browse/entity-',
+  appletvplus:'https://tv.apple.com/us/movie/',
+  guide:'https://www.justwatch.com/us/movie/',
+  apple:'https://tv.apple.com/us/', paramount:['https://www.paramountplus.com/shows/','https://www.paramountplus.com/movies/video/'],
   roku:'https://app.roku.com/details/', rokuGuide:'https://www.roku.com/whats-on/',
   hulu:'https://www.hulu.com/', netflix:'https://www.netflix.com/title/'
 }
-const levels={episode:1,season:2,collection:2,series:3,providerSearch:4}
+const levels={episode:1,season:2,collection:2,series:3,guide:5,providerSearch:4}
 // BEGIN REVIEWED PAGES
 const pages={
   "modern-family-1-10":[{"id":"modern-family-1-10","provider":"peacock","part":1,"kind":"episode","url":"https://www.peacocktv.com/watch-online/tv/modern-family/6158438733133910112/seasons/1/episodes/undeck-the-halls-episode-10/cb1bb7ae-0e94-35f5-97f7-3fb3dfbd15c5","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"},{"id":"modern-family-1-10","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/undeck-the-halls/umc.cmc.5ujw3rsbxag6eguvrs4r912l4?showId=umc.cmc.cmw0vccgg7hpwfa3wgvvu5q0","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"modern-family-1-10","provider":"hulu","part":1,"kind":"collection","url":"https://www.hulu.com/hub/modern_family_holiday_episodes/collections/7496","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
@@ -797,15 +804,53 @@ const pages={
   "monk-4-9":[{"id":"monk-4-9","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/mr-monk-and-the-secret-santa/umc.cmc.5rw1uig9ulu371j8yzocxm8ne?showId=umc.cmc.3ex33ik94lruzc3atqc4nb66d","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"monk-4-9","provider":"roku","part":1,"kind":"episode","url":"https://app.roku.com/details/6ebc8076b4005b04872c5e2f0d6096de","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-4-9","provider":"roku","part":1,"kind":"series","url":"https://app.roku.com/details/55081a05fc515bafbaf8032d26339e24/monk","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-4-9","provider":"prime","part":1,"kind":"season","url":"https://www.primevideo.com/detail/0LL7BR2ZZGS17Y072A5X7R6FV2","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
   "monk-5-9":[{"id":"monk-5-9","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/mr-monk-meets-his-dad/umc.cmc.3q88u4c61t6at24434yq26145?showId=umc.cmc.3ex33ik94lruzc3atqc4nb66d","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"monk-5-9","provider":"roku","part":1,"kind":"episode","url":"https://app.roku.com/details/d8963b96d6b45b1fac87e5ab4382f8e3","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-5-9","provider":"roku","part":1,"kind":"series","url":"https://app.roku.com/details/55081a05fc515bafbaf8032d26339e24/monk","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-5-9","provider":"prime","part":1,"kind":"season","url":"https://www.primevideo.com/detail/0MJAY4HHCEUW6E4MAJGJ5FD9OD","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
   "monk-6-10":[{"id":"monk-6-10","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/mr-monk-and-the-man-who-shot-santa/umc.cmc.27ik1clj4dm75jl0uvnpvg8ib?showId=umc.cmc.3ex33ik94lruzc3atqc4nb66d","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"monk-6-10","provider":"roku","part":1,"kind":"series","url":"https://app.roku.com/details/55081a05fc515bafbaf8032d26339e24/monk","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-6-10","provider":"prime","part":1,"kind":"season","url":"https://www.primevideo.com/detail/0OJRN5JJU911NDGQZ9WJPMXIU6","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
-  "monk-7-9":[{"id":"monk-7-9","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/mr-monk-and-the-miracle/umc.cmc.2aisaig1znv30ba95vuet603i?showId=umc.cmc.3ex33ik94lruzc3atqc4nb66d","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"monk-7-9","provider":"roku","part":1,"kind":"episode","url":"https://app.roku.com/details/c1692fc10b165b3c9ad693e7f0ad8395","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-7-9","provider":"roku","part":1,"kind":"series","url":"https://app.roku.com/details/55081a05fc515bafbaf8032d26339e24/monk","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-7-9","provider":"prime","part":1,"kind":"season","url":"https://www.primevideo.com/detail/0L8EYV0X1RU0XF96GWCZI3K13X","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}]
+  "monk-7-9":[{"id":"monk-7-9","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/mr-monk-and-the-miracle/umc.cmc.2aisaig1znv30ba95vuet603i?showId=umc.cmc.3ex33ik94lruzc3atqc4nb66d","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"monk-7-9","provider":"roku","part":1,"kind":"episode","url":"https://app.roku.com/details/c1692fc10b165b3c9ad693e7f0ad8395","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-7-9","provider":"roku","part":1,"kind":"series","url":"https://app.roku.com/details/55081a05fc515bafbaf8032d26339e24/monk","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"ad-supported"},{"id":"monk-7-9","provider":"prime","part":1,"kind":"season","url":"https://www.primevideo.com/detail/0L8EYV0X1RU0XF96GWCZI3K13X","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-charlie-brown":[{"id":"christmas-classics-charlie-brown","provider":"appletvplus","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/a-charlie-brown-christmas/umc.cmc.mbxalimrwrtq72wj4h601pyf","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-rudolph":[{"id":"christmas-classics-rudolph","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/rudolph-the-red-nosed-reindeer/umc.cmc.fv6sarqy2chcno2uu9nylgtq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "christmas-classics-grinch":[{"id":"christmas-classics-grinch","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/how-the-grinch-stole-christmas/umc.cmc.2zt04kuteswci6iwvpp3m75eu","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"christmas-classics-grinch","provider":"peacock","part":1,"kind":"episode","url":"https://www.peacocktv.com/watch-online/movies/how-the-grinch-stole-christmas/2d5a8a3f-4698-319b-9c10-3a6c5424d922","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-frosty":[{"id":"christmas-classics-frosty","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/frosty-the-snowman/umc.cmc.7jz3886hoknw0y27vralw48ay","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"christmas-classics-frosty","provider":"paramount","part":1,"kind":"episode","url":"https://www.paramountplus.com/movies/video/ALVE01M2GMYD3EERWV1WVYGG7F1GCB/","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-santa-claus":[{"id":"christmas-classics-santa-claus","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/santa-claus-is-comin-to-town/umc.cmc.12cqb6eldlygfn6svgk9dmtr6","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"christmas-classics-santa-claus","provider":"paramount","part":1,"kind":"episode","url":"https://www.paramountplus.com/movies/video/ALVE01M2HGS0M2ED2SW21Z0ZK8VRQ8/","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-year-without-santa":[{"id":"christmas-classics-year-without-santa","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/the-year-without-a-santa-claus/umc.cmc.yzbmqq31xcqf2rvfe7r9aee0","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "christmas-classics-claymation":[{"id":"christmas-classics-claymation","provider":"prime","part":1,"kind":"episode","url":"https://www.primevideo.com/detail/0LBKMA5FSW2E18JBJ6EM6GR08A","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"rental"}],
+  "christmas-classics-garfield":[{"id":"christmas-classics-garfield","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/a-garfield-christmas-special/umc.cmc.5fwgkmx8y8wetlz7fh39v7anc","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"directory"},{"id":"christmas-classics-garfield","provider":"paramount","part":1,"kind":"episode","url":"https://www.paramountplus.com/movies/video/ALVE01KTT5429ZE08RT5BDXACMRFBG/","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-mickey":[{"id":"christmas-classics-mickey","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/mickeys-christmas-carol/umc.cmc.iypxtousnk4m6yqh8nj1e43m","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"christmas-classics-mickey","provider":"disney","part":1,"kind":"episode","url":"https://www.disneyplus.com/browse/entity-fbac23ec-6c2e-43f5-9250-51e64745324d","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-emmet-otter":[{"id":"christmas-classics-emmet-otter","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/emmet-otters-jug-band-christmas/umc.cmc.4s84c768mfuy5sawtxd5lugvg","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"christmas-classics-emmet-otter","provider":"prime","part":1,"kind":"episode","url":"https://www.primevideo.com/detail/0L45NDU494JDMTZDNPWKF2SOZB","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-snowman":[{"id":"christmas-classics-snowman","provider":"guide","part":1,"kind":"guide","url":"https://www.justwatch.com/us/movie/the-snowman","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"directory"}],
+  "christmas-classics-drummer-boy":[{"id":"christmas-classics-drummer-boy","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/the-little-drummer-boy/umc.cmc.6q51lgfdad449td6j97wsgrs5","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"christmas-classics-drummer-boy","provider":"paramount","part":1,"kind":"episode","url":"https://www.paramountplus.com/movies/video/ALVE01M2HGG4W2EY3AXVD16EVV3TDB/","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-twas-the-night":[{"id":"christmas-classics-twas-the-night","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/twas-the-night-before-christmas-deluxe-edition/umc.cmc.1y8pgfsqmqlt3ooyrkpmz3hll","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "christmas-classics-magoo":[{"id":"christmas-classics-magoo","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/mr-magoos-christmas-carol/umc.cmc.14xx83l1lns0mwoah79sy7wko","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"christmas-classics-magoo","provider":"peacock","part":1,"kind":"episode","url":"https://www.peacocktv.com/watch-online/movies/mr.-magoos-christmas-carol/0f9f5749-69aa-31b8-9e94-348afe006c4c","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-charlie-brown-again":[{"id":"christmas-classics-charlie-brown-again","provider":"appletvplus","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/its-christmastime-again-charlie-brown/umc.cmc.4k47h7cte42k5kzw8ltnks1f7","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-muppets-letters":[{"id":"christmas-classics-muppets-letters","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/movie/a-muppets-christmas-letters-to-santa/umc.cmc.4jtvmmta5t25z89ft40w93ij4","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"christmas-classics-muppets-letters","provider":"disney","part":1,"kind":"episode","url":"https://www.disneyplus.com/browse/entity-1b89aa5d-d2ab-4396-adcd-ba8c3e3776fd","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-prep-landing":[{"id":"christmas-classics-prep-landing","provider":"disney","part":1,"kind":"episode","url":"https://www.disneyplus.com/browse/entity-ad49591e-76cc-4684-af9a-456e96c372f8","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "christmas-classics-naughty-nice":[{"id":"christmas-classics-naughty-nice","provider":"disney","part":1,"kind":"episode","url":"https://www.disneyplus.com/browse/entity-a71ba3cb-545b-4ece-8d34-75617136522a","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "doctor-who-2005":[{"id":"doctor-who-2005","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-christmas-invasion/umc.cmc.12psa732h3phqctu5yf8sx6fx?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2006":[{"id":"doctor-who-2006","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-runaway-bride/umc.cmc.28rscmndx98wfr58zzbppulii?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2007":[{"id":"doctor-who-2007","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/voyage-of-the-damned/umc.cmc.3zmf2wracccptan65os47vwse?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2008":[{"id":"doctor-who-2008","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-next-doctor/umc.cmc.2fnu1mdsku1t0yq3piw5rv404?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2009":[{"id":"doctor-who-2009","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-end-of-time-pt-1/umc.cmc.ym27mtd8wd1u0yxqm2g0gvla?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2010":[{"id":"doctor-who-2010","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/a-christmas-carol/umc.cmc.2ldvwkpczxr40xvjsmkifzhjk?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2011":[{"id":"doctor-who-2011","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-doctor-the-widow-and-the-wardrobe/umc.cmc.1cpum001nuprlwrn555o4iz41?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2012":[{"id":"doctor-who-2012","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-snowmen/umc.cmc.juuxn4a8rn9httrd59d21jf7?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2013":[{"id":"doctor-who-2013","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-time-of-the-doctor/umc.cmc.4tif1lrrdryfkooxe0tzlawo1?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2014":[{"id":"doctor-who-2014","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/last-christmas/umc.cmc.5ss3sqouamfvdhgr44rxrchcj?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2015":[{"id":"doctor-who-2015","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-husbands-of-river-song/umc.cmc.2ezpqu8ph2miw0nrpj6002prq?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2016":[{"id":"doctor-who-2016","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/the-return-of-doctor-mysterio/umc.cmc.3lamn2y0aprnj8e5i9fwdsajw?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2017":[{"id":"doctor-who-2017","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/twice-upon-a-time/umc.cmc.tixcw8qpumcqd5woeap96fdb?showId=umc.cmc.1jtpx2ub10fc2kc8a3st7jnaq","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"}],
+  "doctor-who-2023":[{"id":"doctor-who-2023","provider":"disney","part":1,"kind":"episode","url":"https://www.disneyplus.com/browse/entity-7b46f56b-68b4-4add-a604-71ccf8248866","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "doctor-who-2024":[{"id":"doctor-who-2024","provider":"disney","part":1,"kind":"episode","url":"https://www.disneyplus.com/browse/entity-d18f08d4-d7e3-489f-b117-b56ecdb44fbb","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "glee-2-10":[{"id":"glee-2-10","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/a-very-glee-christmas/umc.cmc.5h33zgokrj84tn8j772a1vnc9?showId=umc.cmc.6w77kdw1rml5t946rdv9b9ym7","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"glee-2-10","provider":"disney","part":1,"kind":"series","url":"https://www.disneyplus.com/browse/entity-4d0efcb0-960f-426b-9b38-2ff50ae4c9ab","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"},{"id":"glee-2-10","provider":"hulu","part":1,"kind":"series","url":"https://www.hulu.com/series/glee-4d0efcb0-960f-426b-9b38-2ff50ae4c9ab","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "glee-3-9":[{"id":"glee-3-9","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/extraordinary-merry-christmas/umc.cmc.4fsxk4nkudv6kgp5x3bgnjuos?showId=umc.cmc.6w77kdw1rml5t946rdv9b9ym7","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"glee-3-9","provider":"disney","part":1,"kind":"series","url":"https://www.disneyplus.com/browse/entity-4d0efcb0-960f-426b-9b38-2ff50ae4c9ab","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"},{"id":"glee-3-9","provider":"hulu","part":1,"kind":"series","url":"https://www.hulu.com/series/glee-4d0efcb0-960f-426b-9b38-2ff50ae4c9ab","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "glee-4-10":[{"id":"glee-4-10","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/glee-actually/umc.cmc.xrht7b92hz66alcbshtmdiu2?showId=umc.cmc.6w77kdw1rml5t946rdv9b9ym7","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"glee-4-10","provider":"disney","part":1,"kind":"series","url":"https://www.disneyplus.com/browse/entity-4d0efcb0-960f-426b-9b38-2ff50ae4c9ab","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"},{"id":"glee-4-10","provider":"hulu","part":1,"kind":"series","url":"https://www.hulu.com/series/glee-4d0efcb0-960f-426b-9b38-2ff50ae4c9ab","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}],
+  "glee-5-8":[{"id":"glee-5-8","provider":"apple","part":1,"kind":"episode","url":"https://tv.apple.com/us/episode/previously-unaired-christmas/umc.cmc.7bx1z2bi9p9mupbqp03i7ln31?showId=umc.cmc.6w77kdw1rml5t946rdv9b9ym7","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"storefront"},{"id":"glee-5-8","provider":"disney","part":1,"kind":"series","url":"https://www.disneyplus.com/browse/entity-4d0efcb0-960f-426b-9b38-2ff50ae4c9ab","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"},{"id":"glee-5-8","provider":"hulu","part":1,"kind":"series","url":"https://www.hulu.com/series/glee-4d0efcb0-960f-426b-9b38-2ff50ae4c9ab","checkedAt":"2026-12-12","territory":"US","status":"verified","access":"subscription"}]
 }
 // END REVIEWED PAGES
 
 function label(page,ep,part,stale){
   const {kind,provider,access}=page
-  const name = names[provider] || ({roku:'Roku',rokuGuide:'Roku guide',apple:'Apple TV'})[provider]
+  const name = names[provider] || ({roku:'Roku',rokuGuide:'Roku guide',guide:'JustWatch',apple:'Apple TV'})[provider]
   const prefix = ep.n===2?'Part '+part+' · ':''
   if(stale)return prefix+'Check '+name+(kind==='episode'?'': ' '+kind)
+  if(kind==='guide')return 'JustWatch options'
   if(kind!=='episode')return name+' '+(kind==='season'?'season '+ep.s:kind==='providerSearch'?'search':kind)
   if(access==='rental'||access==='purchase')return prefix+(access==='rental'?'Rent on ':'Buy on ')+name
   if(provider==='rokuGuide')return 'Roku viewing options'
@@ -822,7 +867,7 @@ function rank(ep,entries,servicesInOrder,part,now,territory){
     const {provider,url,kind,access,checkedAt}=page
     if(page.territory!==territory||page.part!==part||page.id!==ep.id||
         page.status!=='verified'||!Object.hasOwn(starts,provider)||!Object.hasOwn(levels,kind)||
-        typeof url!=='string'||!url.startsWith(starts[provider])||seen.has(url))continue
+        typeof url!=='string'||![].concat(starts[provider]).some(start=>url.startsWith(start))||seen.has(url))continue
     const age=now-Date.parse(checkedAt)
     const stale=!Number.isFinite(age)||age>90*86400000
     const index=access==='subscription'&&!stale?servicesInOrder.indexOf(provider):-1
@@ -841,7 +886,7 @@ function rank(ep,entries,servicesInOrder,part,now,territory){
 function resolve(ep,original,choices=[],part=1){
   const entries=Object.hasOwn(pages,ep.id)?pages[ep.id]:[]
   const rows=rank(ep,entries,choices,part,Date.now(),'US')
-  const search='https://www.justwatch.com/us/search?q='+encodeURIComponent(ep.show.title)
+  const search='https://www.justwatch.com/us/search?q='+encodeURIComponent(ep.show.id==='christmas-classics'?ep.title:ep.show.title)
   const url=original.find(l=>l.url===search)?.url||search
   rows.push({url,part,provider:'justwatch',kind:'search',level:5,preferred:false,
     verified:false,access:'directory',territory:'US',label:'Search JustWatch (US)'})
@@ -905,7 +950,7 @@ window.episodeSelection=Object.freeze({recommend});
 })();
 
 ;
-// Public lights v1. Bit positions are permanent, independent of shelf order,
+// Public lights. Bit positions are permanent, independent of shelf order,
 // enabled shows, favorites and custom collections. See docs/playback/episodes.json.
 (() => {
 'use strict'
@@ -960,9 +1005,53 @@ const rows=[
   ["monk-6-10", 1, 40, "A rooftop Santa causes a traffic jam, and Monk takes it personally.", "Absurd", "Chaotic"],
   ["monk-7-9", 1, 40, "Monk takes a Christmas case while Stottlemeyer puts his faith in a monastery fountain.", "Warm"]
 ]
+// Append new installments here. Never reorder released entries.
+// BEGIN CLASSICS
+const additions=[
+  {"id":"christmas-classics-charlie-brown","showId":"christmas-classics","part":1,"title":"A Charlie Brown Christmas","year":1965,"s":null,"e":null,"runtime":25,"hook":"Charlie Brown needs a Christmas tree and a cast that can stop dancing long enough to rehearse.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Peanuts","Snoopy","Linus","animation","animated"],"plate":"custom","prop":"modern-family-5-10"},
+  {"id":"christmas-classics-rudolph","showId":"christmas-classics","part":1,"title":"Rudolph the Red-Nosed Reindeer","year":1964,"s":null,"e":null,"runtime":53,"hook":"A reindeer with a glowing nose and an elf who wants to fix teeth find kindred spirits.","vibes":["Classic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Hermey","Burl Ives","animation","animated"],"plate":"custom","prop":"the-nanny-3-14"},
+  {"id":"christmas-classics-grinch","showId":"christmas-classics","part":1,"title":"How the Grinch Stole Christmas!","year":1966,"s":null,"e":null,"runtime":25,"hook":"A grouch in a Santa suit sets out to steal Christmas, right down to Whoville’s last decoration.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Dr Seuss","Boris Karloff","Whoville","animation","animated"],"plate":"the-nanny","prop":"monk-6-10"},
+  {"id":"christmas-classics-frosty","showId":"christmas-classics","part":1,"title":"Frosty the Snowman","year":1969,"s":null,"e":null,"runtime":25,"hook":"An old silk hat brings Frosty to life, and a furious magician wants it back.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Rankin Bass","snowman","animation","animated"],"plate":"custom","prop":"the-office-7-11"},
+  {"id":"christmas-classics-santa-claus","showId":"christmas-classics","part":1,"title":"Santa Claus Is Comin' to Town","year":1970,"s":null,"e":null,"runtime":51,"hook":"Young Kris Kringle has toys to deliver and a mayor determined to stop him.","vibes":["Classic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Kris Kringle","Santa Claus is coming to town","animation","animated"],"plate":"custom","prop":"seinfeld-6-10"},
+  {"id":"christmas-classics-year-without-santa","showId":"christmas-classics","part":1,"title":"The Year Without a Santa Claus","year":1974,"s":null,"e":null,"runtime":50,"hook":"Santa calls in sick, leaving his wife to referee Heat Miser and Snow Miser.","vibes":["Nostalgic","Kid-Friendly"],"format":"Stop-motion","tags":["Rankin Bass","Heat Miser","Snow Miser","animation","animated"],"plate":"custom","prop":"the-office-6-13"},
+  {"id":"christmas-classics-claymation","showId":"christmas-classics","part":1,"title":"A Claymation Christmas Celebration","year":1987,"s":null,"e":null,"runtime":24,"hook":"Two dinosaurs host a Christmas concert with singing camels, skating penguins and the California Raisins.","vibes":["Nostalgic","Kid-Friendly"],"format":"Claymation","tags":["Will Vinton","California Raisins","stop motion","animation","animated"],"plate":"the-nanny","prop":"the-office-9-9"},
+  {"id":"christmas-classics-garfield","showId":"christmas-classics","part":1,"title":"A Garfield Christmas Special","year":1987,"s":null,"e":null,"runtime":23,"hook":"Garfield heads to the Arbuckle farm and finds a kindred spirit in Jon’s grandma.","vibes":["Warm","Kid-Friendly"],"format":"Cartoon","tags":["Jim Davis","Odie","animation","animated"],"plate":"seinfeld","prop":"raymond-6-12"},
+  {"id":"christmas-classics-mickey","showId":"christmas-classics","part":1,"title":"Mickey's Christmas Carol","year":1983,"s":null,"e":null,"runtime":26,"hook":"Scrooge McDuck steps into Dickens’s countinghouse, with Mickey Mouse working for pennies as Bob Cratchit.","vibes":["Classic","Kid-Friendly"],"format":"Cartoon","tags":["Disney","Scrooge McDuck","Mickey Mouse","animation","animated"],"plate":"the-nanny","prop":"raymond-7-11"},
+  {"id":"christmas-classics-emmet-otter","showId":"christmas-classics","part":1,"title":"Emmet Otter's Jug-Band Christmas","year":1977,"s":null,"e":null,"runtime":49,"hook":"Emmet and Ma secretly enter the same talent contest to buy each other Christmas presents.","vibes":["Warm","Kid-Friendly"],"format":"Puppets","tags":["Jim Henson","Muppets"],"plate":"custom","prop":"the-office-9-9"},
+  {"id":"christmas-classics-snowman","showId":"christmas-classics","part":1,"title":"The Snowman","year":1982,"s":null,"e":null,"runtime":26,"hook":"At midnight on Christmas Eve, a boy discovers his snowman has plans for the evening.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Raymond Briggs","Walking in the Air","animation","animated"],"plate":"custom","prop":"seinfeld-3-12"},
+  {"id":"christmas-classics-drummer-boy","showId":"christmas-classics","part":1,"title":"The Little Drummer Boy","year":1968,"s":null,"e":null,"runtime":25,"hook":"An orphan with a drum crosses the desert toward a stable in Bethlehem.","vibes":["Classic","Warm"],"format":"Stop-motion","tags":["Rankin Bass","Nativity","animation","animated"],"plate":"raymond","prop":"coach-3-12"},
+  {"id":"christmas-classics-twas-the-night","showId":"christmas-classics","part":1,"title":"'Twas the Night Before Christmas","year":1974,"s":null,"e":null,"runtime":24,"hook":"A mouse writes one rude letter, and suddenly Santa skips an entire town.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Rankin Bass","clock","animation","animated"],"plate":"custom","prop":"modern-family-3-10"},
+  {"id":"christmas-classics-magoo","showId":"christmas-classics","part":1,"title":"Mr. Magoo’s Christmas Carol","year":1962,"s":null,"e":null,"runtime":52,"hook":"Magoo takes the stage as Scrooge in a musical with three very unexpected visitors.","vibes":["Classic","Nostalgic"],"format":"Cartoon","tags":["Scrooge","Dickens","animation","animated"],"plate":"the-nanny","prop":"the-west-wing-4-11"},
+  {"id":"christmas-classics-charlie-brown-again","showId":"christmas-classics","part":1,"title":"It’s Christmastime Again, Charlie Brown","year":1992,"s":null,"e":null,"runtime":22,"hook":"Charlie Brown scrambles for gift money while Sally worries about her big moment in the Christmas play.","vibes":["Nostalgic","Kid-Friendly"],"format":"Cartoon","tags":["Peanuts","Snoopy","animation","animated"],"plate":"modern-family","prop":"seinfeld-4-12"},
+  {"id":"christmas-classics-muppets-letters","showId":"christmas-classics","part":1,"title":"A Muppets Christmas: Letters to Santa","year":2008,"s":null,"e":null,"runtime":45,"hook":"Gonzo forgets to mail three letters, so the Muppets set off to make the delivery themselves.","vibes":["Chaotic","Kid-Friendly"],"format":"Puppets","tags":["Jim Henson","Kermit","Gonzo"],"plate":"modern-family","prop":"raymond-6-12"},
+  {"id":"christmas-classics-prep-landing","showId":"christmas-classics","part":1,"title":"Prep & Landing","year":2009,"s":null,"e":null,"runtime":23,"hook":"After 227 years on the job, Wayne gets a rookie partner instead of a promotion.","vibes":["Chaotic","Kid-Friendly"],"format":"CG animation","tags":["Disney","cartoon","animation","animated"],"plate":"custom","prop":"the-nanny-3-12"},
+  {"id":"christmas-classics-naughty-nice","showId":"christmas-classics","part":1,"title":"Prep & Landing: Naughty vs. Nice","year":2011,"s":null,"e":null,"runtime":23,"hook":"A kid hacks North Pole technology, forcing Wayne to call in his brother from the Coal Bucket Brigade.","vibes":["Chaotic","Kid-Friendly"],"format":"CG animation","tags":["Disney","cartoon","animation","animated"],"plate":"custom","prop":"monk-6-10"},
+  {"id":"doctor-who-2005","showId":"doctor-who","part":1,"title":"The Christmas Invasion","year":2005,"s":null,"e":null,"runtime":58,"hook":"Rose comes home for Christmas just as the Sycorax put Earth on their wish list.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"modern-family","prop":"the-west-wing-5-9"},
+  {"id":"doctor-who-2006","showId":"doctor-who","part":1,"title":"The Runaway Bride","year":2006,"s":null,"e":null,"runtime":59,"hook":"A furious bride materializes in the TARDIS, and she’s already late for her own wedding.","vibes":["Chaotic","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"the-nanny","prop":"coach-5-12"},
+  {"id":"doctor-who-2007","showId":"doctor-who","part":1,"title":"Voyage of the Damned","year":2007,"s":null,"e":null,"runtime":70,"hook":"The Titanic crashes into the TARDIS on Christmas Eve, and the angels aboard are armed.","vibes":["Chaotic","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"monk","prop":"seinfeld-8-10"},
+  {"id":"doctor-who-2008","showId":"doctor-who","part":1,"title":"The Next Doctor","year":2008,"s":null,"e":null,"runtime":60,"hook":"Cybermen prowl Victorian London on Christmas Eve, and a stranger claims to be the Doctor.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"monk","prop":"modern-family-3-10"},
+  {"id":"doctor-who-2009","showId":"doctor-who","part":1,"title":"The End of Time, Part One","year":2009,"s":null,"e":null,"runtime":59,"hook":"The Master returns on Christmas Eve, and the Doctor finds an unlikely ally in Wilf.","vibes":["Chaotic","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","David Tennant"],"plate":"monk","prop":"the-west-wing-1-10","displayNote":"The story concludes in The End of Time, Part Two, the New Year’s special."},
+  {"id":"doctor-who-2010","showId":"doctor-who","part":1,"title":"A Christmas Carol","year":2010,"s":null,"e":null,"runtime":60,"hook":"A crashing spaceship gives the Doctor one Christmas Eve to change a miser’s heart.","vibes":["Classic","Warm"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"custom","prop":"the-west-wing-6-9"},
+  {"id":"doctor-who-2011","showId":"doctor-who","part":1,"title":"The Doctor, the Widow and the Wardrobe","year":2011,"s":null,"e":null,"runtime":58,"hook":"A wartime Christmas in Dorset takes a fantastical turn when the caretaker brings a mysterious present.","vibes":["Warm","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"the-nanny","prop":"coach-3-12"},
+  {"id":"doctor-who-2012","showId":"doctor-who","part":1,"title":"The Snowmen","year":2012,"s":null,"e":null,"runtime":60,"hook":"A Victorian governess needs the Doctor’s help when the Christmas Eve snow starts fighting back.","vibes":["Classic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"the-nanny","prop":"the-office-7-11"},
+  {"id":"doctor-who-2013","showId":"doctor-who","part":1,"title":"The Time of the Doctor","year":2013,"s":null,"e":null,"runtime":60,"hook":"Clara’s family Christmas dinner gets interrupted by a signal drawing the Doctor’s enemies to one planet.","vibes":["Nostalgic","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Matt Smith"],"plate":"modern-family","prop":"psych-2-10"},
+  {"id":"doctor-who-2014","showId":"doctor-who","part":1,"title":"Last Christmas","year":2014,"s":null,"e":null,"runtime":60,"hook":"The Doctor and Clara need backup at an Arctic base, and Santa Claus answers the call.","vibes":["Absurd","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"psych","prop":"seinfeld-6-10"},
+  {"id":"doctor-who-2015","showId":"doctor-who","part":1,"title":"The Husbands of River Song","year":2015,"s":null,"e":null,"runtime":56,"hook":"The Doctor dodges Christmas carols only to get swept into River Song’s latest intergalactic caper.","vibes":["Warm","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"monk","prop":"the-nanny-3-14"},
+  {"id":"doctor-who-2016","showId":"doctor-who","part":1,"title":"The Return of Doctor Mysterio","year":2016,"s":null,"e":null,"runtime":59,"hook":"A masked superhero joins the Doctor to keep brain-swapping aliens out of New York this Christmas.","vibes":["Absurd","Chaotic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"monk","prop":"the-west-wing-6-9"},
+  {"id":"doctor-who-2017","showId":"doctor-who","part":1,"title":"Twice Upon a Time","year":2017,"s":null,"e":null,"runtime":59,"hook":"Two Doctors meet in the snow, each determined to stay exactly who he is.","vibes":["Warm","Nostalgic"],"format":"Christmas special","tags":["TARDIS","Dr Who","Peter Capaldi"],"plate":"the-nanny","prop":"the-office-6-13"},
+  {"id":"doctor-who-2023","showId":"doctor-who","part":1,"title":"The Church on Ruby Road","year":2023,"s":null,"e":null,"runtime":56,"hook":"Ruby Sunday’s mysterious Christmas Eve beginnings lead her to the Doctor and a crew of baby-stealing goblins.","vibes":["Chaotic","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","Ncuti Gatwa"],"plate":"custom","prop":"modern-family-10-10"},
+  {"id":"doctor-who-2024","showId":"doctor-who","part":1,"title":"Joy to the World","year":2024,"s":null,"e":null,"runtime":56,"hook":"Joy opens a door to the Time Hotel and finds dinosaurs on her Christmas itinerary.","vibes":["Warm","Absurd"],"format":"Christmas special","tags":["TARDIS","Dr Who","Ncuti Gatwa"],"plate":"seinfeld","prop":"the-nanny-3-12"},
+  {"id":"glee-2-10","showId":"glee","part":1,"title":"A Very Glee Christmas","year":2010,"s":2,"e":10,"runtime":40,"hook":"Sue rigs Secret Santa while Artie discovers Brittany still believes in the real thing.","vibes":["Warm","Chaotic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"the-nanny","prop":"the-office-3-10"},
+  {"id":"glee-3-9","showId":"glee","part":1,"title":"Extraordinary Merry Christmas","year":2011,"s":3,"e":9,"runtime":41,"hook":"Two Christmas gigs put New Directions in demand at exactly the wrong time.","vibes":["Warm","Nostalgic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"the-nanny","prop":"psych-5-14"},
+  {"id":"glee-4-10","showId":"glee","part":1,"title":"Glee, Actually","year":2012,"s":4,"e":10,"runtime":41,"hook":"The kids get their own Love Actually as separate holiday stories start to overlap.","vibes":["Warm","Nostalgic"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"the-nanny","prop":"the-west-wing-2-10"},
+  {"id":"glee-5-8","showId":"glee","part":1,"title":"Previously Unaired Christmas","year":2013,"s":5,"e":8,"runtime":40,"hook":"McKinley casts a living Nativity while Rachel, Kurt and Santana take jobs as mall elves.","vibes":["Chaotic","Absurd"],"format":"Musical","tags":["New Directions","McKinley"],"plate":"the-nanny","prop":"the-west-wing-5-9"}
+]
+// END CLASSICS
 const parts=new Map()
-const lights=Object.freeze(rows.map(([id,part,runtime,hook,...vibes],bit)=>{
-  const entry=Object.freeze({id,part,runtime,hook,vibes:Object.freeze(vibes),bit})
+const originals=rows.map(([id,part,runtime,hook,...vibes])=>({id,part,runtime,hook,vibes}))
+const lights=Object.freeze([...originals,...additions].map((row,bit)=>{
+  const {id}=row
+  const entry=Object.freeze({...row,vibes:Object.freeze(row.vibes),tags:Object.freeze(row.tags||[]),bit})
   if(!parts.has(id))parts.set(id,[])
   parts.get(id).push(entry)
   return entry
@@ -970,27 +1059,37 @@ const lights=Object.freeze(rows.map(([id,part,runtime,hook,...vibes],bit)=>{
 function decorate(ep){
   const entries=parts.get(ep.id)
   if(!entries||ep.show.custom)return ep
-  const {runtime,hook,vibes}=entries[0]
+  const {runtime,hook,vibes,tags}=entries[0]
   const installments=ep.parts.map((p,i)=>{
     const {runtime,hook,vibes}=entries[i]
     return Object.freeze({...p,runtime,hook,vibes})
   })
-  return Object.freeze({...ep,runtime,hook,vibes,parts:Object.freeze(installments)})
+  return Object.freeze({...ep,runtime,hook,vibes,tags,parts:Object.freeze(installments)})
 }
-function encode(bits){
-  const bytes=new Uint8Array(7)
-  for(const {bit} of lights)if(bits.has(bit))bytes[bit>>3]|=1<<(bit%8)
-  return btoa(String.fromCharCode(...bytes)).slice(0,10).replaceAll('+','-').replaceAll('/','_')
+// v1 covers the original 49 lights. v2 carries the number of positions
+// represented, so an older snapshot cannot clear later additions.
+function encode(bits,count=lights.length){
+  if(!Number.isInteger(count)||count<originals.length||count>lights.length)throw Error('Invalid light count')
+  const bytes=new Uint8Array(Math.ceil(count/8))
+  for(let bit=0;bit<count;bit++)if(bits.has(bit))bytes[bit>>3]|=1<<(bit%8)
+  const token=btoa(String.fromCharCode(...bytes)).replace(/=+$/,'').replaceAll('+','-').replaceAll('/','_')
+  return count===originals.length?token:'v2.'+count+'.'+token
 }
-function decode(token){
-  if(typeof token!=='string'||!/^[\w-]{10}$/.test(token))return null
-  const bytes=atob(token.replaceAll('-','+').replaceAll('_','/')+'==')
+function unpack(token){
+  if(typeof token!=='string')return null
+  const match=token.match(/^v2\.([1-9]\d*)\.([\w-]+)$/)
+  const count=match?Number(match[1]):originals.length
+  const body=match?match[2]:token
+  if(count<originals.length||count>lights.length||!/^[-\w]+$/.test(body)||
+     body.length!==Math.ceil(Math.ceil(count/8)*4/3))return null
+  const bytes=atob(body.replaceAll('-','+').replaceAll('_','/'))
   const bits=new Set()
-  for(const {bit} of lights)if(bytes.charCodeAt(bit>>3)&(1<<(bit%8)))bits.add(bit)
+  for(let bit=0;bit<count;bit++)if(bytes.charCodeAt(bit>>3)&(1<<(bit%8)))bits.add(bit)
   // Reject nonzero reserved bits and noncanonical trailing padding bits.
-  return encode(bits)===token?bits:null
+  return encode(bits,count)===token?{bits,count}:null
 }
-window.season=Object.freeze({lights,decorate,encode,decode})
+function decode(token){return unpack(token)?.bits??null}
+window.season=Object.freeze({lights,additions:Object.freeze(lights.slice(originals.length)),decorate,encode,decode,unpack})
 })()
 
 ;
@@ -1223,7 +1322,13 @@ const legacy=[KCUSTOM,KOFF,KEY,KTONIGHT], backupKeys=[...legacy,KSND,KBINGO];
 const KFILTERS='xmas-episodes-filters-v1';
 const defaults=()=>({services:[],quick:false,kids:false,reruns:false});
 const keys=[...legacy,KSERVICES,KFAVORITES,KOFFERS,KFILTERS],allKeys=[...keys,KSND,KBINGO];
-const maxRows=SHOWS.reduce((n,s)=>n+s.eps.length,0)+MAXSHOWS*MAXEPS;
+// Keep legacy SHOWS separate. Older backups may already contain a custom
+// Doctor Who or Glee with different IDs, numbering and watched history.
+const shelves=[['christmas-classics','Christmas Classics'],['doctor-who','Doctor Who'],['glee','Glee']]
+  .map(([id,title])=>({id,title,bonus:[],collection:true,
+    eps:window.season.additions.filter(row=>row.showId===id)
+      .map(row=>[row.s,row.e,row.title,row.year,row.hook,'',row.displayNote,1,row])}));
+const maxRows=window.season.additions.length+SHOWS.reduce((n,s)=>n+s.eps.length,0)+MAXSHOWS*MAXEPS;
 const supported=id=>window.destinations.services.some(service=>service.id===id);
 const keyName=k=>k.slice(14,-3);
 const invalid=msg=>{throw Error(msg)};
@@ -1267,11 +1372,14 @@ function buildCatalog(custom,off){
   const extras=custom.map(c=>({id:c.id,title:c.title,motif:c.motif,hue:c.hue,custom:true,bonus:[],
     eps:c.eps.map(e=>[e.s,e.e,e.title,e.year,e.line,e.pair])}));
   const shows=[],all=[],byId=new Map();
-  for(const item of [...SHOWS,...extras]){
+  for(const item of [...SHOWS,...shelves,...extras]){
     const show={...item,off:off.has(item.id),count:0};
-    show.list=show.eps.map(([s,e,title,year=0,line='',pair='',note='',n=1])=>{
-      const id=show.id+'-'+s+'-'+e;
-      const ep=window.season.decorate(window.episodeIdentity.decorate({show,id,s,e,title,year,line,pair,note,n}));
+    show.list=show.eps.map(([s,e,title,year=0,line='',pair='',note='',n=1,entry])=>{
+      const id=entry?.id||show.id+'-'+s+'-'+e;
+      const identity=window.episodeIdentity.decorate({show,id,s,e,title,year,line,pair,note,n});
+      const ep=window.season.decorate(entry?{...identity,classification:'christmas',
+        plate:entry.plate,prop:entry.prop,format:entry.format,
+        display:e==null?entry.format+' · '+year:identity.display}:identity);
       byId.set(id,ep);
       show.count+=n;
       if(!show.off)all.push(ep);
@@ -1281,7 +1389,16 @@ function buildCatalog(custom,off){
     show.from=years.length?Math.min(...years):0; show.to=years.length?Math.max(...years):0;
     shows.push(show);
   }
-  return {shows,all,byId};
+  // Exact matches on a pre-existing family shelf stay independently editable.
+  // Deduplicate only the automatic draw, never merge or rewrite watched IDs.
+  const duplicates=new Map();
+  for(const ep of all)if(ep.show.custom&&ep.year){
+    const match=all.find(other=>other.show.collection&&norm(other.show.title)===norm(ep.show.title)&&
+      other.year===ep.year&&norm(other.title)===norm(ep.title)&&
+      (other.e==null||(ep.s===other.s&&ep.e===other.e)));
+    if(match)duplicates.set(ep.id,match.id);
+  }
+  return {shows,all,byId,duplicates};
 }
 function baseLinks(ep){
   const row=catalog.byId.get(ep?.id);
@@ -1292,7 +1409,7 @@ function baseLinks(ep){
   if(peacock?.startsWith('https://www.peacocktv.com/watch-online/tv/'))list.push({label:prefix+'Peacock',url:peacock});
   if(apple?.startsWith('https://tv.apple.com/us/episode/'))list.push({label:prefix+'Apple TV',url:apple});
   if(!list.length&&seriesPath)list.push({label:'View series on Apple TV',url:'https://tv.apple.com/us/show/'+seriesPath});
-  list.push({label:'Search JustWatch (US)',url:'https://www.justwatch.com/us/search?q='+encodeURIComponent(row.show.title)});
+  list.push({label:'Search JustWatch (US)',url:'https://www.justwatch.com/us/search?q='+encodeURIComponent(row.show.id==='christmas-classics'?row.title:row.show.title)});
   // Newly confirmed episode destination. Keep the original series fallback as well.
   if(row.id==='raymond-6-12')list.unshift({label:prefix+'Apple TV',url:'https://tv.apple.com/us/episode/seasons-greetings/umc.cmc.6w9uxxa2izw7f77edxhi339ry?showId=umc.cmc.6u71oc2i9xonb73wtftcd2lg6'});
   return list;
@@ -1442,8 +1559,10 @@ function nextPart(ep){
   return ep.n===2&&!watched.has(ep.id)&&partWatched(ep.id,1)?2:1;
 }
 function pool(filters=project(KFILTERS)){
+  const omitted=new Set(catalog.duplicates.keys());
+  if(!filters.reruns)for(const [local,builtin] of catalog.duplicates)if(watched.has(local))omitted.add(builtin);
   return catalog.all.filter(ep=>{
-    if(!filters.reruns&&watched.has(ep.id))return false;
+    if(omitted.has(ep.id)||(!filters.reruns&&watched.has(ep.id)))return false;
     const part=nextPart(ep),item=ep.parts[part-1]||ep;
     if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
     if(filters.kids&&!item.vibes?.includes('Kid-Friendly'))return false;
@@ -1693,12 +1812,13 @@ function idFor(title){
 // Modern_Family, Everybody_Loves_Raymond, The_Nanny, Coach_(TV_series),
 // Seinfeld, The_Office_(American_TV_series), The_West_Wing, Psych, Monk_(TV_series).
 const premieres=new Map([['modern-family',2009],['raymond',1996],['the-nanny',1993],['coach',1989],
-  ['seinfeld',1989],['the-office',2005],['the-west-wing',1999],['psych',2006],['monk',2002]]);
+  ['seinfeld',1989],['the-office',2005],['the-west-wing',1999],['psych',2006],['monk',2002],['doctor-who',2005],['glee',2009]]);
 function matchShow(title,year,episodes=[]){
   const split=s=>norm(s).match(/^(.*?)(?:\s*\((\d{4})\))?$/);
   const [,base,qualifier]=split(title);
   const wanted=+qualifier||year;
-  const exact=catalog.shows.find(sh=>norm(sh.title)===norm(title));
+  const exact=catalog.shows.find(sh=>sh.custom&&norm(sh.title)===norm(title))||
+    catalog.shows.find(sh=>norm(sh.title)===norm(title));
   if(exact&&(!wanted||premieres.get(exact.id)===wanted||qualifier))return exact;
   return catalog.shows.find(sh=>{
     const [,name,suffix]=split(sh.title),start=premieres.get(sh.id)||+suffix;
@@ -1797,13 +1917,14 @@ function lightBits(){
   for(const {bit,id,part} of window.season.lights)if(partWatched(id,part))bits.add(bit);
   return bits;
 }
-function applyLights(bits,mode,expected=revision){
-  if(!['merge','replace','clear'].includes(mode)||!(bits instanceof Set)||
-    [...bits].some(bit=>!integer(bit,0,48))||(mode==='clear'&&bits.size))return 'Invalid season lights.';
+function applyLights(bits,mode,expected=revision,scope=window.season.lights.length){
+  if(!integer(scope,49,window.season.lights.length)||!['merge','replace','clear'].includes(mode)||!(bits instanceof Set)||
+    [...bits].some(bit=>!integer(bit,0,scope-1))||(mode==='clear'&&bits.size))return 'Invalid season lights.';
   return transaction('lights',expected,()=>{
     const next=new Set(watched);
     const additions=mode==='merge'?new Set([...lightBits(),...bits]):bits;
     for(const {id,part,bit} of window.season.lights){
+      if(bit>=scope)continue;
       if(catalog.byId.get(id).n===1){
         if(additions.has(bit))next.add(id);else next.delete(id);
       }else{
@@ -2652,7 +2773,7 @@ boundary();
   }
   function keyOf(ep) {
     if (!ep || ep.show.custom) return 'custom';
-    return ep.show.id;
+    return ep.plate || ep.show.id;
   }
   window.globePlate = keyOf;
   const src = key => window.asset('assets/'+key+'.webp');
@@ -2765,7 +2886,7 @@ boundary();
       const { image, lamps } = world.plate;
       g.globalAlpha = alpha;
       if (!shared) g.drawImage(image,0,0,w,h);
-      if (world.ep && (!world.plate.generic || world.ep.show.custom) && window.drawDetail) {
+      if (world.ep && (!world.plate.generic || keyOf(world.ep)==='custom') && window.drawDetail) {
         g.save();
         g.globalAlpha=detailAlpha;
         try { window.drawDetail(g, world.ep,w,h,time); } finally { g.restore(); }
@@ -2945,7 +3066,7 @@ boundary();
     document.addEventListener('visibilitychange',sync);
     window.addEventListener('pagehide',stop);
     window.addEventListener('online',()=>{
-      if (target && (!current?.plate || (current.plate.generic && !target.show.custom))) {
+      if (target && (!current?.plate || (current.plate.generic && keyOf(target)!=='custom'))) {
         const retry = target;
         target = null;
         set(retry);
@@ -3009,7 +3130,7 @@ window.detailPlacement = {
   const patch = 'assets/props/office-empty.webp'
   const office = 'the-office'
   const gift = 'assets/props/coach-3-12.webp'
-  const prop = ep => ep?.show?.custom ? gift : window.details?.[ep?.id]?.asset
+  const prop = ep => ep?.show?.custom ? gift : ep?.prop ? 'assets/props/'+ep.prop+'.webp' : window.details?.[ep?.id]?.asset
 
   function load(path) {
     const cached = cache.get(path)
@@ -3053,7 +3174,7 @@ window.detailPlacement = {
   window.drawDetail = (ctx, ep, w, h) => {
     const image = cache.get(prop(ep))?.image
     if (!image) return
-    const show = ep.show.custom ? 'custom' : ep.show.id
+    const show = ep.show.custom ? 'custom' : ep.plate || ep.show.id
     if (show === office) {
       const desk = cache.get(patch)?.image
       if (!desk) return
@@ -3396,17 +3517,24 @@ function collectionMatches(value){
   if(!query&&!number&&!requested)return {shows,episodes};
   const numbered=row=>row.s===+number[1]&&row.e===+number[2];
   for(const show of window.db.shows){
-    if(year&&window.db.matchShow(show.title.replace(/\s*\(\d{4}\)$/,''),+year[1])?.id!==show.id)continue;
+    const runMatches=!year||window.db.matchShow(show.title.replace(/\s*\(\d{4}\)$/,''),+year[1])?.id===show.id;
     const series=fold(show.title);
-    if(!number&&!requested&&series.includes(query))shows.push(show);
+    if(runMatches&&!number&&!requested&&series.includes(query))shows.push(show);
     for(const ep of show.list){
+      if(!runMatches&&(!show.collection||ep.year!==+year[1]))continue;
       const aliases=ep.aliases||[],parts=ep.parts||[];
       const part=(number||requested)&&parts.find(p=>(!number||numbered(p))&&(!requested||p.part===+requested[1]));
-      if(requested&&!part&&!fold(ep.title).includes(fold(requested[0])))continue;
+      if(requested&&!part&&!fold(ep.title).includes(fold(requested[0]))&&
+         !fold(ep.title).endsWith(+requested[1]===1?'partone':'parttwo'))continue;
       if(number&&!part&&!numbered(ep.numbering||ep)&&!aliases.some(numbered))continue;
       const titles=[ep.title,...aliases.map(a=>a.title),...parts.map(p=>p.title)].filter(Boolean).map(fold);
+      if(show.collection){
+        titles.push(...[ep.format,...ep.tags,String(ep.year)].map(fold));
+        if(ep.kind==='special')titles.push('specials');
+        if(ep.format==='Cartoon'||ep.format==='CG animation')titles.push('cartoons');
+      }
       if(ep.classification==='festivus')titles.push('festivus');
-      if(!titles.some(title=>(series+title).includes(query)||words.every(w=>series.includes(w)||title.includes(w))))continue;
+      if(!titles.some(title=>(series+title).includes(query))&&!words.every(w=>series.includes(w)||titles.some(title=>title.includes(w))))continue;
       episodes.push({ep,part:part?.part,exact:titles.includes(query)});
     }
   }
@@ -3417,7 +3545,7 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
   host.innerHTML=`<section class="lookup">
     <form class="query" role="search">
       <label for="findTitle">Search your collection</label>
-      <input id="findTitle" name="title" type="search" maxlength="180" placeholder="Noël or The Office S2 E10" autocomplete="off" required>
+      <input id="findTitle" name="title" type="search" maxlength="180" placeholder="Rudolph, Doctor Who, The Office S2 E10" autocomplete="off" required>
       <div class="shelfmatch"></div>
       <div class="external">
         <button class="primary" type="submit">Search TVmaze</button>
@@ -3458,7 +3586,7 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
     summary.setAttribute('role','status');
     matches.append(summary);
     for(const sh of shows){
-      const b=button(sh.title,()=>added(sh.id),'known');
+      const b=button(sh.title+(sh.custom?' · Yours':''),()=>added(sh.id),'known');
       b.dataset.show=sh.id;matches.append(b);
     }
     for(const {ep,part} of expanded?episodes:episodes.slice(0,localLimit)){
@@ -3467,7 +3595,7 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
       a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
       a.dataset.episode=ep.id;a.dataset.part=String(link.part||part||1);
       const info=node('span','');
-      info.append(node('strong',ep.title),node('small',ep.show.title+' · '+(ep.display||ep.when)));
+      info.append(node('strong',ep.title),node('small',ep.show.title+(ep.show.custom?' · Yours':'')+' · '+(ep.display||ep.when)));
       const note=ep.aliases?.length||ep.classification==='festivus'?ep.displayNote:'';
       if(note)info.append(node('small',note));
       const label=ep.n===2&&!/part [12]/i.test(link.label)?'Part '+a.dataset.part+' · '+link.label:link.label;
@@ -3799,7 +3927,7 @@ window.createFilters=function({$,panel,esc,notify}){
 // All shared data is in the URL. No family preferences, custom entries,
 // titles, query parameters or prior navigation are copied into it.
 window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
- const {lights,encode,decode}=window.season
+ const {lights,encode,unpack}=window.season
  const bulbs=$('bulbs'),tip=$('bulbName')
  const title=({id,part})=>{
   const e=byId(id)
@@ -3817,6 +3945,9 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   fill(bulbs,tip,bits)
  }
  function fill(strip,hint,bits=db.lightBits()){
+  strip.style.setProperty('--bulbs',lights.length)
+  strip.style.setProperty('--half',Math.ceil(lights.length/2))
+  strip.style.setProperty('--third',Math.ceil(lights.length/3))
   let cursor=0
   strip.replaceChildren(...lights.map(row=>{
    const lit=bits.has(row.bit)
@@ -3870,7 +4001,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
    '<div class="actions">'+btn('sync','Share / Sync lights','primary')+
    (bits.size?btn('seasonReset','Reset season lights'):'')+'</div>'+
    '<input type="text" readonly hidden id="shareLink" aria-label="Copy this season link">'+
-   '<p class="stats">A snapshot of the original 49 lights. Anyone with your link can see which episodes you watched.</p>'+
+   '<p class="stats">A snapshot of the '+lights.length+' built-in lights. Anyone with your link can see which episodes you watched.</p>'+
    '<div class="switches"><button aria-pressed="'+lit+'" data-do="lit">Lit · '+bits.size+'</button>'+
    '<button aria-pressed="'+!lit+'" data-do="unlit">Unlit · '+(lights.length-bits.size)+'</button></div>'+
    '<div class="seasonRows">'+(list.map(row=>{
@@ -3878,7 +4009,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
     return '<button data-do="light:'+row.bit+'"><i class="'+(lit?'lit':'')+'"></i><span><small>'+
      esc(ep.show.title)+(ep.show.off?' · Outside rotation':'')+'</small>'+esc(ep.title)+
      (ep.n===2?' · Part '+row.part:'')+'</span><small>'+row.runtime+'m</small></button>'
-   }).join('')||(lit?'<p>No lights yet. Mark an episode watched to light the first one.</p>':'<p>All 49 lights are shining!</p>'))+'</div>','')
+   }).join('')||(lit?'<p>No lights yet. Mark an episode watched to light the first one.</p>':'<p>All '+lights.length+' lights are shining!</p>'))+'</div>','')
   host.dataset.list=lit?'lit':'unlit'
   if(tab!==undefined)host.querySelector('[aria-pressed=true]').focus({preventScroll:true})
  }
@@ -3897,22 +4028,25 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
  function importLink(){
   const url=new URL(location.href),params=url.searchParams.getAll('lights')
   if(!params.length)return false
-  const bits=params.length===1?decode(params[0]):null
+  const snapshot=params.length===1?unpack(params[0]):null
   const clear=()=>{
    url.searchParams.delete('lights')
    try{history.replaceState(history.state,'',url.href)}catch{}
   }
-  if(!bits){clear();notify('Invalid lights link. Your progress is unchanged.');return false}
+  if(!snapshot){clear();notify('Invalid lights link. Your progress is unchanged.');return false}
+  const {bits,count:scope}=snapshot
   const local=db.lightBits(),merged=new Set([...bits,...local])
+  const preserved=[...local].filter(bit=>bit>=scope).length
+  const keep=scope<lights.length?'Both choices keep your progress on newer titles. ':''
   const rev=db.revision
   const count=n=>n+(n===1?' light':' lights')
   panel('import','Shared season lights',
-   '<p>This link contains '+bits.size+' of 49 lights. You have '+local.size+' on this device.</p>'+
-   '<p>Merge keeps both sets. Replace uses only the shared lights. Added shows and settings stay on this device.</p>'+
+   '<p>This link contains '+bits.size+' of '+scope+' lights. You have '+local.size+' on this device.</p>'+
+   '<p>Merge keeps both sets. Replace overwrites the '+scope+' lights covered by this link. '+keep+'Your own shows and settings stay on this device.</p>'+
    '<div class="actions"><button id="mergeLights" class="primary">Merge · '+count(merged.size)+'</button>'+
-   '<button id="replaceLights">Replace · '+count(bits.size)+'</button>'+btn('close','Cancel')+'</div>','')
+   '<button id="replaceLights">Replace · '+count(bits.size+preserved)+'</button>'+btn('close','Cancel')+'</div>','')
   const apply=mode=>{
-   const err=db.applyLights(bits,mode,rev)
+   const err=db.applyLights(bits,mode,rev,scope)
    if(err){if(rev!==db.revision)importLink();return notify(err)}
    if(!db.pool().includes(db.pick))db.shake()
    $('sheet').close()
@@ -4283,13 +4417,14 @@ function pace(){
 setInterval(()=>{if(!document.hidden&&$('pace'))$('pace').innerHTML=pace()},1000)
 function favoriteButton(s){
  const active=db.favorites.includes(s.id)
- return '<button data-do="favorite:'+esc(s.id)+'" aria-pressed="'+active+'">'+(active?'Remove favorite':'Favorite show')+'</button>'
+ return '<button data-do="favorite:'+esc(s.id)+'" aria-pressed="'+active+'">'+(active?'Remove favorite':s.id==='christmas-classics'?'Favorite collection':'Favorite show')+'</button>'
 }
 function browse(){
  const favorites=db.favorites.map(byShow).filter(Boolean)
+ const shelf=db.shows.slice().sort((a,b)=>Number(!!b.collection)-Number(!!a.collection))
  panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('settings','Family settings'))+
- (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title)).join('')+'</nav>':'')+
- '<div class="shelf">'+db.shows.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
+ (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title+(s.custom?' · Yours':''))).join('')+'</nav>':'')+
+ '<div class="shelf">'+shelf.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.list[0].plate||s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.custom?'Yours · ':'')+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
  lights.fill($('collectionBulbs'),$('collectionHint'))
 }
 function providerLink(e,part,v,primary){
@@ -4300,7 +4435,7 @@ function row(e,full=false){
  const d=window.details?.[e.id],note=e.displayNote??e.note,part=partOf(e)
  const links=db.links(e,part).slice(0,full?undefined:1).map((v,i)=>providerLink(e,part,v,!i))
  if(full&&e.n===2)links.splice(1,0,providerLink(e,3-part,getLink(e,3-part),false))
- return '<article><small>'+esc(full?e.show.title+'  ·  ':'')+esc(e.display)+'</small><h3>'+esc(e.title)+'</h3>'+
+ return '<article><small>'+esc(full?e.show.title+'  ·  ':'')+esc(e.display)+(e.runtime?' · '+e.runtime+'m':'')+'</small><h3>'+esc(e.title)+'</h3>'+
  (full&&e.line?'<p>'+esc(e.line)+'</p>':'')+
  (note?'<p>'+esc(note)+'</p>':'')+
  (full?'<p>'+(e.pair?'Pairs with '+esc(e.pair)+'.':'')+'</p>'+(d?'<p class="clue">Look for the '+esc(d.label.toLowerCase())+'. '+esc(d.why)+'</p>':''):'')+
@@ -4311,7 +4446,7 @@ function row(e,full=false){
 const availability='<p class="stats">U.S. links. Access depends on your plan and location. Apple TV lists viewing or purchase options.</p>'
 function show(id){
  const s=byShow(id);if(!s)return browse()
- panel(id,s.title,'<div class="actions"><small>'+lit(s.list)+' of '+s.count+' lights'+(s.from?' · '+s.from+(s.to!==s.from?'–'+s.to:''):'')+'</small>'+favoriteButton(s)+'</div>'+s.list.map(e=>row(e)).join('')+'<h3 class="manage">About this show</h3>'+actions(btn('enable:'+id,s.off?'Add to rotation':'Remove from rotation')+(s.custom?btn('remove:'+id,'Delete show'):'')+btn('copy:'+id,'Copy show link'))+
+ panel(id,s.title,'<div class="actions"><small>'+lit(s.list)+' of '+s.count+' lights'+(s.from?' · '+s.from+(s.to!==s.from?'–'+s.to:''):'')+'</small>'+favoriteButton(s)+'</div>'+s.list.map(e=>row(e)).join('')+'<h3 class="manage">'+(s.id==='christmas-classics'?'About this collection':'About this show')+'</h3>'+actions(btn('enable:'+id,s.off?'Add to rotation':'Remove from rotation')+(s.custom?btn('remove:'+id,'Delete show'):'')+btn('copy:'+id,s.id==='christmas-classics'?'Copy collection link':'Copy show link'))+
  availability+
  (s.bonus.length?'<h3>Also worth a look</h3>'+s.bonus.map(b=>'<p>'+esc(b.filter(Boolean).join(' · '))+'</p>').join(''):''))
 }
