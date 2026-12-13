@@ -1,6 +1,29 @@
 """Run after npm run build with Playwright Chromium installed."""
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+
+def header(page):
+    buttons = page.locator(".mast nav button")
+    assert [button.get_attribute("id") for button in buttons.all()] == ["browse", "sound"]
+    assert buttons.first.inner_text().strip() == "Find & Browse"
+    assert page.locator("#find").count() == 0
+
+
+def first_paint(browser):
+    page = browser.new_page(java_script_enabled=False)
+    page.goto(Path("index.html").resolve().as_uri())
+    header(page)
+    assert page.get_attribute("#stage", "aria-busy") == "true"
+    for width, height in [(320,568), (375,812), (390,844), (568,320), (844,390), (1440,900)]:
+        page.set_viewport_size({"width":width, "height":height})
+        assert page.locator("#stage :is(button, a):visible").count() == 0, (width,height)
+    assert not page.text_content("#watch") and not page.text_content("#previous")
+    assert page.is_disabled("#previous")
+    assert page.text_content("#lights").strip() == "Season progress"
+    page.close()
+    print("PASS static navigation, loading card and count-free progress label")
 
 
 def verify(page):
@@ -8,6 +31,13 @@ def verify(page):
     page.set_default_timeout(6000)
     for width, height in [(390,844), (375,812)]:
         page.set_viewport_size({"width":width, "height":height})
+        header(page)
+        assert page.get_attribute("#stage", "aria-busy") is None
+        assert page.inner_text("#emptyLights") == "Season progress · 0 / 92"
+        assert page.is_disabled("#previous")
+        assert page.is_visible("#watch") and page.get_attribute("#stream", "href")
+        for field in ["#showLabel", "#episode", "#meta", "#hook", "#vibes", "#stream"]:
+            assert page.is_visible(field) and page.inner_text(field).strip(), field
         bounds = page.evaluate("""() => {
             const visible = [...document.querySelectorAll('button, a[href], input, summary, select, [role="button"]')]
                 .filter(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible')
@@ -19,6 +49,7 @@ def verify(page):
     initial = page.get_attribute("#stream", "data-episode")
     page.click("#shake")
     assert page.get_attribute("#stream", "data-episode") != initial
+    assert page.is_enabled("#previous") and page.inner_text("#previous") == "Previous pick"
     page.click("#previous")
     assert page.is_hidden("#previous") and page.get_attribute("#stream", "data-episode") == initial
     print("PASS fresh mobile control count, watch actions above the fold and Previous trail")
@@ -43,8 +74,12 @@ def verify(page):
             if (row.part === 2) db.mark(row.id, true, 1)
             db.select(row.id)
             check(document.querySelector('#decision'), row, 'card')
-            if (meta.getBoundingClientRect().bottom > hook.getBoundingClientRect().top ||
-                vibes.getBoundingClientRect().bottom > stream.getBoundingClientRect().top)
+            if (!showLabel.textContent || !episode.textContent || !meta.textContent ||
+                !stream.textContent || !stream.getAttribute('href') || !watch.offsetHeight ||
+                meta.getBoundingClientRect().bottom > hook.getBoundingClientRect().top ||
+                vibes.getBoundingClientRect().bottom > stream.getBoundingClientRect().top ||
+                stream.nextElementSibling !== watch ||
+                stream.getBoundingClientRect().bottom > watch.getBoundingClientRect().top + 1)
                 errors.push(['order', row.id, row.part])
             if (row.part === 2) db.mark(row.id, false, 1)
         }
@@ -60,7 +95,8 @@ def verify(page):
                 show.list.forEach((ep,i) => check(cards[i], ep.parts[part-1] || ep, 'browse'))
                 document.querySelector('#sheet').close()
             }
-            document.querySelector('#find').click()
+            document.querySelector('#browse').click()
+            document.querySelector('#sheet [data-do=find]').click()
             const field = document.querySelector('#findTitle')
             for (const ep of db.all) {
                 if (part === 2 && ep.n !== 2) continue
@@ -137,7 +173,8 @@ def verify(page):
 
 if __name__ == "__main__":
     with sync_playwright() as driver:
-        browser = driver.chromium.launch()
+        browser = driver.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        first_paint(browser)
         page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce", has_touch=True)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))

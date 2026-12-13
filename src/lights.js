@@ -12,7 +12,10 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
  let signature=''
  function draw(){
   const bits=db.lightBits(),count=ratio(bits)
-  if($('count').textContent!==count)$('count').textContent=count
+  if($('count').textContent!==count){
+   $('count').textContent=count
+   $('progressDot').textContent=count?' ·':''
+  }
   const key=[...bits].join(',')+'/'+compact.matches
   if(key===signature)return
   signature=key

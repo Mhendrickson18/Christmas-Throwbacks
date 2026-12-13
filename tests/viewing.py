@@ -88,7 +88,8 @@ def flows(context, url):
     assert showing() != first and not progress()
     page.tap("#previous")
     assert showing() == first
-    page.tap("#find")
+    page.tap("#browse")
+    page.tap("[data-do=find]")
     page.fill("#findTitle", "The Strike")
     launch(page, page.locator('.localEpisode[data-episode="seinfeld-9-10"]'), keyboard=True)
     page.reload()
@@ -189,7 +190,8 @@ def dismissals(context, url):
     page.goto(url)
     original = page.evaluate("db.pick.id")
     for title, target in [("The Strike", "#previous"), ("The Toaster", "#globe")]:
-        page.tap("#find")
+        page.tap("#browse")
+        page.tap("[data-do=find]")
         page.fill("#findTitle", title)
         anchor = page.locator(".localEpisode").first
         episode = anchor.get_attribute("data-episode")
@@ -200,7 +202,8 @@ def dismissals(context, url):
         assert page.evaluate("db.pick.id") == original
         assert page.evaluate("""id=>!db.watched(id)&&
           JSON.parse(localStorage.getItem('xmas-episodes-offers-v1')).ids.includes(id)""", episode)
-    page.tap("#find")
+    page.tap("#browse")
+    page.tap("[data-do=find]")
     page.fill("#findTitle", "The Race")
     launch(page, page.locator(".localEpisode").first)
     other = context.new_page()
@@ -250,7 +253,8 @@ def continuations(context, url):
     assert page.locator("#stream").get_attribute("data-part") == "2"
     page.tap("#previous")
     assert page.evaluate("stream.dataset.episode==='the-office-3-10'&&stream.dataset.part==='2'")
-    page.tap("#find")
+    page.tap("#browse")
+    page.tap("[data-do=find]")
     page.fill("#findTitle", "Classy Christmas")
     assert page.locator(".localEpisode").first.get_attribute("data-part") == "2"
     assert not page.evaluate("db.all.some(e=>db.watched(e.id))")

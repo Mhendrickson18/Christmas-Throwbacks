@@ -43,7 +43,8 @@ def run(browser, root):
     assert page.evaluate("decision.getAnimations().length===0")
     page.keyboard.press("ArrowLeft")
     assert page.get_attribute("#stream","href")==initial
-    page.click("#find")
+    page.click("#browse")
+    page.click("[data-do=find]")
     page.fill("#findTitle","M")
     for key in ["w","Space","m","ArrowLeft"]:page.keyboard.press(key)
     assert page.input_value("#findTitle").lower()=="mw m"

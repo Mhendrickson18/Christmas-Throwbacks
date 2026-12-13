@@ -38,9 +38,13 @@ def sweep(browser):
                 if(root.scrollHeight>innerHeight+1 || root.scrollWidth>innerWidth+1)
                     failures.push([ep.id,'overflow',root.scrollHeight,root.scrollWidth])
                 if(world.offsetHeight<140)failures.push([ep.id,'globe',world.offsetHeight])
-                for(const id of ['showName','lights','filters','globe','shake','stream',
-                                 'watch','previous','sound','find','browse']){
+                const show = document.querySelector('#showName').offsetWidth?'showName':'showLabel'
+                if(stream.getBoundingClientRect().bottom > watch.getBoundingClientRect().top + 1)
+                    failures.push([ep.id,'watch above stream'])
+                for(const id of [show,'lights','filters','globe','shake','stream',
+                                 'watch','previous','sound','browse']){
                     const el=document.getElementById(id), r=el.getBoundingClientRect()
+                    if(id==='previous'&&!db.previous&&el.hidden&&el.disabled)continue
                     const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
                     if(!el.contains(hit))failures.push([ep.id,id,hit?.id])
                 }

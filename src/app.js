@@ -271,14 +271,15 @@ function update(reason){
  stream.dataset.kind=url?.verified&&url.kind==='episode'&&url.access==='subscription'?'episode':'options'
  if(url)stream.setAttribute('aria-label',label+' · '+title+' (opens in a new tab)')
  else stream.removeAttribute('aria-label')
- $('watch').hidden=$('more').hidden=!e
- const watched=!!e&&db.partWatched(e.id,part)
- $('watch').setAttribute('aria-pressed',watched)
- $('watch').textContent=watched?'Watched ✓ — Undo':e?.n===2?'Watched part '+part:'We watched it'
- $('watch').setAttribute('aria-label',watched?'Watched · Undo'+(e.n===2?' part '+part:''):$('watch').textContent)
- $('previous').textContent=canSkip()?'Skip':'Previous pick'
- $('previous').disabled=!canSkip()&&!db.previous
- $('previous').hidden=$('previous').disabled
+ stream.hidden=false
+ const watch=$('watch'),watched=!!e&&db.partWatched(e.id,part)
+ watch.setAttribute('aria-pressed',String(watched))
+ watch.textContent=!e?'':watched?'Watched ✓ — Undo':e.n===2?'Watched part '+part:'We watched it'
+ watch.setAttribute('aria-label',watched?'Watched · Undo'+(e.n===2?' part '+part:''):watch.textContent)
+ watch.hidden=$('more').hidden=!e
+ const previous=$('previous'),skippable=canSkip()
+ previous.hidden=previous.disabled=!skippable&&!db.previous
+ previous.textContent=previous.hidden?'':skippable?'Skip':'Previous pick'
  const continuation=otherPart(e)
  $('partAction').hidden=!continuation
  if(continuation)$('partAction').textContent=db.partWatched(e.id,continuation)?'Undo part '+continuation:'Back to part 1'
@@ -379,7 +380,8 @@ function repeatedMark(ev){
  if(!ev.detail)return false
  const last=lastMarkPress
  lastMarkPress={time:ev.timeStamp,x:ev.clientX,y:ev.clientY}
- return ev.detail>1||!!last&&ev.timeStamp-last.time<425&&Math.hypot(ev.clientX-last.x,ev.clientY-last.y)<40
+ // A touch click count can carry across a reload at the same coordinates.
+ return !!last&&(ev.detail>1||ev.timeStamp-last.time<425&&Math.hypot(ev.clientX-last.x,ev.clientY-last.y)<40)
 }
 const watchAction=()=>[current()?.id,$('watch').textContent,$('stream').dataset.part].join('/')
 $('watch').onpointerdown=()=>{pressed=watchAction()}
@@ -721,7 +723,7 @@ document.addEventListener('keydown',ev=>{
  }
  navigate(ev,document.querySelector('.heirloom'))
 })
-for(const id of ['browse','find','sound','ambient'])$(id).onclick=()=>go(id)
+for(const id of ['browse','sound','ambient'])$(id).onclick=()=>go(id)
 $('showName').onclick=()=>current()?show(current().show.id):browse()
 $('more').onclick=()=>current()&&go('detail:'+current().id)
 function route(){

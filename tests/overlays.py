@@ -52,6 +52,7 @@ def mobile(page, url):
     assert page.inner_text('#emptyLights') == f'Season progress · 0 / {total}'
     page.evaluate("db.select('the-office-2-10')")
     page.tap('#watch')
+    assert page.inner_text('#count') == f'1 / {total}'
     page.reload()
     assert page.inner_text('#count') == f'1 / {total}'
     assert page.get_attribute('#lights','aria-label') == f'Season progress · 1 of {total} lights watched'
@@ -66,14 +67,14 @@ def mobile(page, url):
     for w,h in [(320,568),(375,812),(390,844),(430,932),(568,320),(844,390)]:
         page.set_viewport_size(dict(width=w,height=h))
         for name in ['browse','find','filters','lights']:
-            opener='#browse' if name=='find' and page.is_hidden('#find') else '#'+name
+            opener='#browse' if name=='find' else '#'+name
             assert page.locator(opener).evaluate("""e=>{
               const r=e.getBoundingClientRect()
               return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
             }"""), (w,h,name)
             page.tap(opener)
             if name=='find':
-                if opener=='#browse': page.tap('[data-do=find]')
+                page.tap('[data-do=find]')
                 page.fill('#findTitle','office')
                 page.locator('.manualEntry').evaluate('d=>d.open=true')
                 page.keyboard.press('Space')

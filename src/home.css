@@ -66,11 +66,10 @@ button:disabled { cursor: default }
   text-shadow: 0 .04em .2em #091108;
 }
 .mast nav { gap: 2.6vw; font-weight: 500; letter-spacing: -.01em }
-#find { gap: .62em }
 #sound { gap: .35em }
 #sound span { display: none }
 @media (min-width: 370px) {
-  .mast #notice[hidden]~nav #sound span { display: inline }
+  .mast:not(:has(#notice:not([hidden]))) #sound span { display: inline }
 }
 #sound svg { width: 1.72em }
 #sound :is(.waves,.paused,.starting), #sound:is([data-state=playing],[data-state=paused],[data-state=starting]) .quiet { display: none }
@@ -99,7 +98,17 @@ button:disabled { cursor: default }
   background: radial-gradient(ellipse, #0d0500 0%, #0d0500b8 42%, transparent 72%);
 }
 #world { display: block; width: 100%; height: auto; aspect-ratio: 10/11; pointer-events: none }
-#stage[aria-busy="true"] { visibility: hidden }
+/* Show only a quiet placeholder until the first complete card is ready. */
+#stage[aria-busy="true"] > * { display: none !important }
+#stage[aria-busy="true"]::before {
+  content: ""; display: block; height: clamp(10rem, 35dvh, 18rem);
+  background:
+    linear-gradient(#cfad7140 0 0) 0 23% / 29% .65em,
+    linear-gradient(#f7edda24 0 0) 0 44% / 79% 2em,
+    linear-gradient(#f7edda1c 0 0) 0 63% / 54% .75em,
+    linear-gradient(#f7edda1c 0 0) 0 75% / 67% .75em;
+  background-repeat: no-repeat;
+}
 #stage {
   position: relative;
   width: calc(100% - var(--desk-x) - var(--gutter));
@@ -121,7 +130,10 @@ button:disabled { cursor: default }
 #episode[data-size="medium"] { font-size: 4.75vw }
 #episode[data-size="long"] { font-size: 4vw }
 #meta { margin: .28em 0 0; color: var(--muted); white-space: pre-wrap; line-height: 1.32; text-wrap: balance }
-.screening { margin-top: 1.1em; gap: 1em }
+.screening {
+  flex-direction: column; align-items: stretch;
+  width: fit-content; max-width: 100%; margin-top: 1.1em;
+}
 #stream {
   min-height: max(var(--hit), 2.9em); padding: .48em 1.27em;
   background: var(--cream); color: #10251b;
@@ -132,7 +144,7 @@ button:disabled { cursor: default }
   content: ''; flex: none; width: .76em; height: .86em;
   background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
-#watch { flex: none; max-width: 45%; gap: .86em; letter-spacing: inherit }
+#watch { flex: none; gap: .86em; letter-spacing: inherit }
 #watch::before {
   content: ''; flex: none; width: 1.39em; height: .74em;
   border-inline-start: .109em solid; border-block-end: .109em solid;
@@ -140,7 +152,7 @@ button:disabled { cursor: default }
 }
 #watch[aria-pressed="true"] { color: #ffd59a }
 #watch[aria-pressed="true"]::before { display: none }
-.picks { margin-top: .75em; gap: 2em }
+.picks { margin-top: .15em; gap: 2em }
 #shake { gap: .62em; letter-spacing: inherit }
 #shake svg { width: 1.5em; stroke-width: 1.25 }
 #resetFilters { color: #ffda98; font-weight: 550; text-decoration: underline; text-underline-offset: .2em }
@@ -151,7 +163,7 @@ button:disabled { cursor: default }
 @media (hover: hover) {
   .heirloom button:not(:disabled):hover { color: #ffda98 !important }
   #stream:hover { background: #ffddab }
-  #showName:hover, #browse:hover, #find:hover { text-decoration: underline; text-decoration-thickness: .065em; text-underline-offset: .24em }
+  #showName:hover, #browse:hover { text-decoration: underline; text-decoration-thickness: .065em; text-underline-offset: .24em }
 }
 .ambient .heirloom { cursor: none }
 .ambient :is(.mast, #stage, .hearth) { opacity: 0; transition: opacity 1.6s; pointer-events: none }
@@ -292,7 +304,7 @@ button:disabled { cursor: default }
   .wordmark { font-size: clamp(1.12rem, 5.2vw, 2rem) }
   .mast nav { gap: 2.6vw; white-space: nowrap }
   .mobileOnly { display: inline }
-  .heirloom :is(#find,#more,#ambient), .heirloom #lights[data-empty], #stage #showName, #stage[data-compact] #showName { display: none }
+  .heirloom :is(#more,#ambient), .heirloom #lights[data-empty], #stage #showName, #stage[data-compact] #showName { display: none }
   #stage[data-compact] #showLabel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
   #emptyLights { grid-column: 4; justify-self: end; color: var(--muted) }
   #showLabel { display: block; margin: .35em 0 .55em; line-height: 1.24 }
@@ -305,8 +317,7 @@ button:disabled { cursor: default }
   .hearth #filters { grid-column: 1 / 4 }
   #stage #shake { color: #fff1d5; font-weight: 550 }
   .preview { margin: .54em 0 0 }
-  #stage #partAction { flex-basis: 100% }
-  #stage .picks:has(#partAction:not([hidden])) { row-gap: 0 }
+  #stage .picks:has(#partAction:not([hidden])) { gap: 0 .5em }
   #sound { margin-right: -.28em }
   #sound svg { width: 1.52em }
   .evening { min-height: 0; padding: 0; flex-direction: column; flex: 1 0 auto }
@@ -323,9 +334,10 @@ button:disabled { cursor: default }
   #globe { left: 50%; bottom: 0; height: 100%; width: auto; max-width: 94vw; max-height: 103.4vw }
   #stage, .hearth { width: min(37rem, 100% - var(--gutter) * 2); margin-inline: auto }
   #stage {
-    text-align: center; font-size: clamp(1rem, 3.7vw, 1.27rem);
+    text-align: center; font-size: clamp(1rem, min(3.7vw, 2.2dvh), 1.27rem);
     padding-block: min(1.4dvh,1rem) 0;
   }
+  #stage[aria-busy="true"]::before { background-position-x: center }
   #showLabel {
     font-size: .85em; text-align: center; justify-content: center;
     letter-spacing: .235em; padding-left: .235em;
@@ -336,11 +348,11 @@ button:disabled { cursor: default }
   #hook { font-size: .93em; line-height: 1.33; margin: 0 }
   #meta { font-size: .86em; margin-top: .36em }
   #vibes { justify-content: center; margin-top: .42em }
-  .screening { justify-content: center; margin-top: .85em; gap: .72em }
+  .screening { width: min(100%, 18rem); margin: .85em auto 0 }
   #stream { min-height: max(var(--hit), 2.98em); font-size: 1em; padding: .58em .78em; gap: .6em; box-shadow: 0 2px 10px #0003 }
   #watch { font-size: .93em; font-weight: 500; gap: .6em }
   #watch::before { width: 1.23em; height: .65em }
-  .picks { justify-content: center; gap: 1.35em; margin: .36em auto 0; border-bottom: 1px solid #cfb17e38 }
+  .picks { justify-content: center; gap: 1.35em; margin: 0 auto; border-bottom: 1px solid #cfb17e38 }
   #shake { gap: .46em }
   #shake svg { width: 1.26em }
   .hearth { position: relative; inset: auto; font-size: .9rem; padding-block: .18em max(.2em,env(safe-area-inset-bottom)) }
@@ -369,7 +381,7 @@ button:disabled { cursor: default }
   .mast nav { gap: .82em }
   #sound { margin-right: -.35em }
   #stream { padding-inline: .68em }
-  .screening, .picks { gap: .7em }
+  .picks { gap: .7em }
   .hearth { font-size: .82rem }
 }
 @media (max-width: 355px) {
@@ -395,10 +407,11 @@ button:disabled { cursor: default }
   #decision .episodeVibes { gap: .16rem }
   #decision .episodeVibes > span { padding-inline: .35em }
 }
-/* Leave room for the extra Undo row on short, two-part cards. */
+/* Keep the playback actions in view on the shortest phones. */
 @media (max-width: 355px) and (max-height: 600px) {
-  #stage:has(#partAction:not([hidden])) #showLabel { margin-block: 0 }
-  #stage:has(#partAction:not([hidden])) #meta { margin-top: 0 }
+  #showLabel { margin-block: 0 }
+  #meta { margin-top: 0 }
+  #stage .picks { margin-top: .48em }
 }
 /* Landscape phones use the two-column composition. */
 @media (min-width: 535px) and (max-height: 615px), (min-width: 535px) and (max-width: 849px) and (min-aspect-ratio: 11/10) {
@@ -413,7 +426,8 @@ button:disabled { cursor: default }
   #episode[data-size="long"] { font-size: min(3.7vw,6.7dvh) }
   #hook { font-size: .93em; margin-block: .2em; line-height: 1.22 }
   #vibes { margin-top: .24em }
-  .picks, .screening { gap: .72em; margin-top: .14em }
+  .picks { gap: .72em }
+  .picks, .screening { margin-top: .14em }
   #stream { font-size: .95em; padding: .36em .64em }
   .hearth { font-size: .82rem }
   #bulbs > * { height: 20px }
@@ -427,9 +441,24 @@ button:disabled { cursor: default }
   #episode[data-size] { font-size: 1.22rem }
   #stage { font-size: .8rem }
   #hook { max-width: 100% }
-  .picks:has(#partAction:not([hidden])) { flex-wrap: nowrap; gap: .32em }
   #vibes { margin: 0 }
   #bulbs > * { height: 11px }
+}
+/* Keep the provider directly above Watch, with pick history alongside on short screens. */
+@media (max-width: 355px) and (max-height: 600px), (min-width: 535px) and (max-height: 414px) {
+  #stage:not([aria-busy]) {
+    display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); column-gap: .45em;
+  }
+  #decision, #stage .tuning, #shake, #resetFilters { grid-column: 1 / -1 }
+  #stage .screening { width: 100% }
+  #stage .picks { display: grid; gap: 0; align-content: center; width: 100%; border: 0 }
+  #stage .picks:has(#partAction:not([hidden])) { grid-template-columns: 1fr 1fr; gap: 0; font-size: .87em }
+  #stage :is(.picks button, #stream, #watch) { min-height: 44px }
+  #more { position: absolute; bottom: 0; right: 0 }
+}
+@media (min-width: 535px) and (max-height: 330px) {
+  #stage #episode { font-size: 1.07rem; line-height: 1 }
+  #meta, .screening, .picks { margin-top: 0 }
 }
 @media (forced-colors: active) {
   #bulbs .lit::after { forced-color-adjust: none; background: LinkText }
