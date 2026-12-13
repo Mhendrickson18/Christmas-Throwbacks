@@ -371,10 +371,10 @@ test('Disabled choices stay outside the pass. Dismissing the final option allows
  const alternative=two.all.find(e=>e!==two.pick);
  assert(two.dismiss(alternative.id));assert(two.shake());assert.equal(two.pick.id,alternative.id);
 });
-test('A single subscribed series can repeat once, then yields to another show even across reloads',()=>{
+test('A preferred service respects the last two shows across reloads',()=>{
  const a=app({[R]:['netflix'],[O]:['the-west-wing','christmas-classics']}).state;
- assert.equal(a.db.pick.show.id,'seinfeld');assert(a.db.shake());
  assert.equal(a.db.pick.show.id,'seinfeld');assert(a.db.links(a.db.pick)[0].preferred);
+ assert(a.db.shake());assert.notEqual(a.db.pick.show.id,'seinfeld');
  const b=app({},a.records).db;
  assert(b.shake());assert.notEqual(b.pick.show.id,'seinfeld');
  assert(b.shake());assert.equal(b.pick.show.id,'seinfeld');
@@ -382,6 +382,31 @@ test('A single subscribed series can repeat once, then yields to another show ev
   const {db}=app({[R]:services});
   const opener=db.pick;assert(db.shake());assert.notEqual(db.pick.show.id,opener.show.id);
   if(services.length)assert(db.links(db.pick)[0].preferred);
+ }
+});
+
+test('Doctor Who and every other shelf stay spaced across two full passes, a reload and a new day',()=>{
+ let a=app({[F]:['doctor-who']}).state;
+ const history=[],size=a.db.pool().length;
+ let seed=20261212;
+ for(let pass=0;pass<2;pass++){
+  const seen=new Set();
+  for(let i=0;i<size;i++){
+   a.random=((seed=Math.imul(seed,1664525)+1013904223)>>>0)/2**32;
+   if(pass===0&&i===20){a.advance(9);a.trigger('focus')}
+   else if(pass||i)assert(a.db.shake());
+   const ep=a.db.pick;
+   assert(!seen.has(ep.id),ep.id);
+   assert(!history.slice(-2).includes(ep.show.id),ep.show.id);
+   seen.add(ep.id);
+   history.push(ep.show.id);
+   if(pass===0&&i===10){
+    a=app({},a.records).state;
+    assert.equal(a.db.pick.id,ep.id);assert.equal(a.draws,0);
+   }
+  }
+  assert.equal(seen.size,size);
+  assert.equal([...seen].filter(id=>id.startsWith('doctor-who-')).length,15);
  }
 });
 
