@@ -69,7 +69,7 @@ button:disabled { cursor: default }
 #find { gap: .62em }
 #sound { gap: .35em }
 #sound span { display: none }
-@media (min-width: 385px) {
+@media (min-width: 370px) {
   .mast #notice[hidden]~nav #sound span { display: inline }
 }
 #sound svg { width: 1.72em }
@@ -97,6 +97,7 @@ button:disabled { cursor: default }
   background: radial-gradient(ellipse, #0d0500 0%, #0d0500b8 42%, transparent 72%);
 }
 #world { display: block; width: 100%; height: auto; aspect-ratio: 10/11; pointer-events: none }
+#stage[aria-busy="true"] { visibility: hidden }
 #stage {
   position: relative;
   width: calc(100% - var(--desk-x) - var(--gutter));
@@ -104,7 +105,8 @@ button:disabled { cursor: default }
   font-size: max(1rem, 1.62vw); letter-spacing: -.012em;
   overflow-wrap: anywhere;
 }
-#showName {
+.mobileOnly { display: none }
+#showName, #showLabel {
   max-width: 100%; text-align: left; justify-content: flex-start;
   color: var(--brass); font-weight: 700; text-transform: uppercase;
   letter-spacing: .318em; font-size: .99em;
@@ -116,7 +118,7 @@ button:disabled { cursor: default }
 }
 #episode[data-size="medium"] { font-size: 4.75vw }
 #episode[data-size="long"] { font-size: 4vw }
-#meta { margin: 0; color: var(--muted); white-space: pre-wrap; line-height: 1.32; text-wrap: balance }
+#meta { margin: .28em 0 0; color: var(--muted); white-space: pre-wrap; line-height: 1.32; text-wrap: balance }
 .screening { margin-top: 1.1em; gap: 1em }
 #stream {
   min-height: max(var(--hit), 2.9em); padding: .48em 1.27em;
@@ -135,7 +137,7 @@ button:disabled { cursor: default }
   transform: translateY(-.13em) rotate(-45deg);
 }
 #watch[aria-pressed="true"] { color: #ffd59a }
-#watch[aria-pressed="true"]::before { filter: drop-shadow(0 0 .28em #db8420) }
+#watch[aria-pressed="true"]::before { display: none }
 .picks { margin-top: .75em; gap: 2em }
 #shake { gap: .62em; letter-spacing: inherit }
 #shake svg { width: 1.5em; stroke-width: 1.25 }
@@ -178,13 +180,16 @@ button:disabled { cursor: default }
   display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; overflow: hidden;
 }
-#stage[data-compact] #showName { width: 100%; letter-spacing: .11em; font-size: .88em }
+#stage[data-compact] :is(#showName,#showLabel) { width: 100%; letter-spacing: .11em; font-size: .88em }
 #stage[data-compact] #episode { font-size: 1.88em; line-height: 1.09 }
 @media (max-width: 375px) and (max-height: 650px) {
   #stage[data-compact] #episode { font-size: 1.53em }
 }
 .scene { display: contents }
 #sound[data-state="playing"] svg { color: #ffd693 }
+.preview { min-height: .55em }
+#hook { font: inherit; max-width: none; font-size: .94em; line-height: 1.38; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: .5em 0 }
+#meta { font-size: .84em }
 .episodeHook {
   display: block; font: 400 1.08em/1.28 var(--serif); letter-spacing: normal;
   max-width: 50ch; margin: .4em 0; text-wrap: pretty; color: var(--cream);
@@ -200,13 +205,19 @@ button:disabled { cursor: default }
 #sheet .episodeVibes { font-size: 1rem; margin: .36em 0 .6em }
 #sheet .episodePreview h3 { margin: 0 0 .25rem }
 @media (max-width: 420px) {
-  #sheet .episodeHook, #decision .episodeHook {
+  #sheet .episodeHook {
     max-width: none; font-size: 1rem; font-family: 'Times New Roman', Times, serif; text-wrap: balance;
   }
   .episodeVibes > span { font-size: .69rem; padding-inline: .48em }
 }
-#resetFilters, #undo, #filters.active { color: #ffda98 }
-#resetFilters { text-decoration: underline; text-underline-offset: .2em }
+#partAction, #filters.active { color: #ffda98 }
+#filterCount {
+  display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em;
+  padding: 0 .32em; border-radius: 1em; font-size: .86em; font-weight: 700;
+  background: #ffda98; color: #10251b; text-shadow: none;
+}
+.picks:has(#partAction:not([hidden])) { gap: .7em; flex-wrap: wrap }
+#partAction { font-size: .87em }
 .hearth {
   position: absolute; bottom: env(safe-area-inset-bottom); inset-inline: var(--gutter);
   display: grid; align-items: center; grid-template-columns: auto 1fr auto auto;
@@ -216,8 +227,7 @@ button:disabled { cursor: default }
 .hearth::before { content: ''; position: absolute; z-index: -1; inset: -8px calc(-1 * var(--gutter)) 0; background: linear-gradient(transparent,#070e09a1) }
 .hearth button { text-shadow: inherit }
 #filters { gap: .54em; justify-self: start }
-#filters #pool { color: var(--muted); font-weight: 400 }
-#filters span:first-of-type { border-right: 1px solid #bda47e7a; padding-right: .6em }
+#filters #pool { color: var(--muted); font-weight: 400; border-left: 1px solid #bda47e7a; padding-left: .65em }
 #filters.active svg { filter: drop-shadow(0 0 .23rem #fa7f1d) }
 #lights { grid-column: 4; justify-self: end; gap: .15em; text-shadow: 0 2px 6px #130a05 }
 #lights svg { width: .95em }
@@ -274,7 +284,22 @@ button:disabled { cursor: default }
   }
   .wordmark { font-size: clamp(1.12rem, 5.2vw, 2rem) }
   .mast nav { gap: 2.6vw; white-space: nowrap }
-  #find svg { display: none }
+  .mobileOnly { display: inline }
+  .heirloom :is(#find,#more,#ambient), .heirloom #lights[data-empty], #stage #showName, #stage[data-compact] #showName { display: none }
+  #stage[data-compact] #showLabel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+  #emptyLights { grid-column: 4; justify-self: end; color: var(--muted) }
+  #showLabel { display: block; margin: .35em 0 .55em; line-height: 1.24 }
+  #stage .tuning { margin: 0; justify-content: center; gap: .85em }
+  #stage .tuning button { min-height: 44px; font-size: .86em }
+  #stage #rule { padding-left: .9em; border-left: 0; position: relative }
+  #stage #rule::before { content: ""; position: absolute; left: 0; height: 1em; border-left: 1px solid #ad905b77 }
+  #stage #tune span { max-width: 12em }
+  #stage #tune.active span { text-decoration: none }
+  .hearth #filters { grid-column: 1 / 4 }
+  #stage #shake { color: #fff1d5; font-weight: 550 }
+  .preview { margin: .54em 0 0 }
+  #stage #partAction { flex-basis: 100% }
+  #stage .picks:has(#partAction:not([hidden])) { row-gap: 0 }
   #sound { margin-right: -.28em }
   #sound svg { width: 1.52em }
   .evening { min-height: 0; padding: 0; flex-direction: column; flex: 1 0 auto }
@@ -294,25 +319,23 @@ button:disabled { cursor: default }
     text-align: center; font-size: clamp(1rem, 3.7vw, 1.27rem);
     padding-block: min(1.4dvh,1rem) 0;
   }
-  #showName {
+  #showLabel {
     font-size: .85em; text-align: center; justify-content: center;
-    letter-spacing: .235em; padding-left: .235em; min-height: 2.55em;
+    letter-spacing: .235em; padding-left: .235em;
   }
   #episode { font-size: clamp(2rem, 10vw, 3.6rem); margin: 0 }
   #episode[data-size="medium"] { font-size: clamp(1.92rem, 8.3vw, 3.15rem) }
   #episode[data-size="long"] { font-size: clamp(1.67rem, 7.45vw, 2.77rem) }
-  #hook { line-height: 1.28; margin: .36em auto; text-wrap: balance }
-  #meta { font-size: .86em }
-  #vibes { justify-content: center; margin-top: .35em }
-  .screening { justify-content: center; margin-top: .98em; gap: .96em }
-  #stream { min-height: max(var(--hit), 2.98em); font-size: 1em; padding: .58em .98em; gap: .6em }
-  #watch { font-size: .93em; gap: .6em }
+  #hook { font-size: .93em; line-height: 1.33; margin: 0 }
+  #meta { font-size: .86em; margin-top: .36em }
+  #vibes { justify-content: center; margin-top: .42em }
+  .screening { justify-content: center; margin-top: .85em; gap: .72em }
+  #stream { min-height: max(var(--hit), 2.98em); font-size: 1em; padding: .58em .78em; gap: .6em; box-shadow: 0 2px 10px #0003 }
+  #watch { font-size: .93em; font-weight: 500; gap: .6em }
   #watch::before { width: 1.23em; height: .65em }
-  .picks { justify-content: center; gap: 1.35em; margin-top: .36em }
+  .picks { justify-content: center; gap: 1.35em; margin: .36em auto 0; border-bottom: 1px solid #cfb17e38 }
   #shake { gap: .46em }
   #shake svg { width: 1.26em }
-  #more { margin: 0 -.35em }
-  #more svg { width: 1.24em }
   .hearth { position: relative; inset: auto; font-size: .9rem; padding-block: .18em max(.2em,env(safe-area-inset-bottom)) }
   .hearth::before { display: none }
   .ambient .scene { position: static }
@@ -324,10 +347,8 @@ button:disabled { cursor: default }
   #bulbs > *::after { width: 5.5px }
   .hearth { column-gap: .45rem }
   #filters { gap: .42em }
-  #filters span:first-of-type { display: none }
+  #filters #pool { display: none }
   #ambient { margin-left: -.68em }
-  .hearth:has(#undo:not([hidden])) { font-size: .82rem; column-gap: .28em }
-  .hearth:has(#undo:not([hidden])) #lights svg { display: none }
 }
 @media (max-width: 635px) {
   .wordmark { max-width: 5.1em }
@@ -337,27 +358,22 @@ button:disabled { cursor: default }
   #bulbs > * { height: 15px }
 }
 @media (max-width: 384px) {
-  .mast nav { gap: .26em }
-  #find span { display: none }
-  #find svg { display: block; width: 1.48em }
-  #sound { margin-right: -.62em }
+  .mast nav { gap: .82em }
+  #sound { margin-right: -.35em }
   #stream { padding-inline: .68em }
   .screening, .picks { gap: .7em }
   .hearth { font-size: .82rem }
-  .hearth:has(#undo:not([hidden])) { column-gap: .62em }
-  #undo { max-width: 5.75em }
 }
 @media (max-height: 725px) and (max-width: 534px) {
   .heirloom { --head: 3rem }
   #stage { padding: 0; font-size: .93rem }
-  #showName { min-height: 2.25em }
+  #showLabel { margin-block: .2em }
   #episode { font-size: 2.03rem }
   #episode[data-size] { font-size: 1.67rem }
   #episode[data-size="long"] { font-size: 1.46rem }
-  #hook { margin-block: .3em }
-  #vibes { margin-top: .25em }
-  .screening { margin-top: .48em }
-  .picks { margin: 0 }
+  #stage .preview, #stage #vibes { margin-top: .25em }
+  #stage .screening { margin-top: .48em }
+  #stage .picks { margin-top: 0 }
   #bulbs > * { height: 11px }
   .hearth { padding-top: 0 }
 }

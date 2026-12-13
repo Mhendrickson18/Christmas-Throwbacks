@@ -11,13 +11,15 @@ const done=e=>db.watched(e.id)
 const sessionKey='xmas-episodes-viewing-v1'
 function restoreViewing(){
  try{
-  const {pending,partTwo,recent,visits}=JSON.parse(sessionStorage.getItem(sessionKey))||{}
-  return {pending,partTwo,recent,visits}
+  const {pending,partTwo,visits}=JSON.parse(sessionStorage.getItem(sessionKey))||{}
+  return {pending,partTwo,visits}
  }catch{return {}}
 }
 const viewing=restoreViewing()
 function remember(){
- try{sessionStorage.setItem(sessionKey,JSON.stringify(viewing))}catch{} // memory still works
+ // Only actual outbound visits take priority over a fresh draw on reload.
+ const pending=viewing.pending?.transient?null:viewing.pending
+ try{sessionStorage.setItem(sessionKey,JSON.stringify({...viewing,pending}))}catch{} // memory still works
 }
 const snapshot=e=>({id:e.id,title:e.title,show:e.show.title})
 function resolve(saved){
@@ -31,7 +33,7 @@ delete viewing.partTwo
 const partFlags=e=>Number(db.partWatched(e.id,1))+2*Number(db.partWatched(e.id,2))
 function reconcileViewing(reason){
  if(['reset','restore','lights'].includes(reason)){
-  viewing.pending=viewing.recent=null
+  viewing.pending=null
   viewing.visits={}
  }
  // Preserve explicit visits to a particular half when Previous returns to
@@ -42,13 +44,12 @@ function reconcileViewing(reason){
   if(visit&&[1,2].includes(visit.part)&&visit.flags===partFlags(ep)&&!ep.show.off)visits[row.id]=visit
  }
  viewing.visits=visits
- const p=viewing.pending,e=resolve(p),last=resolve(viewing.recent)
+ const p=viewing.pending,e=resolve(p)
  if(!e||!Number.isInteger(p.part)||p.part<1||p.part>e.n||p.watched!==done(e)||p.off!==e.show.off||
    (p.flags!=null&&p.flags!==partFlags(e))||
    ['shake','select','back','filters'].includes(reason))viewing.pending=null
  const visit=visits[db.pick?.id]
  if(reason==='back'&&visit&&visit.part!==db.nextPart(db.pick))rememberLaunch(db.pick,visit.part,false)
- if(!last||!done(last))viewing.recent=null
  remember()
 }
 const current=()=>resolve(viewing.pending)||db.pick
@@ -60,8 +61,8 @@ function getLink(e,part=partOf(e)){
  return (url&&links.find(v=>v.url===url))||links[0]
 }
 const canSkip=()=>viewing.pending&&(viewing.pending.sheet||viewing.pending.id!==db.pick?.id)
-function rememberLaunch(e,part,fromSheet,url){
- viewing.pending={...snapshot(e),part,url,watched:done(e),flags:partFlags(e),off:e.show.off,sheet:fromSheet||!!canSkip()}
+function rememberLaunch(e,part,fromSheet,url,outbound=false){
+ viewing.pending={...snapshot(e),part,url,transient:!outbound,watched:done(e),flags:partFlags(e),off:e.show.off,sheet:fromSheet||!!canSkip()}
  remember()
 }
 function skip(){
@@ -75,7 +76,7 @@ function otherPart(e){
  const other=3-partOf(e)
  return db.partWatched(e.id,other)||other===1?other:0
 }
-function undo(){
+function switchPart(){
  const e=current()
  const part=otherPart(e)
  if(part){
@@ -85,9 +86,6 @@ function undo(){
   if(db.partWatched(e.id,part))db.mark(e.id,false,part)
   rememberLaunch(e,part,fromSheet,alternate?.url)
   update('part')
- }else{
-  const last=resolve(viewing.recent)
-  if(last&&done(last))mark(last,false,viewing.recent.part)
  }
  $('stream').focus()
 }
@@ -141,13 +139,108 @@ function sound(){
    (db.warning?'<button id="retry">Retry</button>':''):''
  if($('retry'))$('retry').onclick=()=>db.retry()
 }
+// The card gets one line. Episode details keeps the full hook for each part.
+const cardHooks={
+ 'modern-family-1-10':'Who burned the Dunphys’ couch?',
+ 'modern-family-3-10':'Christmas starts poolside. Dinner’s tonight.',
+ 'modern-family-5-10':'Gloves on, Manny. Jay wants a real tree.',
+ 'modern-family-7-9':'Gloria’s snowy getaway hits a heat wave.',
+ 'modern-family-10-10':'Phil borrows the tree one time too many.',
+ 'modern-family-11-9':'Why does Cam need everyone to be happy?',
+ 'raymond-1-12':'Did Mickey Mantle really sign that ball?',
+ 'raymond-2-12':'Ray and Debra want a little privacy.',
+ 'raymond-3-12':'Did Ray’s parents like the toaster?',
+ 'raymond-4-11':'Who gets to be in Ray’s family portrait?',
+ 'raymond-5-11':'Debra’s gift comes with a golf trip for Ray.',
+ 'raymond-6-12':'Who gets final say on the family newsletter?',
+ 'raymond-7-11':'Ray promised a thoughtful gift. Now what?',
+ 'raymond-8-10':'Can CDs make up for Dad’s ruined vinyl?',
+ 'the-nanny-1-8':'Fran’s bonus is spent before it arrives.',
+ 'the-nanny-3-12':'A Swiss convent or a kibbutz for Maggie?',
+ 'the-nanny-3-14':'Fran and a talking dog head north.',
+ 'coach-3-12':'Hayden’s ex has a cure for the Christmas blues.',
+ 'coach-5-12':'Did Dauber just propose by mistake?',
+ 'coach-6-12':'Luther finds a whole party of Van Dams.',
+ 'coach-9-8':'The playoffs or his son’s first Christmas?',
+ 'seinfeld-3-12':'Bargain cashmere. One tiny catch.',
+ 'seinfeld-4-12':'Elaine checks her photo a little too late.',
+ 'seinfeld-6-10':'Kramer takes a stand in a Santa suit.',
+ 'seinfeld-7-10':'How much can one stick of gum cost Jerry?',
+ 'seinfeld-8-10':'Can George outdo a shipwreck survivor?',
+ 'seinfeld-9-10':'Get the pole. Frank has grievances.',
+ 'the-office-2-10':'Yankee Swap puts Pam’s teapot up for grabs.',
+ 'the-office-3-10':'One bad card sends Michael to Benihana.',
+ 'the-office-3-10/2':'Pam and Karen fight back with karaoke.',
+ 'the-office-5-11':'Phyllis throws a party that catches fire.',
+ 'the-office-6-13':'Phyllis is Santa. Michael takes it personally.',
+ 'the-office-7-11':'Jim picks a snowball fight with Dwight.',
+ 'the-office-7-11/2':'Dwight turns the lot into a battlefield.',
+ 'the-office-8-10':'Andy grants wishes. Erin has mixed feelings.',
+ 'the-office-9-9':'Dwight takes charge of Christmas in Scranton.',
+ 'the-west-wing-1-10':'A coat connects Toby to a stranger.',
+ 'the-west-wing-2-10':'A Christmas song stirs memories for Josh.',
+ 'the-west-wing-3-9':'Leo remembers a campaign born on a napkin.',
+ 'the-west-wing-4-11':'Toby’s father turns up in a snowstorm.',
+ 'the-west-wing-5-9':'Three daughters come home. So does politics.',
+ 'the-west-wing-6-9':'Bartlet has a summit. Josh has an asteroid.',
+ 'psych-2-10':'Dinner at the Gusters’. Dad’s the suspect.',
+ 'psych-3-9':'A little girl needs Santa out of jail.',
+ 'psych-5-14':'What if Shawn had never come back?',
+ 'monk-4-9':'A regifted bottle becomes Monk’s next case.',
+ 'monk-5-9':'Forty years later, Monk rides with Dad.',
+ 'monk-6-10':'A rooftop Santa brings traffic to a halt.',
+ 'monk-7-9':'Stottlemeyer pins his hopes on a fountain.',
+ 'christmas-classics-charlie-brown':'Can the cast stop dancing and rehearse?',
+ 'christmas-classics-rudolph':'A bright nose meets a would-be dentist.',
+ 'christmas-classics-grinch':'Whoville’s decorations are in danger.',
+ 'christmas-classics-frosty':'The magician wants Frosty’s hat back.',
+ 'christmas-classics-santa-claus':'Kris has toys to deliver. The mayor says no.',
+ 'christmas-classics-year-without-santa':'Santa calls in sick. Enter the Miser brothers.',
+ 'christmas-classics-claymation':'Two dinosaurs host a Christmas concert.',
+ 'christmas-classics-garfield':'Garfield finds a kindred spirit in Grandma.',
+ 'christmas-classics-mickey':'Scrooge McDuck meets Dickens.',
+ 'christmas-classics-emmet-otter':'Two secret entries in one talent show.',
+ 'christmas-classics-snowman':'At midnight, the snowman has plans.',
+ 'christmas-classics-drummer-boy':'One boy, one drum, a road to Bethlehem.',
+ 'christmas-classics-twas-the-night':'One rude letter. A whole town on thin ice.',
+ 'christmas-classics-magoo':'Magoo takes the stage as Scrooge.',
+ 'christmas-classics-charlie-brown-again':'Sally’s big moment in the play is coming.',
+ 'christmas-classics-muppets-letters':'Gonzo forgot to mail three letters.',
+ 'christmas-classics-prep-landing':'After 227 years, Wayne gets a rookie.',
+ 'christmas-classics-naughty-nice':'Wayne calls in the Coal Bucket Brigade.',
+ 'doctor-who-2005':'Earth is on the Sycorax wish list.',
+ 'doctor-who-2006':'A bride lands in the TARDIS. She’s late.',
+ 'doctor-who-2007':'The Titanic crashes into the TARDIS.',
+ 'doctor-who-2008':'Victorian London has two Doctors. Or does it?',
+ 'doctor-who-2009':'The Master returns. Wilf steps up.',
+ 'doctor-who-2010':'One Christmas Eve to change a miser’s heart.',
+ 'doctor-who-2011':'The caretaker brings a mysterious present.',
+ 'doctor-who-2012':'The snow in Victorian London fights back.',
+ 'doctor-who-2013':'A strange signal interrupts Clara’s dinner.',
+ 'doctor-who-2014':'The Doctor calls for backup. Santa answers.',
+ 'doctor-who-2015':'River Song sweeps the Doctor into a caper.',
+ 'doctor-who-2016':'A masked hero joins the Doctor in NYC.',
+ 'doctor-who-2017':'Two Doctors meet in the snow.',
+ 'doctor-who-2023':'Ruby’s Christmas mystery leads to goblins.',
+ 'doctor-who-2024':'Joy checks in. Dinosaurs are on the itinerary.',
+ 'glee-2-10':'Sue rigs Secret Santa. Brittany still believes.',
+ 'glee-3-9':'Two Christmas gigs. One New Directions.',
+ 'glee-4-10':'Separate holiday stories start to overlap.',
+ 'glee-5-8':'A living Nativity and a gig as mall elves.',
+ 'christmas-classics-snowdog':'A snow puppy with socks for ears.',
+ 'bobs-burgers-4-8':'The Belchers flee a giant candy cane.',
+ 'bobs-burgers-9-10':'Save the sledding hill. Knit three scarves.',
+ 'christmas-classics-pluto-tree':'Only Pluto sees who’s hiding in the tree.',
+ 'christmas-classics-shaun-flight':'Shaun comes home one lamb short.',
+ 'christmas-classics-guardians-holiday':'Did anyone ask Kevin Bacon?',
+}
 function update(reason){
  reconcileViewing(reason)
  const e=current(), n=total(db.all),url=e&&getLink(e)
  const title=e?.title??(n?'No matching picks':'Choose a show')
  $('episode').textContent=title
  $('episode').dataset.size=title.length>30?'long':title.length>18?'medium':''
- $('showName').textContent=e?.show.title??'The collection'
+ $('showLabel').textContent=$('showName').textContent=e?.show.title??'The collection'
  $('stage').toggleAttribute('data-compact',!!e?.show.custom&&(title.length>30||e.show.title.length>22))
  const part=e&&partOf(e)
  if(e?.n===2&&e===db.pick){
@@ -155,37 +248,42 @@ function update(reason){
   remember()
  }
  const item=e?.parts[part-1]||e
- $('hook').textContent=item?.hook||''
+ $('hook').title=item?.hook||''
+ $('hook').textContent=item?.hook?cardHooks[e.id+(part===2?'/2':'')]||item.hook:''
  $('hook').hidden=!item?.hook
  $('vibes').innerHTML=(item?.vibes||[]).map(v=>'<span>'+esc(v)+'</span>').join('')
  $('vibes').hidden=!item?.vibes?.length
  const display=e?.n===2?'Season '+item.s+' · Episode '+item.e+' · '+e.year:e?.display
  $('meta').textContent=e?[display,item.runtime?item.runtime+'m':'',e.n===2?'Part '+part:'',e.show.off?'Outside rotation':''].filter(Boolean).join(' · '):n?'Try another filter or include watched episodes.':'Turn on a show to start.'
  const stream=$('stream')
- stream.textContent=url?.label??'Browse shows'
+ // Keep purchase, rental, directory and stale-link labels honest.
+ let label=url?.label
+ if(url?.verified&&url.kind==='episode'){
+  if(url.access==='subscription')label=label.replace(/^Part [12] · /,'Open on ')
+  if(url.access==='ad-supported')label=label.replace(/^(.+?)(?: player)? · (?:With ads|Ads)$/,'Open on $1 · Ads')
+ }
+ stream.textContent=label??'Browse shows'
  stream.href=url?.url??'#collection'
  stream.dataset.episode=e?.id||''
  stream.dataset.part=part||''
  stream.dataset.kind=url?.verified&&url.kind==='episode'&&url.access==='subscription'?'episode':'options'
- if(url)stream.setAttribute('aria-label',url.label+' · '+title+' (opens in a new tab)')
+ if(url)stream.setAttribute('aria-label',label+' · '+title+' (opens in a new tab)')
  else stream.removeAttribute('aria-label')
  $('watch').hidden=$('more').hidden=!e
  const watched=!!e&&db.partWatched(e.id,part)
  $('watch').setAttribute('aria-pressed',watched)
- $('watch').textContent=watched?'Watched · Undo':e?.n===2?'Watched part '+part:'We watched it'
+ $('watch').textContent=watched?'Watched ✓ — Undo':e?.n===2?'Watched part '+part:'We watched it'
+ $('watch').setAttribute('aria-label',watched?'Watched · Undo'+(e.n===2?' part '+part:''):$('watch').textContent)
  $('previous').textContent=canSkip()?'Skip':'Previous pick'
  $('previous').disabled=!canSkip()&&!db.previous
- const last=resolve(viewing.recent)
+ $('previous').hidden=$('previous').disabled
  const continuation=otherPart(e)
- $('undo').hidden=!continuation&&(!last||last.id===e?.id)
- $('undo').textContent=continuation?(db.partWatched(e.id,continuation)?'Undo part '+continuation:'Back to part 1'):'Undo watched'
- $('undo').title=$('undo').textContent+' · '+(continuation?title:last?.title||'')
- $('undo').setAttribute('aria-label',$('undo').title)
- const target=last&&!last.show.custom?last:null
- $('rule').hidden=!target
- if(target){
-  $('rule').textContent=christmasCourt.verdict(target)?'Last verdict':'Christmas Court'
-  $('rule').title='Christmas Court · '+target.title
+ $('partAction').hidden=!continuation
+ if(continuation)$('partAction').textContent=db.partWatched(e.id,continuation)?'Undo part '+continuation:'Back to part 1'
+ $('rule').hidden=!e||!!e.show.custom
+ if(!$('rule').hidden){
+  $('rule').textContent='Christmas Court'
+  $('rule').title='Christmas Court · '+title+(christmasCourt.verdict(e)?' · Review verdict':'')
   $('rule').setAttribute('aria-label',$('rule').title)
  }
  $('tune').classList.toggle('active',cheer.active())
@@ -227,23 +325,35 @@ window.addEventListener('soundchange',sound)
 function shake(){
  if(!db.all.length)return $('browse').click()
  if(!db.pool().length)return cheer.active()?tuner.open():filters.open()
- if(viewing.pending&&viewing.pending.id!==db.pick?.id&&db.pool().includes(db.pick)){skip();jazz.shake();return}
+ if(viewing.pending&&viewing.pending.id!==db.pick?.id){
+  if(db.pool().includes(db.pick)){skip();jazz.shake();return}
+  // A streamed return card may differ from a now ineligible saved pick.
+  db.select(viewing.pending.id)
+ }
  viewing.pending=null
  if(db.shake())jazz.shake()
  else{update('only');globe.set(db.pick,true);jazz.shake();notify('One pick left. Change filters for more choices.')}
 }
 $('shake').onclick=shake
-$('previous').onclick=()=>canSkip()?skip():db.back()
-$('undo').onclick=undo
+$('previous').onclick=()=>{
+ if(canSkip())return skip()
+ const restoreFocus=document.activeElement===$('previous')
+ if(db.back()&&restoreFocus&&$('previous').hidden)$('shake').focus({preventScroll:true})
+}
+$('partAction').onclick=switchPart
 function mark(e,on,part){
  if(!e)return
+ const onCard=!sheet.open&&current()?.id===e.id
+ const returning=onCard?viewing.pending:null
  db.refresh()
  // A different tab can replace an added show (including its old slug).
  if(!resolve(snapshot(e))||!db.mark(e.id,on,part))return
+ if(onCard&&(e.id!==db.pick?.id||part!==db.nextPart(e))){
+  rememberLaunch(e,part,returning?.sheet,returning?.url)
+  update('part')
+ }
  if(on){
-  viewing.recent={...snapshot(e),part}
-  // If another pick is already waiting behind a return card, keep it.
-  if((e.id!==db.pick?.id&&db.pool().includes(db.pick))||!db.shake())update('watched')
+  if(!onCard&&(e.id===db.pick?.id||!db.pool().includes(db.pick)))db.shake()
   const finished=!e.show.custom&&db.lightBits().size===season.lights.length
   globe.reward();jazz.reward(finished)
   if(finished){
@@ -270,8 +380,9 @@ const watchAction=()=>[current()?.id,$('watch').textContent,$('stream').dataset.
 $('watch').onpointerdown=()=>{pressed=watchAction()}
 $('watch').onclick=event=>{
  const e=current()
- if(!e||repeatedMark(event)||(event.detail&&pressed&&pressed!==watchAction()))return
+ if(!e||(event.detail&&pressed&&pressed!==watchAction()))return
  const part=partOf(e),watched=db.partWatched(e.id,part)
+ if(!watched&&repeatedMark(event))return
  if(!watched&&e.n===2&&!db.partWatched(e.id,3-part)){
   const provider=getLink(e).provider
   const next=db.links(e,3-part).find(v=>v.provider===provider&&v.kind==='episode')
@@ -312,7 +423,7 @@ function launch(event){
  const e=byId(a.dataset.episode),part=Number(a.dataset.part)
  if(!e||!Number.isInteger(part)||part<1||part>e.n)return
  const fromSheet=sheet.contains(a)
- rememberLaunch(e,part,fromSheet,a.href)
+ rememberLaunch(e,part,fromSheet,a.href,true)
  // Leave the anchor and its default navigation intact. A return from
  // Browse or Find lands on the same episode even after a tab reload.
  if(fromSheet){
@@ -321,7 +432,7 @@ function launch(event){
  }
 }
 document.addEventListener('click',event=>{
- if(!event.target.closest('#watch,[data-do^="mark:"]'))lastMarkPress=null
+ if(!(event.target instanceof Element)||!event.target.closest('#watch,[data-do^="mark:"]'))lastMarkPress=null
  launch(event)
 })
 document.addEventListener('auxclick',ev=>{if(ev.button===1)launch(ev)})
@@ -363,7 +474,7 @@ sheet.onclick=ev=>{
 function pace(){
  const now=new Date(),y=now.getFullYear(),xmas=now.getMonth()===11&&now.getDate()===25
  const target=new Date(y+Number(now>=new Date(y,11,26)),11,25)
- const ms=Math.max(0,target-now),n=total(db.all),left=n-lit(db.all),p=left/Math.max(1,Math.ceil(ms/86400000))
+ const ms=Math.max(0,target.getTime()-now.getTime()),n=total(db.all),left=n-lit(db.all),p=left/Math.max(1,Math.ceil(ms/86400000))
  const status=!n?'Turn a show on to begin.':!left?'Mission complete. Every light is on. Go to bed.':xmas?'It is Christmas. No deadlines today. Carry on.':p<=1?'One a night and you coast in.':p<=2.5?'Two a night keeps you on schedule.':p<=4?'Tight. Skip the dishes.':p<=7?'Aggressive. Cancel something.':'Heroic. Clear the calendar and the couch.'
  const clock=xmas?'Merry Christmas!':Math.floor(ms/86400000)+'d '+Math.floor(ms/3600000%24)+'h '+Math.floor(ms/60000%60)+'m '+Math.floor(ms/1000%60)+'s to Christmas'
  return lit(db.all)+' of '+n+' watched in rotation · '+clock+(left&&!xmas?' · '+p.toFixed(1)+' a night':'')+'<br>'+status
@@ -374,9 +485,11 @@ function favoriteButton(s){
  return '<button data-do="favorite:'+esc(s.id)+'" aria-pressed="'+active+'">'+(active?'Remove favorite':s.id==='christmas-classics'?'Favorite collection':'Favorite show')+'</button>'
 }
 function browse(){
+ const pick=current()
+ const shortcuts=actions(btn('find','Find or add','primary')+(pick?btn('detail:'+pick.id,'Episode details')+btn('show:'+pick.show.id,'Browse '+pick.show.title):''))
  const favorites=db.favorites.map(byShow).filter(Boolean)
  const shelf=db.shows.slice().sort((a,b)=>Number(!!b.collection)-Number(!!a.collection))
- panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('showdown','Christmas Showdown')+btn('settings','Family settings'))+
+ panel('browse','The collection',shortcuts+'<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('showdown','Christmas Showdown')+btn('settings','Family settings'))+
  (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title+(s.custom?' · Yours':''))).join('')+'</nav>':'')+
  '<div class="shelf">'+shelf.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.list[0].plate||s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.custom?'Yours · ':'')+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
  lights.fill($('collectionBulbs'),$('collectionHint'))
@@ -530,8 +643,8 @@ async function go(action,el){
 }
 function ambient(on){
  document.body.classList.toggle('ambient',on);globe.ambient(on)
- document.querySelector('.heirloom').inert=on
- if(!on)$('ambient').focus({preventScroll:true})
+ document.querySelector('.heirloom').toggleAttribute('inert',on)
+ if(!on)($('ambient').offsetWidth?$('ambient'):$('sound')).focus({preventScroll:true})
 }
 let wakeUntil=0
 for(const type of ['pointerdown','keydown','wheel','click','pointermove'])window.addEventListener(type,ev=>{
@@ -542,7 +655,7 @@ for(const type of ['pointerdown','keydown','wheel','click','pointermove'])window
  if(type==='pointerdown')wakeUntil=performance.now()+750
 },{capture:true,passive:false})
 document.addEventListener('keydown',ev=>{
- if(ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||
+ if(!(ev.target instanceof HTMLElement)||ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||
     ev.target.isContentEditable||ev.target.matches('input:not([type=checkbox]),select,textarea'))return
  if(!sheet.open&&!ev.shiftKey){
   const key=ev.key.toLowerCase()
@@ -619,13 +732,20 @@ function ruleOn(e){
   if(button)button.textContent='Christmas Court · '+cheer.rating(e)+'/5'
  },showdown)
 }
-$('rule').onclick=()=>ruleOn(resolve(viewing.recent))
-const tuner=createCheerPanel({$,panel,filters,draw:()=>{
+$('rule').onclick=()=>ruleOn(current())
+const tuner=createCheerPanel({$,panel,draw:()=>{
  viewing.pending=null
  if(db.shake())jazz.shake()
  else update('only')
 }})
 window.addEventListener('hashchange',()=>{if(!afterImport)route()})
+const requested=byId(new URLSearchParams(location.search).get('episode'))
+if(requested)viewing.pending=null
+reconcileViewing('boot')
+db.start(requested?.id,!!viewing.pending)
+// A direct link can preview a disabled show without adding it to the rotation.
+if(requested?.show.off)rememberLaunch(requested,db.nextPart(requested),true)
 update('boot')
+$('stage').removeAttribute('aria-busy')
 if(!lights.importLink())route()
 })()

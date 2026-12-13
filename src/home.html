@@ -2,7 +2,7 @@
   <header class="mast">
     <h1 class="wordmark">Christmas Throwbacks</h1>
     <nav aria-label="Collection and settings">
-      <button id="browse" type="button" aria-haspopup="dialog">Browse shows</button>
+      <button id="browse" type="button" aria-haspopup="dialog"><span class="mobileOnly">Find &amp;&nbsp;</span>Browse shows</button>
       <button id="find" type="button" aria-haspopup="dialog" aria-label="Find a show or episode" title="Find a show or episode">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><path d="m16 16 6 6"/></svg>
         <span>Find</span>
@@ -23,23 +23,19 @@
         <canvas id="world" width="1200" height="1320" aria-hidden="true"></canvas>
       </button>
     </div>
-    <section id="stage" aria-labelledby="episode">
-      <button id="showName" type="button" aria-haspopup="dialog" title="Browse this show">The Office</button>
+    <section id="stage" aria-labelledby="episode" aria-busy="true">
       <div id="decision" aria-live="polite" aria-atomic="true">
-        <h2 id="episode">Christmas Party</h2>
-        <p id="meta">Season 2 · Episode 10 · 2005 · 21m</p>
-        <p id="hook" class="episodeHook" hidden></p>
-        <div id="vibes" class="episodeVibes" hidden></div>
-      </div>
-      <div class="tuning">
-        <button id="tune" aria-haspopup="dialog" type="button">
-          <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15a10 10 0 0 1 20 0M12 5v3m-7 0 2 2m12-2-2 2M12 15l4-6"/><circle cx="12" cy="15" r="1.5"/></svg>
-          <span>Cheer-O-Meter</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 5 3 3 3-3"/></svg>
-        </button>
-        <button type="button" hidden id="rule" aria-haspopup="dialog">Christmas Court</button>
+        <button id="showName" type="button" aria-haspopup="dialog" title="Browse this show"></button>
+        <p id="showLabel" class="mobileOnly"></p>
+        <h2 id="episode"></h2>
+        <p id="meta"></p>
+        <div class="preview">
+          <p id="hook" class="episodeHook" hidden></p>
+          <div id="vibes" class="episodeVibes" hidden></div>
+        </div>
       </div>
       <div class="screening">
-        <a id="stream" target="_blank" rel="noopener noreferrer">Open on Peacock</a>
+        <a id="stream" target="_blank" rel="noopener noreferrer"></a>
         <button id="watch" type="button" aria-pressed="false" aria-keyshortcuts="W">We watched it</button>
       </div>
       <div class="picks">
@@ -47,11 +43,18 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v5h6M2.4 8.7A9.35 9.35 0 1 1 5 19"/></svg>
           Shake again
         </button>
-        <button id="resetFilters" type="button" hidden>Reset filters</button>
-        <button id="previous" type="button" aria-keyshortcuts="ArrowLeft" disabled>Previous pick</button>
+        <button id="previous" type="button" aria-keyshortcuts="ArrowLeft" hidden disabled>Previous pick</button>
+        <button id="partAction" type="button" hidden></button>
         <button id="more" type="button" aria-label="Episode details and more options" title="Episode details and more options" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><path d="M11 11h1v6m-1.5 0h3M12 7.2v.4" stroke-width="1.7"/></svg>
         </button>
+      </div>
+      <div class="tuning">
+        <button id="tune" aria-haspopup="dialog" type="button">
+          <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15a10 10 0 0 1 20 0M12 5v3m-7 0 2 2m12-2-2 2M12 15l4-6"/><circle cx="12" cy="15" r="1.5"/></svg>
+          <span>Cheer-O-Meter</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 5 3 3 3-3"/></svg>
+        </button>
+        <button type="button" hidden id="rule" aria-haspopup="dialog">Christmas Court</button>
       </div>
     </section>
   </main>
@@ -63,9 +66,9 @@
     </button>
     <button id="filters" type="button" aria-haspopup="dialog" title="Filters · My Streamers">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
-      <span>Filters</span><span id="pool"></span>
+      <span>Filters</span><span id="filterCount" hidden></span><span id="pool"></span>
     </button>
-    <button id="undo" type="button" hidden>Undo watched</button>
+    <span id="emptyLights" class="mobileOnly"></span>
     <button id="lights" type="button" aria-haspopup="dialog" title="Season progress">
       <span id="count" aria-live="polite" aria-atomic="true">Season progress</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>

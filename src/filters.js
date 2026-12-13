@@ -1,6 +1,7 @@
 window.createFilters=function({$,panel,esc,notify}){
- const label=(n,f)=>'Pool: '+n+(f.reruns?' picks':' unwatched')
- const active=f=>f.quick||f.kids||f.reruns||f.services.length>0||f.vibes.length>0
+ const label=(n,f)=>'Pool: '+n+(f.reruns||db.completed()?' picks':' unwatched')
+ const count=f=>f.services.length+new Set([...f.vibes,...(f.kids?['Kid-Friendly']:[])]).size+Number(f.quick)+Number(f.reruns)+
+  Number(!!cheer.state.mood)+Number(!!cheer.state.level)
  function apply(filters){
   if(!filters)window.cheer?.choose(0,'')
   db.setFilters(filters)
@@ -20,7 +21,9 @@ window.createFilters=function({$,panel,esc,notify}){
   const service=({id,name})=>'<label><input type="checkbox" name="service" value="'+id+'" '+
    (f.services.includes(id)?'checked':'')+'>'+esc(name)+'<small></small></label>'
   const host=panel('filters','Pick filters',
-   '<form id="filterForm"><div class="quick">'+flag('quick','Quick watch (under 30m)')+flag('reruns','Include already watched')+'</div>'+
+   '<form id="filterForm">'+(cheer.active()?'<p class="stats">Cheer-O-Meter · '+esc(cheer.label())+'</p>':'')+
+   (db.completed()?'<p class="stats">All watched. Picking from your rotation again.</p>':'')+
+   '<div class="quick">'+flag('quick','Quick watch (under 30m)')+flag('reruns','Include already watched')+'</div>'+
    '<p class="stats">Two-part stories count as one pick. Quick watch uses each part’s runtime.</p>'+
    '<fieldset class="vibeChoices"><legend>Vibes</legend>'+
    '<p class="stats">Match any selected vibe, or leave all clear. Kid-Friendly suggests watching with a parent.</p>'+
@@ -29,11 +32,11 @@ window.createFilters=function({$,panel,esc,notify}){
    '<div class="streamers">'+destinations.services.map(service).join('')+'</div>'+
    '<p class="stats">Counts reflect your other filters and include U.S. subscription matches with season or series links. Plans vary. Apple TV purchases and rentals don’t count.</p>'+
    '<div class="actions filterActions"><span role="status" id="emptyFilters" hidden>No matching picks. Reset filters to start over.</span><button type="submit" class="primary" id="applyFilters"></button>'+
-   '<button type="button" id="clearFilters">Reset filters</button></div></form>','')
+   '<button type="button" id="clearFilters" hidden>Reset filters</button></div></form>','')
   function read(){
    const form=new FormData($('filterForm'))
    const vibes=Array.from(host.querySelectorAll('.vibeChoices input:checked'),box=>box.value)
-   return {services:form.getAll('service'),vibes,quick:form.has('quick'),kids:false,reruns:form.has('reruns')}
+   return {services:form.getAll('service').map(String),vibes,quick:form.has('quick'),kids:false,reruns:form.has('reruns')}
   }
   function preview(){
    const next=read(),n=db.pool(next).length
@@ -43,6 +46,7 @@ window.createFilters=function({$,panel,esc,notify}){
    $('applyFilters').textContent='Apply · '+label(n,next)
    $('applyFilters').disabled=!n
    $('emptyFilters').hidden=!!n
+   $('clearFilters').hidden=!count(next)&&!count(f)
    $('clearFilters').classList.toggle('primary',!n)
   }
   host.onchange=preview
@@ -51,32 +55,14 @@ window.createFilters=function({$,panel,esc,notify}){
   preview()
  }
  function draw(){
-  const f=db.filters,n=db.pool(f).length
+  const f=db.filters,n=db.pool(f).length,total=count(f)
   $('pool').textContent=label(n,f)
-  $('filters').setAttribute('aria-label','Filters · My Streamers · '+label(n,f))
-  $('filters').classList.toggle('active',active(f))
-  $('resetFilters').hidden=!!n||!active(f)
-  $('shake').hidden=!$('resetFilters').hidden
+  $('filterCount').hidden=!total
+  $('filterCount').textContent=total?String(total):''
+  $('filters').setAttribute('aria-label','Filters'+(total?' · '+total+' active':'')+' · My Streamers · '+label(n,f))
+  $('filters').classList.toggle('active',!!total)
   $('shake').disabled=!n
-  if(!n&&!active(f)&&window.cheer?.active()){
-   $('resetFilters').hidden=false
-   $('resetFilters').textContent='Clear mood'
-   $('shake').hidden=true
-   return
-  }
-  if(!n&&!active(f)&&db.all.length){
-   $('shake').hidden=true
-   $('resetFilters').hidden=false
-   $('resetFilters').textContent='Include watched'
-  }else $('resetFilters').textContent='Reset filters'
  }
  $('filters').onclick=open
- $('resetFilters').onclick=()=>{
-  if(!active(db.filters)&&window.cheer?.active()){
-   cheer.choose(0,'')
-   return apply(db.filters)
-  }
-  apply(active(db.filters)?undefined:{...db.filters,reruns:true})
- }
  return {open,draw}
 }

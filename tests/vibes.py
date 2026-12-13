@@ -6,19 +6,36 @@ from playwright.sync_api import sync_playwright
 def verify(page):
     page.goto(Path("index.html").resolve().as_uri())
     page.set_default_timeout(6000)
+    for width, height in [(390,844), (375,812)]:
+        page.set_viewport_size({"width":width, "height":height})
+        bounds = page.evaluate("""() => {
+            const visible = [...document.querySelectorAll('button, a[href], input, summary, select, [role="button"]')]
+                .filter(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible')
+            const actions = ['stream','watch'].map(id => document.getElementById(id).getBoundingClientRect())
+            return {controls:visible.length, above:actions.every(r => r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight)}
+        }""")
+        assert bounds['controls'] <= 9 and bounds['above'], bounds
+        assert page.is_hidden('#previous') and page.is_hidden('#filterCount')
+    initial = page.get_attribute("#stream", "data-episode")
+    page.click("#shake")
+    assert page.get_attribute("#stream", "data-episode") != initial
+    page.click("#previous")
+    assert page.is_hidden("#previous") and page.get_attribute("#stream", "data-episode") == initial
+    print("PASS fresh mobile control count, watch actions above the fold and Previous trail")
     report = page.evaluate("""() => {
         const errors = []
         const check = (container, row, surface) => {
             const hook = container?.querySelector('.episodeHook')
             const tags = container?.querySelector('.episodeVibes')
-            if (!hook || !tags || hook.textContent !== row.hook ||
+            const copy = surface === 'card' ? hook?.title : hook?.textContent
+            if (!hook?.textContent || !tags || copy !== row.hook ||
                 JSON.stringify([...tags.children].map(e => e.textContent)) !== JSON.stringify(row.vibes)) {
                 errors.push([surface, row.id, row.part, 'missing or stale copy'])
                 return
             }
             const style = getComputedStyle(hook)
             const lines = Math.round(hook.offsetHeight / parseFloat(style.lineHeight))
-            if (!lines || lines > 2 || hook.scrollHeight > hook.clientHeight + 1 ||
+            if (!lines || lines > (surface === 'card' ? 1 : 2) || hook.scrollHeight > hook.clientHeight + 1 ||
                 hook.scrollWidth > hook.clientWidth + 1 || !tags.offsetHeight ||
                 tags.scrollWidth > tags.clientWidth + 1) errors.push([surface,row.id,row.part,lines])
         }
@@ -57,7 +74,7 @@ def verify(page):
         return {count:season.lights.length,errors}
     }""")
     assert report == {"count": 92, "errors": []}, report
-    print("PASS 92 installments at 375px, complete two-line hooks and pills on Card, Browse and Find")
+    print("PASS 92 installments at 375px, one-line picker hooks, full hooks in Browse and Find, and complete pills")
 
     page.wait_for_function("!location.hash && !document.querySelector('#sheet').open")
     page.click("#filters")
@@ -75,7 +92,7 @@ def verify(page):
             const ep = db.pick, item = ep.parts[db.nextPart(ep)-1] || ep
             return !db.watched(ep.id) && db.links(ep, db.nextPart(ep))[0].preferred &&
                 item.vibes.some(t => ['Mystery','Workplace Chaos'].includes(t)) &&
-                hook.textContent === item.hook && stream.dataset.episode === ep.id
+                hook.title === item.hook && stream.dataset.episode === ep.id
         }""")
     print("PASS 25 shakes with two vibes, Peacock, watched exclusion and persisted settings")
 
@@ -95,10 +112,12 @@ def verify(page):
     page.click("#applyFilters")
     assert page.evaluate("db.pool().length === 1")
     page.click("#watch")
-    assert page.is_visible("#resetFilters") and page.inner_text("#resetFilters") == "Reset filters"
-    page.click("#resetFilters")
+    assert page.inner_text("#filterCount") == "2" and page.is_disabled("#shake")
+    page.click("#filters")
+    assert page.is_visible("#clearFilters") and page.inner_text("#clearFilters") == "Reset filters"
+    page.click("#clearFilters")
     assert page.evaluate("!db.filters.vibes.length && db.pool().includes(db.pick)")
-    print("PASS incompatible choices and exhausted filters both recover with one tap")
+    print("PASS incompatible choices and exhausted filters both recover through the filter panel")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,9 @@ const F=k('favorites'),R=k('services'),H=k('offers');
 const office='the-office-2-10',double='the-office-3-10',first='modern-family-1-10',show='the-office',day='2026-12-8';
 const json=JSON.stringify,copy=o=>JSON.parse(json(o));
 const item=(title='One',e=1)=>({title,eps:[{s:1,e,title:'Christmas',year:2025}]});
-function app(values={},shared=null,blocked=false){
+// Existing storage tests exercise resuming a saved card. Ordinary UI
+// starts and explicit episode URLs are exercised separately below.
+function app(values={},shared=null,blocked=false,returning=true,requested){
  const records=shared||new Map(Object.entries(values).map(([k,v])=>[k,json(v)]));
  const writes=[],events=[],listeners={},timers=new Map();
  let now=new Date(2026,11,8,14),timer=0;
@@ -37,6 +39,7 @@ function app(values={},shared=null,blocked=false){
   setTimeout:(fn,ms)=>{timers.set(++timer,{fn,ms});return timer},clearTimeout:id=>timers.delete(id)
  };
  vm.runInNewContext(code,context);
+ win.db.start(requested,returning);
  return {...Object.defineProperty(state,'db',{value:win.db,enumerable:true}),state};
 }
 test('Golden built-ins, ordered starter IDs, tropes, exact URLs, weighted lights and bonus copy',()=>{
@@ -92,15 +95,16 @@ test('Off discards current, retains eligible previous and allows one-tap recover
  assert(db.back());assert.equal(a.count(T),4);assert.equal(a.draws,1);assert.equal(db.pick.id,office);
  db.enable(show,false);assert.notEqual(db.pick.show.id,show);assert.notEqual(db.previous?.show.id,show);
 });
-test('Unwatched are required by default, reruns require opt-in, all off and singleton are no-ops',()=>{
+test('Unwatched by default, reruns after completion, all off and singleton are no-ops',()=>{
  const all=app().db.all.map(e=>e.id);
  const {db,state:a}=app({[W]:all.filter(id=>id!==double)});
  assert.equal(db.pick.id,double);assert(!db.shake());assert.equal(db.pick.id,double);
- db.mark(double,true);assert(!db.shake());assert.equal(a.draws,0);
- db.setFilters({...db.filters,reruns:true});assert(db.shake());assert.equal(a.draws,1);
+ db.mark(double,true);assert(db.completed());assert.equal(db.pool().length,all.length);
+ assert.equal(db.filters.reruns,false);assert(db.shake());assert.notEqual(db.pick.id,double);assert.equal(a.draws,1);
+ db.setFilters({...db.filters,reruns:true});assert(db.shake());assert.equal(a.draws,2);
  for(const show of db.shows)db.enable(show.id,false);
- assert.equal(db.all.length,0);assert.equal(db.pick,null);assert(!db.shake());assert.equal(a.draws,1);
- assert.equal(db.add(item()),'');assert(db.pick.show.custom);assert(!db.shake());assert.equal(a.draws,1);
+ assert.equal(db.all.length,0);assert.equal(db.pick,null);assert(!db.shake());assert.equal(a.draws,2);
+ assert.equal(db.add(item()),'');assert(db.pick.show.custom);assert(!db.shake());assert.equal(a.draws,2);
 });
 test('Two contexts merge edits even before receipt of storage events. Incoming events perform no writes',()=>{
  const {state:a}=app(),{state:b}=app({},a.records);
@@ -624,4 +628,22 @@ test('Vibes track the next unwatched installment of a two-part story',()=>{
  assert(!matches('Cozy & Heartfelt')&&matches('Offbeat Comedy'));
  assert(db.mark(id,false,1));
  assert(matches('Cozy & Heartfelt')&&!matches('Offbeat Comedy'));
+});
+
+test('Ordinary startup continues the pass without making a Previous entry and respects links',()=>{
+ const {state:a,db}=app({[W]:[office]},null,false,false);
+ assert(!db.watched(db.pick.id));assert.equal(db.previous,null);
+ const seen=new Set([db.pick.id]), recent=[db.pick.show.id];
+ for(let i=0;i<12;i++){
+  const {db:b}=app({},a.records,false,false);
+  assert(!b.watched(b.pick.id));assert(!seen.has(b.pick.id));assert.equal(b.previous,null);
+  assert(!recent.slice(-2).includes(b.pick.show.id));
+  seen.add(b.pick.id);recent.push(b.pick.show.id);
+  const first=b.pick;assert(b.shake());assert.equal(b.previous.id,first.id);
+  assert(!seen.has(b.pick.id));assert(!recent.slice(-2).includes(b.pick.show.id));
+  seen.add(b.pick.id);recent.push(b.pick.show.id);
+ }
+ const linked=app({},a.records,false,false,office);
+ assert.equal(linked.db.pick.id,office);assert.equal(linked.db.previous,null);
+ assert.equal(linked.state.draws,0);assert.deepEqual(a.read(W),[office]);
 });

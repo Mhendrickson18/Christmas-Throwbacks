@@ -373,8 +373,9 @@ function validate(key,value,strict=false){
   if(key===KTONIGHT){
     if(value===null)return null;
     if(!exact(value,['date','id'])||typeof value.id!=='string'||typeof value.date!=='string'||
-       !/^\d{4}-\d{1,2}-\d{1,2}$/.test(value.date)||dateKey(new Date(...value.date.split('-').map((v,i)=>+v-Number(i===1))))!==value.date)
-      invalid('Invalid saved pick.');
+       !/^\d{4}-\d{1,2}-\d{1,2}$/.test(value.date))invalid('Invalid saved pick.');
+    const [year,month,day]=value.date.split('-').map(Number);
+    if(dateKey(new Date(year,month-1,day))!==value.date)invalid('Invalid saved pick.');
     return value;
   }
   if(key===KSND&&typeof value==='boolean')return value;
@@ -470,12 +471,19 @@ function partWatched(id,part=1,marks=watched){
 function nextPart(ep){
   return ep.n===2&&!watched.has(ep.id)&&partWatched(ep.id,1)?2:1;
 }
+// Reopen a completed rotation without changing the saved rerun preference.
+function completed(){
+  const ids=new Set(watched);
+  for(const [local,builtin] of catalog.duplicates)if(ids.has(local))ids.add(builtin);
+  return catalog.all.length>0&&catalog.all.every(e=>catalog.duplicates.has(e.id)||ids.has(e.id));
+}
 function pool(filters=project(KFILTERS),tuning=window.cheer?.state){
+  const reruns=filters.reruns||completed();
   const omitted=new Set(catalog.duplicates.keys());
-  if(!filters.reruns)for(const [local,builtin] of catalog.duplicates)if(watched.has(local))omitted.add(builtin);
+  if(!reruns)for(const [local,builtin] of catalog.duplicates)if(watched.has(local))omitted.add(builtin);
   return catalog.all.filter(ep=>{
     if(window.cheer&&!window.cheer.matches(ep,tuning))return false;
-    if(omitted.has(ep.id)||(!filters.reruns&&watched.has(ep.id)))return false;
+    if(omitted.has(ep.id)||(!reruns&&watched.has(ep.id)))return false;
     const part=nextPart(ep),item=ep.parts[part-1]||ep;
     if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
     if(filters.kids&&!item.vibes?.includes('Kid-Friendly'))return false;
@@ -485,9 +493,9 @@ function pool(filters=project(KFILTERS),tuning=window.cheer?.state){
     return route.preferred&&route.verified&&route.level<=3;
   });
 }
-function recommend(current,random){
+function recommend(current,random,rows=pool()){
   return window.episodeSelection.recommend({
-    affinity:window.cheer?.affinity,rows:pool(),current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
+    affinity:window.cheer?.affinity,rows,current,previous:eligible(trail.at(-1)??offered(current).at(-2)),offered:offered(current),watched,random,
     favorites:new Set(project(KFAVORITES)),link:ep=>links(ep,nextPart(ep))[0]
   });
 }
@@ -509,7 +517,26 @@ function place(next,{back=false,refill=false,temporary=false}={}){
   scalar(KTONIGHT,{id:pick.id,date:stamp});
   scalar(KOFFERS,{ids,trail});
 }
+function start(requested,returning){
+  // A provider return keeps the tab's card. Ordinary loads continue the
+  // shuffle pass, but start a fresh Previous trail.
+  if(!requested&&returning&&pick&&project(KTONIGHT)?.date===stamp)return;
+  const prior=pick;
+  let next=eligible(requested),refill=false;
+  if(!next){
+    const fresh=pool({...project(KFILTERS),reruns:false});
+    const rows=fresh.length?fresh:pool();
+    const result=recommend(prior,Math.random,rows);
+    next=result?.next||(rows.includes(prior)?prior:null);
+    refill=!!result?.refill;
+  }
+  pick=null;
+  trail=[];
+  if(next)place(next,{refill,temporary:blocked.size>0||!!recovery});
+  else if(prior&&!blocked.size&&!recovery)scalar(KTONIGHT,null);
+}
 function rebuild(){
+  const opening=!catalog;
   const newCustom=project(KCUSTOM),disabled=project(KOFF);
   if(!catalog||custom!==newCustom||json([...off])!==json(disabled)){
     custom=newCustom; off=new Set(disabled); catalog=buildCatalog(custom,off);
@@ -519,7 +546,8 @@ function rebuild(){
   const last=eligible(chosen?.id);
   pick=last;
   trail=last&&history.ids.at(-1)!==last.id?[]:visits(history.trail,last);
-  if(last&&chosen.date===stamp)return;
+  // On boot, wait for the URL and session return card before drawing.
+  if(opening||last&&chosen.date===stamp)return;
   if(!catalog.all.length){
     trail=[];
     if(chosen)scalar(KTONIGHT,null);
@@ -527,8 +555,6 @@ function rebuild(){
   }
   // The day changed, or the selection became unavailable. A singleton
   // remains usable even when there is no alternative to shake to.
-  // Draw on first visit and on a new day. A restored pick above consumes no draw.
-  // Repairing a missing or disabled pick keeps the deterministic recovery path.
   const result=recommend(last,last||!history.ids.length?Math.random:undefined);
   if(result||last)place(result?.next||last,{refill:result?.refill,temporary:blocked.size||recovery});
 }
@@ -915,7 +941,7 @@ function boundary(){
   clearTimeout(clock);
   const now=new Date(),next=new Date(now);
   next.setHours(24,0,0,20);
-  clock=setTimeout(resume,Math.max(50,next-now));
+  clock=setTimeout(resume,Math.max(50,next.getTime()-now.getTime()));
 }
 function resume(){refresh();boundary()}
 reconcile();
@@ -924,7 +950,7 @@ window.db=Object.freeze({
   get pick(){return pick},get previous(){return eligible(trail.at(-1))},get warning(){return warning()},
   get services(){return project(KSERVICES).slice()},
   get filters(){return validate(KFILTERS,project(KFILTERS))},
-  pool,setFilters,lightBits,applyLights,nextPart,
+  start,completed,pool,setFilters,lightBits,applyLights,nextPart,
   partWatched:(id,part)=>catalog.byId.has(id)&&integer(part,1,catalog.byId.get(id).n)&&partWatched(id,part),
   get favorites(){return project(KFAVORITES).filter(id=>catalog.shows.some(s=>s.id===id))},
   get starters(){return START.slice()},get tropes(){return TROPES.slice()},

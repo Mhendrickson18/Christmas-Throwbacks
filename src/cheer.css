@@ -1,4 +1,4 @@
-.tuning {display:flex;align-items:center;gap:.55em;margin:.35em 0 -.35em}
+.tuning {display:flex;align-items:center;gap:.7em;margin:.15em 0 0}
 .heirloom #tune,.heirloom #rule {font-size:.78em;min-height:2.65em;color:#f0ca87;gap:.32em}
 #tune svg:first-child {width:1.55em}
 #tune svg:last-child {width:.92em}
@@ -29,10 +29,7 @@
 .moods svg{flex:none;width:1.4rem;fill:none;stroke:#ebc889;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #sheet .moods button:is(:hover,[aria-pressed=true]){background:#b8873e38;border-color:#f0ce8c}
 #sheet #tuningHint{font-size:.79rem;line-height:1.4;margin:.9rem auto 0;color:#d7c9ad}
-#sheet #tuningFilters{color:#f1ce92;font-size:.84rem}
-@media (max-width:534px),(max-aspect-ratio:11/10) and (min-height:541px){.tuning{justify-content:center}}
 @media (max-width:384px),(max-height:725px){
- .tuning{margin:0 0 -.3em}
  .heirloom #tune,.heirloom #rule{font-size:.8rem;min-height:2.3em}
  #sheet .moods button{font-size:.84rem;padding:.4rem;gap:.4rem}
 }

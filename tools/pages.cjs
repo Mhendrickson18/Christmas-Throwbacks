@@ -38,7 +38,7 @@ const additions=episodes.slice(49).map(({id,showId,part,title,year,s,e,runtime,h
  return JSON.stringify({id,showId,part,title,year,s,e,runtime,hook,vibes,format,tags,plate,prop,displayNote})
 })
 const updated=season.replace(/\/\/ BEGIN CLASSICS[\s\S]*?\/\/ END CLASSICS/,()=>
- '// BEGIN CLASSICS\nconst additions=[\n  '+additions.join(',\n  ')+'\n]\n// END CLASSICS')
+ '// BEGIN CLASSICS\n/** @type {SpecialEpisode[]} */\nconst additions=[\n  '+additions.join(',\n  ')+'\n]\n// END CLASSICS')
 if(process.argv.includes('--check')){
  if(updated!==season)throw Error('Run node tools/pages.cjs, then node build.cjs')
 }else fs.writeFileSync(seasonPath,updated)

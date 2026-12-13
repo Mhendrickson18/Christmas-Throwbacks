@@ -11,6 +11,7 @@ function setup(t,{activePart}={}){
   for(const name of ['identity','destinations','selection','season','data','search']){
     w.eval(fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8'));
   }
+  w.db.start(undefined,false);
   const $=s=>w.document.querySelector(s),links=()=>[...w.document.querySelectorAll('.localEpisode')];
   const cleanup=w.findShow($('#host'),{added:id=>added.push(id),
     getLink:activePart?(ep,part)=>w.db.links(ep,part??(ep.parts.length?activePart:1))[0]:undefined});

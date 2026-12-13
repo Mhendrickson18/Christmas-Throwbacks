@@ -90,7 +90,7 @@ button:disabled { cursor: default }
 #find { gap: .62em }
 #sound { gap: .35em }
 #sound span { display: none }
-@media (min-width: 385px) {
+@media (min-width: 370px) {
   .mast #notice[hidden]~nav #sound span { display: inline }
 }
 #sound svg { width: 1.72em }
@@ -118,6 +118,7 @@ button:disabled { cursor: default }
   background: radial-gradient(ellipse, #0d0500 0%, #0d0500b8 42%, transparent 72%);
 }
 #world { display: block; width: 100%; height: auto; aspect-ratio: 10/11; pointer-events: none }
+#stage[aria-busy="true"] { visibility: hidden }
 #stage {
   position: relative;
   width: calc(100% - var(--desk-x) - var(--gutter));
@@ -125,7 +126,8 @@ button:disabled { cursor: default }
   font-size: max(1rem, 1.62vw); letter-spacing: -.012em;
   overflow-wrap: anywhere;
 }
-#showName {
+.mobileOnly { display: none }
+#showName, #showLabel {
   max-width: 100%; text-align: left; justify-content: flex-start;
   color: var(--brass); font-weight: 700; text-transform: uppercase;
   letter-spacing: .318em; font-size: .99em;
@@ -137,7 +139,7 @@ button:disabled { cursor: default }
 }
 #episode[data-size="medium"] { font-size: 4.75vw }
 #episode[data-size="long"] { font-size: 4vw }
-#meta { margin: 0; color: var(--muted); white-space: pre-wrap; line-height: 1.32; text-wrap: balance }
+#meta { margin: .28em 0 0; color: var(--muted); white-space: pre-wrap; line-height: 1.32; text-wrap: balance }
 .screening { margin-top: 1.1em; gap: 1em }
 #stream {
   min-height: max(var(--hit), 2.9em); padding: .48em 1.27em;
@@ -156,7 +158,7 @@ button:disabled { cursor: default }
   transform: translateY(-.13em) rotate(-45deg);
 }
 #watch[aria-pressed="true"] { color: #ffd59a }
-#watch[aria-pressed="true"]::before { filter: drop-shadow(0 0 .28em #db8420) }
+#watch[aria-pressed="true"]::before { display: none }
 .picks { margin-top: .75em; gap: 2em }
 #shake { gap: .62em; letter-spacing: inherit }
 #shake svg { width: 1.5em; stroke-width: 1.25 }
@@ -199,13 +201,16 @@ button:disabled { cursor: default }
   display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; overflow: hidden;
 }
-#stage[data-compact] #showName { width: 100%; letter-spacing: .11em; font-size: .88em }
+#stage[data-compact] :is(#showName,#showLabel) { width: 100%; letter-spacing: .11em; font-size: .88em }
 #stage[data-compact] #episode { font-size: 1.88em; line-height: 1.09 }
 @media (max-width: 375px) and (max-height: 650px) {
   #stage[data-compact] #episode { font-size: 1.53em }
 }
 .scene { display: contents }
 #sound[data-state="playing"] svg { color: #ffd693 }
+.preview { min-height: .55em }
+#hook { font: inherit; max-width: none; font-size: .94em; line-height: 1.38; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: .5em 0 }
+#meta { font-size: .84em }
 .episodeHook {
   display: block; font: 400 1.08em/1.28 var(--serif); letter-spacing: normal;
   max-width: 50ch; margin: .4em 0; text-wrap: pretty; color: var(--cream);
@@ -221,13 +226,19 @@ button:disabled { cursor: default }
 #sheet .episodeVibes { font-size: 1rem; margin: .36em 0 .6em }
 #sheet .episodePreview h3 { margin: 0 0 .25rem }
 @media (max-width: 420px) {
-  #sheet .episodeHook, #decision .episodeHook {
+  #sheet .episodeHook {
     max-width: none; font-size: 1rem; font-family: 'Times New Roman', Times, serif; text-wrap: balance;
   }
   .episodeVibes > span { font-size: .69rem; padding-inline: .48em }
 }
-#resetFilters, #undo, #filters.active { color: #ffda98 }
-#resetFilters { text-decoration: underline; text-underline-offset: .2em }
+#partAction, #filters.active { color: #ffda98 }
+#filterCount {
+  display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em;
+  padding: 0 .32em; border-radius: 1em; font-size: .86em; font-weight: 700;
+  background: #ffda98; color: #10251b; text-shadow: none;
+}
+.picks:has(#partAction:not([hidden])) { gap: .7em; flex-wrap: wrap }
+#partAction { font-size: .87em }
 .hearth {
   position: absolute; bottom: env(safe-area-inset-bottom); inset-inline: var(--gutter);
   display: grid; align-items: center; grid-template-columns: auto 1fr auto auto;
@@ -237,8 +248,7 @@ button:disabled { cursor: default }
 .hearth::before { content: ''; position: absolute; z-index: -1; inset: -8px calc(-1 * var(--gutter)) 0; background: linear-gradient(transparent,#070e09a1) }
 .hearth button { text-shadow: inherit }
 #filters { gap: .54em; justify-self: start }
-#filters #pool { color: var(--muted); font-weight: 400 }
-#filters span:first-of-type { border-right: 1px solid #bda47e7a; padding-right: .6em }
+#filters #pool { color: var(--muted); font-weight: 400; border-left: 1px solid #bda47e7a; padding-left: .65em }
 #filters.active svg { filter: drop-shadow(0 0 .23rem #fa7f1d) }
 #lights { grid-column: 4; justify-self: end; gap: .15em; text-shadow: 0 2px 6px #130a05 }
 #lights svg { width: .95em }
@@ -295,7 +305,22 @@ button:disabled { cursor: default }
   }
   .wordmark { font-size: clamp(1.12rem, 5.2vw, 2rem) }
   .mast nav { gap: 2.6vw; white-space: nowrap }
-  #find svg { display: none }
+  .mobileOnly { display: inline }
+  .heirloom :is(#find,#more,#ambient), .heirloom #lights[data-empty], #stage #showName, #stage[data-compact] #showName { display: none }
+  #stage[data-compact] #showLabel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+  #emptyLights { grid-column: 4; justify-self: end; color: var(--muted) }
+  #showLabel { display: block; margin: .35em 0 .55em; line-height: 1.24 }
+  #stage .tuning { margin: 0; justify-content: center; gap: .85em }
+  #stage .tuning button { min-height: 44px; font-size: .86em }
+  #stage #rule { padding-left: .9em; border-left: 0; position: relative }
+  #stage #rule::before { content: ""; position: absolute; left: 0; height: 1em; border-left: 1px solid #ad905b77 }
+  #stage #tune span { max-width: 12em }
+  #stage #tune.active span { text-decoration: none }
+  .hearth #filters { grid-column: 1 / 4 }
+  #stage #shake { color: #fff1d5; font-weight: 550 }
+  .preview { margin: .54em 0 0 }
+  #stage #partAction { flex-basis: 100% }
+  #stage .picks:has(#partAction:not([hidden])) { row-gap: 0 }
   #sound { margin-right: -.28em }
   #sound svg { width: 1.52em }
   .evening { min-height: 0; padding: 0; flex-direction: column; flex: 1 0 auto }
@@ -315,25 +340,23 @@ button:disabled { cursor: default }
     text-align: center; font-size: clamp(1rem, 3.7vw, 1.27rem);
     padding-block: min(1.4dvh,1rem) 0;
   }
-  #showName {
+  #showLabel {
     font-size: .85em; text-align: center; justify-content: center;
-    letter-spacing: .235em; padding-left: .235em; min-height: 2.55em;
+    letter-spacing: .235em; padding-left: .235em;
   }
   #episode { font-size: clamp(2rem, 10vw, 3.6rem); margin: 0 }
   #episode[data-size="medium"] { font-size: clamp(1.92rem, 8.3vw, 3.15rem) }
   #episode[data-size="long"] { font-size: clamp(1.67rem, 7.45vw, 2.77rem) }
-  #hook { line-height: 1.28; margin: .36em auto; text-wrap: balance }
-  #meta { font-size: .86em }
-  #vibes { justify-content: center; margin-top: .35em }
-  .screening { justify-content: center; margin-top: .98em; gap: .96em }
-  #stream { min-height: max(var(--hit), 2.98em); font-size: 1em; padding: .58em .98em; gap: .6em }
-  #watch { font-size: .93em; gap: .6em }
+  #hook { font-size: .93em; line-height: 1.33; margin: 0 }
+  #meta { font-size: .86em; margin-top: .36em }
+  #vibes { justify-content: center; margin-top: .42em }
+  .screening { justify-content: center; margin-top: .85em; gap: .72em }
+  #stream { min-height: max(var(--hit), 2.98em); font-size: 1em; padding: .58em .78em; gap: .6em; box-shadow: 0 2px 10px #0003 }
+  #watch { font-size: .93em; font-weight: 500; gap: .6em }
   #watch::before { width: 1.23em; height: .65em }
-  .picks { justify-content: center; gap: 1.35em; margin-top: .36em }
+  .picks { justify-content: center; gap: 1.35em; margin: .36em auto 0; border-bottom: 1px solid #cfb17e38 }
   #shake { gap: .46em }
   #shake svg { width: 1.26em }
-  #more { margin: 0 -.35em }
-  #more svg { width: 1.24em }
   .hearth { position: relative; inset: auto; font-size: .9rem; padding-block: .18em max(.2em,env(safe-area-inset-bottom)) }
   .hearth::before { display: none }
   .ambient .scene { position: static }
@@ -345,10 +368,8 @@ button:disabled { cursor: default }
   #bulbs > *::after { width: 5.5px }
   .hearth { column-gap: .45rem }
   #filters { gap: .42em }
-  #filters span:first-of-type { display: none }
+  #filters #pool { display: none }
   #ambient { margin-left: -.68em }
-  .hearth:has(#undo:not([hidden])) { font-size: .82rem; column-gap: .28em }
-  .hearth:has(#undo:not([hidden])) #lights svg { display: none }
 }
 @media (max-width: 635px) {
   .wordmark { max-width: 5.1em }
@@ -358,27 +379,22 @@ button:disabled { cursor: default }
   #bulbs > * { height: 15px }
 }
 @media (max-width: 384px) {
-  .mast nav { gap: .26em }
-  #find span { display: none }
-  #find svg { display: block; width: 1.48em }
-  #sound { margin-right: -.62em }
+  .mast nav { gap: .82em }
+  #sound { margin-right: -.35em }
   #stream { padding-inline: .68em }
   .screening, .picks { gap: .7em }
   .hearth { font-size: .82rem }
-  .hearth:has(#undo:not([hidden])) { column-gap: .62em }
-  #undo { max-width: 5.75em }
 }
 @media (max-height: 725px) and (max-width: 534px) {
   .heirloom { --head: 3rem }
   #stage { padding: 0; font-size: .93rem }
-  #showName { min-height: 2.25em }
+  #showLabel { margin-block: .2em }
   #episode { font-size: 2.03rem }
   #episode[data-size] { font-size: 1.67rem }
   #episode[data-size="long"] { font-size: 1.46rem }
-  #hook { margin-block: .3em }
-  #vibes { margin-top: .25em }
-  .screening { margin-top: .48em }
-  .picks { margin: 0 }
+  #stage .preview, #stage #vibes { margin-top: .25em }
+  #stage .screening { margin-top: .48em }
+  #stage .picks { margin-top: 0 }
   #bulbs > * { height: 11px }
   .hearth { padding-top: 0 }
 }
@@ -584,7 +600,7 @@ body:has(dialog[open]){overflow:hidden}
   .lookup button.primary { padding-inline:.85em }
 }
 
-.tuning {display:flex;align-items:center;gap:.55em;margin:.35em 0 -.35em}
+.tuning {display:flex;align-items:center;gap:.7em;margin:.15em 0 0}
 .heirloom #tune,.heirloom #rule {font-size:.78em;min-height:2.65em;color:#f0ca87;gap:.32em}
 #tune svg:first-child {width:1.55em}
 #tune svg:last-child {width:.92em}
@@ -615,10 +631,7 @@ body:has(dialog[open]){overflow:hidden}
 .moods svg{flex:none;width:1.4rem;fill:none;stroke:#ebc889;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #sheet .moods button:is(:hover,[aria-pressed=true]){background:#b8873e38;border-color:#f0ce8c}
 #sheet #tuningHint{font-size:.79rem;line-height:1.4;margin:.9rem auto 0;color:#d7c9ad}
-#sheet #tuningFilters{color:#f1ce92;font-size:.84rem}
-@media (max-width:534px),(max-aspect-ratio:11/10) and (min-height:541px){.tuning{justify-content:center}}
 @media (max-width:384px),(max-height:725px){
- .tuning{margin:0 0 -.3em}
  .heirloom #tune,.heirloom #rule{font-size:.8rem;min-height:2.3em}
  #sheet .moods button{font-size:.84rem;padding:.4rem;gap:.4rem}
 }
@@ -785,7 +798,7 @@ body:has(dialog[open]){overflow:hidden}
   <header class="mast">
     <h1 class="wordmark">Christmas Throwbacks</h1>
     <nav aria-label="Collection and settings">
-      <button id="browse" type="button" aria-haspopup="dialog">Browse shows</button>
+      <button id="browse" type="button" aria-haspopup="dialog"><span class="mobileOnly">Find &amp;&nbsp;</span>Browse shows</button>
       <button id="find" type="button" aria-haspopup="dialog" aria-label="Find a show or episode" title="Find a show or episode">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><path d="m16 16 6 6"/></svg>
         <span>Find</span>
@@ -806,23 +819,19 @@ body:has(dialog[open]){overflow:hidden}
         <canvas id="world" width="1200" height="1320" aria-hidden="true"></canvas>
       </button>
     </div>
-    <section id="stage" aria-labelledby="episode">
-      <button id="showName" type="button" aria-haspopup="dialog" title="Browse this show">The Office</button>
+    <section id="stage" aria-labelledby="episode" aria-busy="true">
       <div id="decision" aria-live="polite" aria-atomic="true">
-        <h2 id="episode">Christmas Party</h2>
-        <p id="meta">Season 2 · Episode 10 · 2005 · 21m</p>
-        <p id="hook" class="episodeHook" hidden></p>
-        <div id="vibes" class="episodeVibes" hidden></div>
-      </div>
-      <div class="tuning">
-        <button id="tune" aria-haspopup="dialog" type="button">
-          <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15a10 10 0 0 1 20 0M12 5v3m-7 0 2 2m12-2-2 2M12 15l4-6"/><circle cx="12" cy="15" r="1.5"/></svg>
-          <span>Cheer-O-Meter</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 5 3 3 3-3"/></svg>
-        </button>
-        <button type="button" hidden id="rule" aria-haspopup="dialog">Christmas Court</button>
+        <button id="showName" type="button" aria-haspopup="dialog" title="Browse this show"></button>
+        <p id="showLabel" class="mobileOnly"></p>
+        <h2 id="episode"></h2>
+        <p id="meta"></p>
+        <div class="preview">
+          <p id="hook" class="episodeHook" hidden></p>
+          <div id="vibes" class="episodeVibes" hidden></div>
+        </div>
       </div>
       <div class="screening">
-        <a id="stream" target="_blank" rel="noopener noreferrer">Open on Peacock</a>
+        <a id="stream" target="_blank" rel="noopener noreferrer"></a>
         <button id="watch" type="button" aria-pressed="false" aria-keyshortcuts="W">We watched it</button>
       </div>
       <div class="picks">
@@ -830,11 +839,18 @@ body:has(dialog[open]){overflow:hidden}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v5h6M2.4 8.7A9.35 9.35 0 1 1 5 19"/></svg>
           Shake again
         </button>
-        <button id="resetFilters" type="button" hidden>Reset filters</button>
-        <button id="previous" type="button" aria-keyshortcuts="ArrowLeft" disabled>Previous pick</button>
+        <button id="previous" type="button" aria-keyshortcuts="ArrowLeft" hidden disabled>Previous pick</button>
+        <button id="partAction" type="button" hidden></button>
         <button id="more" type="button" aria-label="Episode details and more options" title="Episode details and more options" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><path d="M11 11h1v6m-1.5 0h3M12 7.2v.4" stroke-width="1.7"/></svg>
         </button>
+      </div>
+      <div class="tuning">
+        <button id="tune" aria-haspopup="dialog" type="button">
+          <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15a10 10 0 0 1 20 0M12 5v3m-7 0 2 2m12-2-2 2M12 15l4-6"/><circle cx="12" cy="15" r="1.5"/></svg>
+          <span>Cheer-O-Meter</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 5 3 3 3-3"/></svg>
+        </button>
+        <button type="button" hidden id="rule" aria-haspopup="dialog">Christmas Court</button>
       </div>
     </section>
   </main>
@@ -846,9 +862,9 @@ body:has(dialog[open]){overflow:hidden}
     </button>
     <button id="filters" type="button" aria-haspopup="dialog" title="Filters · My Streamers">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
-      <span>Filters</span><span id="pool"></span>
+      <span>Filters</span><span id="filterCount" hidden></span><span id="pool"></span>
     </button>
-    <button id="undo" type="button" hidden>Undo watched</button>
+    <span id="emptyLights" class="mobileOnly"></span>
     <button id="lights" type="button" aria-haspopup="dialog" title="Season progress">
       <span id="count" aria-live="polite" aria-atomic="true">Season progress</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
@@ -2037,8 +2053,9 @@ function validate(key,value,strict=false){
   if(key===KTONIGHT){
     if(value===null)return null;
     if(!exact(value,['date','id'])||typeof value.id!=='string'||typeof value.date!=='string'||
-       !/^\d{4}-\d{1,2}-\d{1,2}$/.test(value.date)||dateKey(new Date(...value.date.split('-').map((v,i)=>+v-Number(i===1))))!==value.date)
-      invalid('Invalid saved pick.');
+       !/^\d{4}-\d{1,2}-\d{1,2}$/.test(value.date))invalid('Invalid saved pick.');
+    const [year,month,day]=value.date.split('-').map(Number);
+    if(dateKey(new Date(year,month-1,day))!==value.date)invalid('Invalid saved pick.');
     return value;
   }
   if(key===KSND&&typeof value==='boolean')return value;
@@ -2134,12 +2151,19 @@ function partWatched(id,part=1,marks=watched){
 function nextPart(ep){
   return ep.n===2&&!watched.has(ep.id)&&partWatched(ep.id,1)?2:1;
 }
+// Reopen a completed rotation without changing the saved rerun preference.
+function completed(){
+  const ids=new Set(watched);
+  for(const [local,builtin] of catalog.duplicates)if(ids.has(local))ids.add(builtin);
+  return catalog.all.length>0&&catalog.all.every(e=>catalog.duplicates.has(e.id)||ids.has(e.id));
+}
 function pool(filters=project(KFILTERS),tuning=window.cheer?.state){
+  const reruns=filters.reruns||completed();
   const omitted=new Set(catalog.duplicates.keys());
-  if(!filters.reruns)for(const [local,builtin] of catalog.duplicates)if(watched.has(local))omitted.add(builtin);
+  if(!reruns)for(const [local,builtin] of catalog.duplicates)if(watched.has(local))omitted.add(builtin);
   return catalog.all.filter(ep=>{
     if(window.cheer&&!window.cheer.matches(ep,tuning))return false;
-    if(omitted.has(ep.id)||(!filters.reruns&&watched.has(ep.id)))return false;
+    if(omitted.has(ep.id)||(!reruns&&watched.has(ep.id)))return false;
     const part=nextPart(ep),item=ep.parts[part-1]||ep;
     if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
     if(filters.kids&&!item.vibes?.includes('Kid-Friendly'))return false;
@@ -2149,9 +2173,9 @@ function pool(filters=project(KFILTERS),tuning=window.cheer?.state){
     return route.preferred&&route.verified&&route.level<=3;
   });
 }
-function recommend(current,random){
+function recommend(current,random,rows=pool()){
   return window.episodeSelection.recommend({
-    affinity:window.cheer?.affinity,rows:pool(),current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
+    affinity:window.cheer?.affinity,rows,current,previous:eligible(trail.at(-1)??offered(current).at(-2)),offered:offered(current),watched,random,
     favorites:new Set(project(KFAVORITES)),link:ep=>links(ep,nextPart(ep))[0]
   });
 }
@@ -2173,7 +2197,26 @@ function place(next,{back=false,refill=false,temporary=false}={}){
   scalar(KTONIGHT,{id:pick.id,date:stamp});
   scalar(KOFFERS,{ids,trail});
 }
+function start(requested,returning){
+  // A provider return keeps the tab's card. Ordinary loads continue the
+  // shuffle pass, but start a fresh Previous trail.
+  if(!requested&&returning&&pick&&project(KTONIGHT)?.date===stamp)return;
+  const prior=pick;
+  let next=eligible(requested),refill=false;
+  if(!next){
+    const fresh=pool({...project(KFILTERS),reruns:false});
+    const rows=fresh.length?fresh:pool();
+    const result=recommend(prior,Math.random,rows);
+    next=result?.next||(rows.includes(prior)?prior:null);
+    refill=!!result?.refill;
+  }
+  pick=null;
+  trail=[];
+  if(next)place(next,{refill,temporary:blocked.size>0||!!recovery});
+  else if(prior&&!blocked.size&&!recovery)scalar(KTONIGHT,null);
+}
 function rebuild(){
+  const opening=!catalog;
   const newCustom=project(KCUSTOM),disabled=project(KOFF);
   if(!catalog||custom!==newCustom||json([...off])!==json(disabled)){
     custom=newCustom; off=new Set(disabled); catalog=buildCatalog(custom,off);
@@ -2183,7 +2226,8 @@ function rebuild(){
   const last=eligible(chosen?.id);
   pick=last;
   trail=last&&history.ids.at(-1)!==last.id?[]:visits(history.trail,last);
-  if(last&&chosen.date===stamp)return;
+  // On boot, wait for the URL and session return card before drawing.
+  if(opening||last&&chosen.date===stamp)return;
   if(!catalog.all.length){
     trail=[];
     if(chosen)scalar(KTONIGHT,null);
@@ -2191,8 +2235,6 @@ function rebuild(){
   }
   // The day changed, or the selection became unavailable. A singleton
   // remains usable even when there is no alternative to shake to.
-  // Draw on first visit and on a new day. A restored pick above consumes no draw.
-  // Repairing a missing or disabled pick keeps the deterministic recovery path.
   const result=recommend(last,last||!history.ids.length?Math.random:undefined);
   if(result||last)place(result?.next||last,{refill:result?.refill,temporary:blocked.size||recovery});
 }
@@ -2579,7 +2621,7 @@ function boundary(){
   clearTimeout(clock);
   const now=new Date(),next=new Date(now);
   next.setHours(24,0,0,20);
-  clock=setTimeout(resume,Math.max(50,next-now));
+  clock=setTimeout(resume,Math.max(50,next.getTime()-now.getTime()));
 }
 function resume(){refresh();boundary()}
 reconcile();
@@ -2588,7 +2630,7 @@ window.db=Object.freeze({
   get pick(){return pick},get previous(){return eligible(trail.at(-1))},get warning(){return warning()},
   get services(){return project(KSERVICES).slice()},
   get filters(){return validate(KFILTERS,project(KFILTERS))},
-  pool,setFilters,lightBits,applyLights,nextPart,
+  start,completed,pool,setFilters,lightBits,applyLights,nextPart,
   partWatched:(id,part)=>catalog.byId.has(id)&&integer(part,1,catalog.byId.get(id).n)&&partWatched(id,part),
   get favorites(){return project(KFAVORITES).filter(id=>catalog.shows.some(s=>s.id===id))},
   get starters(){return START.slice()},get tropes(){return TROPES.slice()},
@@ -4632,8 +4674,9 @@ window.findShow=function(host,{added,notify,getLink},initialTitle=''){
 
 ;
 window.createFilters=function({$,panel,esc,notify}){
- const label=(n,f)=>'Pool: '+n+(f.reruns?' picks':' unwatched')
- const active=f=>f.quick||f.kids||f.reruns||f.services.length>0||f.vibes.length>0
+ const label=(n,f)=>'Pool: '+n+(f.reruns||db.completed()?' picks':' unwatched')
+ const count=f=>f.services.length+new Set([...f.vibes,...(f.kids?['Kid-Friendly']:[])]).size+Number(f.quick)+Number(f.reruns)+
+  Number(!!cheer.state.mood)+Number(!!cheer.state.level)
  function apply(filters){
   if(!filters)window.cheer?.choose(0,'')
   db.setFilters(filters)
@@ -4653,7 +4696,9 @@ window.createFilters=function({$,panel,esc,notify}){
   const service=({id,name})=>'<label><input type="checkbox" name="service" value="'+id+'" '+
    (f.services.includes(id)?'checked':'')+'>'+esc(name)+'<small></small></label>'
   const host=panel('filters','Pick filters',
-   '<form id="filterForm"><div class="quick">'+flag('quick','Quick watch (under 30m)')+flag('reruns','Include already watched')+'</div>'+
+   '<form id="filterForm">'+(cheer.active()?'<p class="stats">Cheer-O-Meter · '+esc(cheer.label())+'</p>':'')+
+   (db.completed()?'<p class="stats">All watched. Picking from your rotation again.</p>':'')+
+   '<div class="quick">'+flag('quick','Quick watch (under 30m)')+flag('reruns','Include already watched')+'</div>'+
    '<p class="stats">Two-part stories count as one pick. Quick watch uses each part’s runtime.</p>'+
    '<fieldset class="vibeChoices"><legend>Vibes</legend>'+
    '<p class="stats">Match any selected vibe, or leave all clear. Kid-Friendly suggests watching with a parent.</p>'+
@@ -4662,11 +4707,11 @@ window.createFilters=function({$,panel,esc,notify}){
    '<div class="streamers">'+destinations.services.map(service).join('')+'</div>'+
    '<p class="stats">Counts reflect your other filters and include U.S. subscription matches with season or series links. Plans vary. Apple TV purchases and rentals don’t count.</p>'+
    '<div class="actions filterActions"><span role="status" id="emptyFilters" hidden>No matching picks. Reset filters to start over.</span><button type="submit" class="primary" id="applyFilters"></button>'+
-   '<button type="button" id="clearFilters">Reset filters</button></div></form>','')
+   '<button type="button" id="clearFilters" hidden>Reset filters</button></div></form>','')
   function read(){
    const form=new FormData($('filterForm'))
    const vibes=Array.from(host.querySelectorAll('.vibeChoices input:checked'),box=>box.value)
-   return {services:form.getAll('service'),vibes,quick:form.has('quick'),kids:false,reruns:form.has('reruns')}
+   return {services:form.getAll('service').map(String),vibes,quick:form.has('quick'),kids:false,reruns:form.has('reruns')}
   }
   function preview(){
    const next=read(),n=db.pool(next).length
@@ -4676,6 +4721,7 @@ window.createFilters=function({$,panel,esc,notify}){
    $('applyFilters').textContent='Apply · '+label(n,next)
    $('applyFilters').disabled=!n
    $('emptyFilters').hidden=!!n
+   $('clearFilters').hidden=!count(next)&&!count(f)
    $('clearFilters').classList.toggle('primary',!n)
   }
   host.onchange=preview
@@ -4684,33 +4730,15 @@ window.createFilters=function({$,panel,esc,notify}){
   preview()
  }
  function draw(){
-  const f=db.filters,n=db.pool(f).length
+  const f=db.filters,n=db.pool(f).length,total=count(f)
   $('pool').textContent=label(n,f)
-  $('filters').setAttribute('aria-label','Filters · My Streamers · '+label(n,f))
-  $('filters').classList.toggle('active',active(f))
-  $('resetFilters').hidden=!!n||!active(f)
-  $('shake').hidden=!$('resetFilters').hidden
+  $('filterCount').hidden=!total
+  $('filterCount').textContent=total?String(total):''
+  $('filters').setAttribute('aria-label','Filters'+(total?' · '+total+' active':'')+' · My Streamers · '+label(n,f))
+  $('filters').classList.toggle('active',!!total)
   $('shake').disabled=!n
-  if(!n&&!active(f)&&window.cheer?.active()){
-   $('resetFilters').hidden=false
-   $('resetFilters').textContent='Clear mood'
-   $('shake').hidden=true
-   return
-  }
-  if(!n&&!active(f)&&db.all.length){
-   $('shake').hidden=true
-   $('resetFilters').hidden=false
-   $('resetFilters').textContent='Include watched'
-  }else $('resetFilters').textContent='Reset filters'
  }
  $('filters').onclick=open
- $('resetFilters').onclick=()=>{
-  if(!active(db.filters)&&window.cheer?.active()){
-   cheer.choose(0,'')
-   return apply(db.filters)
-  }
-  apply(active(db.filters)?undefined:{...db.filters,reruns:true})
- }
  return {open,draw}
 }
 
@@ -4728,6 +4756,9 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
  function draw(){
   const bits=db.lightBits(),count=bits.size+' of '+lights.length+' lights'
   $('count').textContent=count
+  $('lights').toggleAttribute('data-empty',!bits.size)
+  $('emptyLights').hidden=!!bits.size
+  $('emptyLights').textContent=count
   $('lights').setAttribute('aria-label',count+' · Season progress')
   const key=[...bits].join(',')+'/'
   if(key===signature)return
@@ -4744,7 +4775,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
    const lit=bits.has(row.bit)
    const el=document.createElement(lit?'button':'i')
    if(lit){
-    el.type='button'
+    el.setAttribute('type','button')
     el.tabIndex=cursor++===0?0:-1
     el.className='lit'
     el.setAttribute('aria-label','Open '+title(row))
@@ -4856,7 +4887,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
 }
 
 ;
-window.createCheerPanel=function({$,panel,filters,draw}){
+window.createCheerPanel=function({$,panel,draw}){
  const {levels,moods}=cheer
  const ticks=Array.from({length:41},(_,i)=>{
   const angle=-64+i*3.2
@@ -4902,8 +4933,7 @@ window.createCheerPanel=function({$,panel,filters,draw}){
     <button type="button" id="clearMood" hidden></button>
     <div class="moods">${Object.entries(moods).map(([id,[name,,path]])=>
      '<button data-mood="'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span>'+name+'</span></button>').join('')}</div>
-    <p id="tuningHint" role="status"></p>
-    <button type="button" id="tuningFilters">Leave meter &amp; edit filters</button>`,'')
+    <p id="tuningHint" role="status"></p>`,'')
   const face=host.querySelector('.dial')
   function render(){
    const n=db.pool(db.filters,draft).length
@@ -4948,7 +4978,6 @@ window.createCheerPanel=function({$,panel,filters,draw}){
   $('clearMood').onclick=()=>{draft.mood='';render()}
   $('anyCheer').onclick=()=>{draft.level=0;draft.mood='';apply()}
   $('spinCheer').onclick=apply
-  $('tuningFilters').onclick=filters.open
   render()
  }
  $('tune').onclick=open
@@ -5508,13 +5537,15 @@ const done=e=>db.watched(e.id)
 const sessionKey='xmas-episodes-viewing-v1'
 function restoreViewing(){
  try{
-  const {pending,partTwo,recent,visits}=JSON.parse(sessionStorage.getItem(sessionKey))||{}
-  return {pending,partTwo,recent,visits}
+  const {pending,partTwo,visits}=JSON.parse(sessionStorage.getItem(sessionKey))||{}
+  return {pending,partTwo,visits}
  }catch{return {}}
 }
 const viewing=restoreViewing()
 function remember(){
- try{sessionStorage.setItem(sessionKey,JSON.stringify(viewing))}catch{} // memory still works
+ // Only actual outbound visits take priority over a fresh draw on reload.
+ const pending=viewing.pending?.transient?null:viewing.pending
+ try{sessionStorage.setItem(sessionKey,JSON.stringify({...viewing,pending}))}catch{} // memory still works
 }
 const snapshot=e=>({id:e.id,title:e.title,show:e.show.title})
 function resolve(saved){
@@ -5528,7 +5559,7 @@ delete viewing.partTwo
 const partFlags=e=>Number(db.partWatched(e.id,1))+2*Number(db.partWatched(e.id,2))
 function reconcileViewing(reason){
  if(['reset','restore','lights'].includes(reason)){
-  viewing.pending=viewing.recent=null
+  viewing.pending=null
   viewing.visits={}
  }
  // Preserve explicit visits to a particular half when Previous returns to
@@ -5539,13 +5570,12 @@ function reconcileViewing(reason){
   if(visit&&[1,2].includes(visit.part)&&visit.flags===partFlags(ep)&&!ep.show.off)visits[row.id]=visit
  }
  viewing.visits=visits
- const p=viewing.pending,e=resolve(p),last=resolve(viewing.recent)
+ const p=viewing.pending,e=resolve(p)
  if(!e||!Number.isInteger(p.part)||p.part<1||p.part>e.n||p.watched!==done(e)||p.off!==e.show.off||
    (p.flags!=null&&p.flags!==partFlags(e))||
    ['shake','select','back','filters'].includes(reason))viewing.pending=null
  const visit=visits[db.pick?.id]
  if(reason==='back'&&visit&&visit.part!==db.nextPart(db.pick))rememberLaunch(db.pick,visit.part,false)
- if(!last||!done(last))viewing.recent=null
  remember()
 }
 const current=()=>resolve(viewing.pending)||db.pick
@@ -5557,8 +5587,8 @@ function getLink(e,part=partOf(e)){
  return (url&&links.find(v=>v.url===url))||links[0]
 }
 const canSkip=()=>viewing.pending&&(viewing.pending.sheet||viewing.pending.id!==db.pick?.id)
-function rememberLaunch(e,part,fromSheet,url){
- viewing.pending={...snapshot(e),part,url,watched:done(e),flags:partFlags(e),off:e.show.off,sheet:fromSheet||!!canSkip()}
+function rememberLaunch(e,part,fromSheet,url,outbound=false){
+ viewing.pending={...snapshot(e),part,url,transient:!outbound,watched:done(e),flags:partFlags(e),off:e.show.off,sheet:fromSheet||!!canSkip()}
  remember()
 }
 function skip(){
@@ -5572,7 +5602,7 @@ function otherPart(e){
  const other=3-partOf(e)
  return db.partWatched(e.id,other)||other===1?other:0
 }
-function undo(){
+function switchPart(){
  const e=current()
  const part=otherPart(e)
  if(part){
@@ -5582,9 +5612,6 @@ function undo(){
   if(db.partWatched(e.id,part))db.mark(e.id,false,part)
   rememberLaunch(e,part,fromSheet,alternate?.url)
   update('part')
- }else{
-  const last=resolve(viewing.recent)
-  if(last&&done(last))mark(last,false,viewing.recent.part)
  }
  $('stream').focus()
 }
@@ -5638,13 +5665,108 @@ function sound(){
    (db.warning?'<button id="retry">Retry</button>':''):''
  if($('retry'))$('retry').onclick=()=>db.retry()
 }
+// The card gets one line. Episode details keeps the full hook for each part.
+const cardHooks={
+ 'modern-family-1-10':'Who burned the Dunphys’ couch?',
+ 'modern-family-3-10':'Christmas starts poolside. Dinner’s tonight.',
+ 'modern-family-5-10':'Gloves on, Manny. Jay wants a real tree.',
+ 'modern-family-7-9':'Gloria’s snowy getaway hits a heat wave.',
+ 'modern-family-10-10':'Phil borrows the tree one time too many.',
+ 'modern-family-11-9':'Why does Cam need everyone to be happy?',
+ 'raymond-1-12':'Did Mickey Mantle really sign that ball?',
+ 'raymond-2-12':'Ray and Debra want a little privacy.',
+ 'raymond-3-12':'Did Ray’s parents like the toaster?',
+ 'raymond-4-11':'Who gets to be in Ray’s family portrait?',
+ 'raymond-5-11':'Debra’s gift comes with a golf trip for Ray.',
+ 'raymond-6-12':'Who gets final say on the family newsletter?',
+ 'raymond-7-11':'Ray promised a thoughtful gift. Now what?',
+ 'raymond-8-10':'Can CDs make up for Dad’s ruined vinyl?',
+ 'the-nanny-1-8':'Fran’s bonus is spent before it arrives.',
+ 'the-nanny-3-12':'A Swiss convent or a kibbutz for Maggie?',
+ 'the-nanny-3-14':'Fran and a talking dog head north.',
+ 'coach-3-12':'Hayden’s ex has a cure for the Christmas blues.',
+ 'coach-5-12':'Did Dauber just propose by mistake?',
+ 'coach-6-12':'Luther finds a whole party of Van Dams.',
+ 'coach-9-8':'The playoffs or his son’s first Christmas?',
+ 'seinfeld-3-12':'Bargain cashmere. One tiny catch.',
+ 'seinfeld-4-12':'Elaine checks her photo a little too late.',
+ 'seinfeld-6-10':'Kramer takes a stand in a Santa suit.',
+ 'seinfeld-7-10':'How much can one stick of gum cost Jerry?',
+ 'seinfeld-8-10':'Can George outdo a shipwreck survivor?',
+ 'seinfeld-9-10':'Get the pole. Frank has grievances.',
+ 'the-office-2-10':'Yankee Swap puts Pam’s teapot up for grabs.',
+ 'the-office-3-10':'One bad card sends Michael to Benihana.',
+ 'the-office-3-10/2':'Pam and Karen fight back with karaoke.',
+ 'the-office-5-11':'Phyllis throws a party that catches fire.',
+ 'the-office-6-13':'Phyllis is Santa. Michael takes it personally.',
+ 'the-office-7-11':'Jim picks a snowball fight with Dwight.',
+ 'the-office-7-11/2':'Dwight turns the lot into a battlefield.',
+ 'the-office-8-10':'Andy grants wishes. Erin has mixed feelings.',
+ 'the-office-9-9':'Dwight takes charge of Christmas in Scranton.',
+ 'the-west-wing-1-10':'A coat connects Toby to a stranger.',
+ 'the-west-wing-2-10':'A Christmas song stirs memories for Josh.',
+ 'the-west-wing-3-9':'Leo remembers a campaign born on a napkin.',
+ 'the-west-wing-4-11':'Toby’s father turns up in a snowstorm.',
+ 'the-west-wing-5-9':'Three daughters come home. So does politics.',
+ 'the-west-wing-6-9':'Bartlet has a summit. Josh has an asteroid.',
+ 'psych-2-10':'Dinner at the Gusters’. Dad’s the suspect.',
+ 'psych-3-9':'A little girl needs Santa out of jail.',
+ 'psych-5-14':'What if Shawn had never come back?',
+ 'monk-4-9':'A regifted bottle becomes Monk’s next case.',
+ 'monk-5-9':'Forty years later, Monk rides with Dad.',
+ 'monk-6-10':'A rooftop Santa brings traffic to a halt.',
+ 'monk-7-9':'Stottlemeyer pins his hopes on a fountain.',
+ 'christmas-classics-charlie-brown':'Can the cast stop dancing and rehearse?',
+ 'christmas-classics-rudolph':'A bright nose meets a would-be dentist.',
+ 'christmas-classics-grinch':'Whoville’s decorations are in danger.',
+ 'christmas-classics-frosty':'The magician wants Frosty’s hat back.',
+ 'christmas-classics-santa-claus':'Kris has toys to deliver. The mayor says no.',
+ 'christmas-classics-year-without-santa':'Santa calls in sick. Enter the Miser brothers.',
+ 'christmas-classics-claymation':'Two dinosaurs host a Christmas concert.',
+ 'christmas-classics-garfield':'Garfield finds a kindred spirit in Grandma.',
+ 'christmas-classics-mickey':'Scrooge McDuck meets Dickens.',
+ 'christmas-classics-emmet-otter':'Two secret entries in one talent show.',
+ 'christmas-classics-snowman':'At midnight, the snowman has plans.',
+ 'christmas-classics-drummer-boy':'One boy, one drum, a road to Bethlehem.',
+ 'christmas-classics-twas-the-night':'One rude letter. A whole town on thin ice.',
+ 'christmas-classics-magoo':'Magoo takes the stage as Scrooge.',
+ 'christmas-classics-charlie-brown-again':'Sally’s big moment in the play is coming.',
+ 'christmas-classics-muppets-letters':'Gonzo forgot to mail three letters.',
+ 'christmas-classics-prep-landing':'After 227 years, Wayne gets a rookie.',
+ 'christmas-classics-naughty-nice':'Wayne calls in the Coal Bucket Brigade.',
+ 'doctor-who-2005':'Earth is on the Sycorax wish list.',
+ 'doctor-who-2006':'A bride lands in the TARDIS. She’s late.',
+ 'doctor-who-2007':'The Titanic crashes into the TARDIS.',
+ 'doctor-who-2008':'Victorian London has two Doctors. Or does it?',
+ 'doctor-who-2009':'The Master returns. Wilf steps up.',
+ 'doctor-who-2010':'One Christmas Eve to change a miser’s heart.',
+ 'doctor-who-2011':'The caretaker brings a mysterious present.',
+ 'doctor-who-2012':'The snow in Victorian London fights back.',
+ 'doctor-who-2013':'A strange signal interrupts Clara’s dinner.',
+ 'doctor-who-2014':'The Doctor calls for backup. Santa answers.',
+ 'doctor-who-2015':'River Song sweeps the Doctor into a caper.',
+ 'doctor-who-2016':'A masked hero joins the Doctor in NYC.',
+ 'doctor-who-2017':'Two Doctors meet in the snow.',
+ 'doctor-who-2023':'Ruby’s Christmas mystery leads to goblins.',
+ 'doctor-who-2024':'Joy checks in. Dinosaurs are on the itinerary.',
+ 'glee-2-10':'Sue rigs Secret Santa. Brittany still believes.',
+ 'glee-3-9':'Two Christmas gigs. One New Directions.',
+ 'glee-4-10':'Separate holiday stories start to overlap.',
+ 'glee-5-8':'A living Nativity and a gig as mall elves.',
+ 'christmas-classics-snowdog':'A snow puppy with socks for ears.',
+ 'bobs-burgers-4-8':'The Belchers flee a giant candy cane.',
+ 'bobs-burgers-9-10':'Save the sledding hill. Knit three scarves.',
+ 'christmas-classics-pluto-tree':'Only Pluto sees who’s hiding in the tree.',
+ 'christmas-classics-shaun-flight':'Shaun comes home one lamb short.',
+ 'christmas-classics-guardians-holiday':'Did anyone ask Kevin Bacon?',
+}
 function update(reason){
  reconcileViewing(reason)
  const e=current(), n=total(db.all),url=e&&getLink(e)
  const title=e?.title??(n?'No matching picks':'Choose a show')
  $('episode').textContent=title
  $('episode').dataset.size=title.length>30?'long':title.length>18?'medium':''
- $('showName').textContent=e?.show.title??'The collection'
+ $('showLabel').textContent=$('showName').textContent=e?.show.title??'The collection'
  $('stage').toggleAttribute('data-compact',!!e?.show.custom&&(title.length>30||e.show.title.length>22))
  const part=e&&partOf(e)
  if(e?.n===2&&e===db.pick){
@@ -5652,37 +5774,42 @@ function update(reason){
   remember()
  }
  const item=e?.parts[part-1]||e
- $('hook').textContent=item?.hook||''
+ $('hook').title=item?.hook||''
+ $('hook').textContent=item?.hook?cardHooks[e.id+(part===2?'/2':'')]||item.hook:''
  $('hook').hidden=!item?.hook
  $('vibes').innerHTML=(item?.vibes||[]).map(v=>'<span>'+esc(v)+'</span>').join('')
  $('vibes').hidden=!item?.vibes?.length
  const display=e?.n===2?'Season '+item.s+' · Episode '+item.e+' · '+e.year:e?.display
  $('meta').textContent=e?[display,item.runtime?item.runtime+'m':'',e.n===2?'Part '+part:'',e.show.off?'Outside rotation':''].filter(Boolean).join(' · '):n?'Try another filter or include watched episodes.':'Turn on a show to start.'
  const stream=$('stream')
- stream.textContent=url?.label??'Browse shows'
+ // Keep purchase, rental, directory and stale-link labels honest.
+ let label=url?.label
+ if(url?.verified&&url.kind==='episode'){
+  if(url.access==='subscription')label=label.replace(/^Part [12] · /,'Open on ')
+  if(url.access==='ad-supported')label=label.replace(/^(.+?)(?: player)? · (?:With ads|Ads)$/,'Open on $1 · Ads')
+ }
+ stream.textContent=label??'Browse shows'
  stream.href=url?.url??'#collection'
  stream.dataset.episode=e?.id||''
  stream.dataset.part=part||''
  stream.dataset.kind=url?.verified&&url.kind==='episode'&&url.access==='subscription'?'episode':'options'
- if(url)stream.setAttribute('aria-label',url.label+' · '+title+' (opens in a new tab)')
+ if(url)stream.setAttribute('aria-label',label+' · '+title+' (opens in a new tab)')
  else stream.removeAttribute('aria-label')
  $('watch').hidden=$('more').hidden=!e
  const watched=!!e&&db.partWatched(e.id,part)
  $('watch').setAttribute('aria-pressed',watched)
- $('watch').textContent=watched?'Watched · Undo':e?.n===2?'Watched part '+part:'We watched it'
+ $('watch').textContent=watched?'Watched ✓ — Undo':e?.n===2?'Watched part '+part:'We watched it'
+ $('watch').setAttribute('aria-label',watched?'Watched · Undo'+(e.n===2?' part '+part:''):$('watch').textContent)
  $('previous').textContent=canSkip()?'Skip':'Previous pick'
  $('previous').disabled=!canSkip()&&!db.previous
- const last=resolve(viewing.recent)
+ $('previous').hidden=$('previous').disabled
  const continuation=otherPart(e)
- $('undo').hidden=!continuation&&(!last||last.id===e?.id)
- $('undo').textContent=continuation?(db.partWatched(e.id,continuation)?'Undo part '+continuation:'Back to part 1'):'Undo watched'
- $('undo').title=$('undo').textContent+' · '+(continuation?title:last?.title||'')
- $('undo').setAttribute('aria-label',$('undo').title)
- const target=last&&!last.show.custom?last:null
- $('rule').hidden=!target
- if(target){
-  $('rule').textContent=christmasCourt.verdict(target)?'Last verdict':'Christmas Court'
-  $('rule').title='Christmas Court · '+target.title
+ $('partAction').hidden=!continuation
+ if(continuation)$('partAction').textContent=db.partWatched(e.id,continuation)?'Undo part '+continuation:'Back to part 1'
+ $('rule').hidden=!e||!!e.show.custom
+ if(!$('rule').hidden){
+  $('rule').textContent='Christmas Court'
+  $('rule').title='Christmas Court · '+title+(christmasCourt.verdict(e)?' · Review verdict':'')
   $('rule').setAttribute('aria-label',$('rule').title)
  }
  $('tune').classList.toggle('active',cheer.active())
@@ -5724,23 +5851,35 @@ window.addEventListener('soundchange',sound)
 function shake(){
  if(!db.all.length)return $('browse').click()
  if(!db.pool().length)return cheer.active()?tuner.open():filters.open()
- if(viewing.pending&&viewing.pending.id!==db.pick?.id&&db.pool().includes(db.pick)){skip();jazz.shake();return}
+ if(viewing.pending&&viewing.pending.id!==db.pick?.id){
+  if(db.pool().includes(db.pick)){skip();jazz.shake();return}
+  // A streamed return card may differ from a now ineligible saved pick.
+  db.select(viewing.pending.id)
+ }
  viewing.pending=null
  if(db.shake())jazz.shake()
  else{update('only');globe.set(db.pick,true);jazz.shake();notify('One pick left. Change filters for more choices.')}
 }
 $('shake').onclick=shake
-$('previous').onclick=()=>canSkip()?skip():db.back()
-$('undo').onclick=undo
+$('previous').onclick=()=>{
+ if(canSkip())return skip()
+ const restoreFocus=document.activeElement===$('previous')
+ if(db.back()&&restoreFocus&&$('previous').hidden)$('shake').focus({preventScroll:true})
+}
+$('partAction').onclick=switchPart
 function mark(e,on,part){
  if(!e)return
+ const onCard=!sheet.open&&current()?.id===e.id
+ const returning=onCard?viewing.pending:null
  db.refresh()
  // A different tab can replace an added show (including its old slug).
  if(!resolve(snapshot(e))||!db.mark(e.id,on,part))return
+ if(onCard&&(e.id!==db.pick?.id||part!==db.nextPart(e))){
+  rememberLaunch(e,part,returning?.sheet,returning?.url)
+  update('part')
+ }
  if(on){
-  viewing.recent={...snapshot(e),part}
-  // If another pick is already waiting behind a return card, keep it.
-  if((e.id!==db.pick?.id&&db.pool().includes(db.pick))||!db.shake())update('watched')
+  if(!onCard&&(e.id===db.pick?.id||!db.pool().includes(db.pick)))db.shake()
   const finished=!e.show.custom&&db.lightBits().size===season.lights.length
   globe.reward();jazz.reward(finished)
   if(finished){
@@ -5767,8 +5906,9 @@ const watchAction=()=>[current()?.id,$('watch').textContent,$('stream').dataset.
 $('watch').onpointerdown=()=>{pressed=watchAction()}
 $('watch').onclick=event=>{
  const e=current()
- if(!e||repeatedMark(event)||(event.detail&&pressed&&pressed!==watchAction()))return
+ if(!e||(event.detail&&pressed&&pressed!==watchAction()))return
  const part=partOf(e),watched=db.partWatched(e.id,part)
+ if(!watched&&repeatedMark(event))return
  if(!watched&&e.n===2&&!db.partWatched(e.id,3-part)){
   const provider=getLink(e).provider
   const next=db.links(e,3-part).find(v=>v.provider===provider&&v.kind==='episode')
@@ -5809,7 +5949,7 @@ function launch(event){
  const e=byId(a.dataset.episode),part=Number(a.dataset.part)
  if(!e||!Number.isInteger(part)||part<1||part>e.n)return
  const fromSheet=sheet.contains(a)
- rememberLaunch(e,part,fromSheet,a.href)
+ rememberLaunch(e,part,fromSheet,a.href,true)
  // Leave the anchor and its default navigation intact. A return from
  // Browse or Find lands on the same episode even after a tab reload.
  if(fromSheet){
@@ -5818,7 +5958,7 @@ function launch(event){
  }
 }
 document.addEventListener('click',event=>{
- if(!event.target.closest('#watch,[data-do^="mark:"]'))lastMarkPress=null
+ if(!(event.target instanceof Element)||!event.target.closest('#watch,[data-do^="mark:"]'))lastMarkPress=null
  launch(event)
 })
 document.addEventListener('auxclick',ev=>{if(ev.button===1)launch(ev)})
@@ -5860,7 +6000,7 @@ sheet.onclick=ev=>{
 function pace(){
  const now=new Date(),y=now.getFullYear(),xmas=now.getMonth()===11&&now.getDate()===25
  const target=new Date(y+Number(now>=new Date(y,11,26)),11,25)
- const ms=Math.max(0,target-now),n=total(db.all),left=n-lit(db.all),p=left/Math.max(1,Math.ceil(ms/86400000))
+ const ms=Math.max(0,target.getTime()-now.getTime()),n=total(db.all),left=n-lit(db.all),p=left/Math.max(1,Math.ceil(ms/86400000))
  const status=!n?'Turn a show on to begin.':!left?'Mission complete. Every light is on. Go to bed.':xmas?'It is Christmas. No deadlines today. Carry on.':p<=1?'One a night and you coast in.':p<=2.5?'Two a night keeps you on schedule.':p<=4?'Tight. Skip the dishes.':p<=7?'Aggressive. Cancel something.':'Heroic. Clear the calendar and the couch.'
  const clock=xmas?'Merry Christmas!':Math.floor(ms/86400000)+'d '+Math.floor(ms/3600000%24)+'h '+Math.floor(ms/60000%60)+'m '+Math.floor(ms/1000%60)+'s to Christmas'
  return lit(db.all)+' of '+n+' watched in rotation · '+clock+(left&&!xmas?' · '+p.toFixed(1)+' a night':'')+'<br>'+status
@@ -5871,9 +6011,11 @@ function favoriteButton(s){
  return '<button data-do="favorite:'+esc(s.id)+'" aria-pressed="'+active+'">'+(active?'Remove favorite':s.id==='christmas-classics'?'Favorite collection':'Favorite show')+'</button>'
 }
 function browse(){
+ const pick=current()
+ const shortcuts=actions(btn('find','Find or add','primary')+(pick?btn('detail:'+pick.id,'Episode details')+btn('show:'+pick.show.id,'Browse '+pick.show.title):''))
  const favorites=db.favorites.map(byShow).filter(Boolean)
  const shelf=db.shows.slice().sort((a,b)=>Number(!!b.collection)-Number(!!a.collection))
- panel('browse','The collection','<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('find','Find or add')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('showdown','Christmas Showdown')+btn('settings','Family settings'))+
+ panel('browse','The collection',shortcuts+'<p class="stats" id="pace">'+pace()+'</p><div id="collectionBulbs" class="string" role="group" aria-label="Season lights"></div><small id="collectionHint" hidden></small>'+actions(btn('progress','Season progress')+btn('next','Up next')+btn('starters','Start here')+btn('bingo','Bingo')+btn('showdown','Christmas Showdown')+btn('settings','Family settings'))+
  (favorites.length?'<nav class="actions favorites" aria-label="Favorite shows"><small>Favorites</small>'+favorites.map(s=>btn('show:'+s.id,s.title+(s.custom?' · Yours':''))).join('')+'</nav>':'')+
  '<div class="shelf">'+shelf.map(s=>'<button data-do="show:'+esc(s.id)+'"><img alt="" loading="lazy" src="'+asset('assets/'+(s.custom?'custom':s.list[0].plate||s.id)+'.webp')+'"><strong>'+esc(s.title)+'</strong><small>'+(s.custom?'Yours · ':'')+(s.off?'Off the list':lit(s.list)+' of '+s.count+' lights')+'</small></button>').join('')+'</div>','')
  lights.fill($('collectionBulbs'),$('collectionHint'))
@@ -6027,8 +6169,8 @@ async function go(action,el){
 }
 function ambient(on){
  document.body.classList.toggle('ambient',on);globe.ambient(on)
- document.querySelector('.heirloom').inert=on
- if(!on)$('ambient').focus({preventScroll:true})
+ document.querySelector('.heirloom').toggleAttribute('inert',on)
+ if(!on)($('ambient').offsetWidth?$('ambient'):$('sound')).focus({preventScroll:true})
 }
 let wakeUntil=0
 for(const type of ['pointerdown','keydown','wheel','click','pointermove'])window.addEventListener(type,ev=>{
@@ -6039,7 +6181,7 @@ for(const type of ['pointerdown','keydown','wheel','click','pointermove'])window
  if(type==='pointerdown')wakeUntil=performance.now()+750
 },{capture:true,passive:false})
 document.addEventListener('keydown',ev=>{
- if(ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||
+ if(!(ev.target instanceof HTMLElement)||ev.defaultPrevented||ev.isComposing||ev.metaKey||ev.altKey||ev.ctrlKey||
     ev.target.isContentEditable||ev.target.matches('input:not([type=checkbox]),select,textarea'))return
  if(!sheet.open&&!ev.shiftKey){
   const key=ev.key.toLowerCase()
@@ -6116,14 +6258,21 @@ function ruleOn(e){
   if(button)button.textContent='Christmas Court · '+cheer.rating(e)+'/5'
  },showdown)
 }
-$('rule').onclick=()=>ruleOn(resolve(viewing.recent))
-const tuner=createCheerPanel({$,panel,filters,draw:()=>{
+$('rule').onclick=()=>ruleOn(current())
+const tuner=createCheerPanel({$,panel,draw:()=>{
  viewing.pending=null
  if(db.shake())jazz.shake()
  else update('only')
 }})
 window.addEventListener('hashchange',()=>{if(!afterImport)route()})
+const requested=byId(new URLSearchParams(location.search).get('episode'))
+if(requested)viewing.pending=null
+reconcileViewing('boot')
+db.start(requested?.id,!!viewing.pending)
+// A direct link can preview a disabled show without adding it to the rotation.
+if(requested?.show.off)rememberLaunch(requested,db.nextPart(requested),true)
 update('boot')
+$('stage').removeAttribute('aria-busy')
 if(!lights.importLink())route()
 })()
 </script>

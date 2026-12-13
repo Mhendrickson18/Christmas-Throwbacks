@@ -1,4 +1,4 @@
-window.createCheerPanel=function({$,panel,filters,draw}){
+window.createCheerPanel=function({$,panel,draw}){
  const {levels,moods}=cheer
  const ticks=Array.from({length:41},(_,i)=>{
   const angle=-64+i*3.2
@@ -44,8 +44,7 @@ window.createCheerPanel=function({$,panel,filters,draw}){
     <button type="button" id="clearMood" hidden></button>
     <div class="moods">${Object.entries(moods).map(([id,[name,,path]])=>
      '<button data-mood="'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span>'+name+'</span></button>').join('')}</div>
-    <p id="tuningHint" role="status"></p>
-    <button type="button" id="tuningFilters">Leave meter &amp; edit filters</button>`,'')
+    <p id="tuningHint" role="status"></p>`,'')
   const face=host.querySelector('.dial')
   function render(){
    const n=db.pool(db.filters,draft).length
@@ -90,7 +89,6 @@ window.createCheerPanel=function({$,panel,filters,draw}){
   $('clearMood').onclick=()=>{draft.mood='';render()}
   $('anyCheer').onclick=()=>{draft.level=0;draft.mood='';apply()}
   $('spinCheer').onclick=apply
-  $('tuningFilters').onclick=filters.open
   render()
  }
  $('tune').onclick=open

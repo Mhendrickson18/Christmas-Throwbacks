@@ -11,6 +11,9 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
  function draw(){
   const bits=db.lightBits(),count=bits.size+' of '+lights.length+' lights'
   $('count').textContent=count
+  $('lights').toggleAttribute('data-empty',!bits.size)
+  $('emptyLights').hidden=!!bits.size
+  $('emptyLights').textContent=count
   $('lights').setAttribute('aria-label',count+' · Season progress')
   const key=[...bits].join(',')+'/'
   if(key===signature)return
@@ -27,7 +30,7 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
    const lit=bits.has(row.bit)
    const el=document.createElement(lit?'button':'i')
    if(lit){
-    el.type='button'
+    el.setAttribute('type','button')
     el.tabIndex=cursor++===0?0:-1
     el.className='lit'
     el.setAttribute('aria-label','Open '+title(row))
