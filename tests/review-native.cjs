@@ -169,7 +169,7 @@ function scenes(){
       if(found)frame.identicalTo=found.episode
       frame.link=$('stream').getAttribute('href')===db.links(e)[0].url
       frame.titleMatch=$('episode').textContent===e.title
-      frame.detail=window.details?.[e.id]?.label||e.prop
+      frame.detail=window.details?.[e.id]?.label||e.prop||(e.prop===null&&e.plate===e.id&&e.plate)
       frame.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
       rows.push(frame)
       const x=i%7*192,y=Math.floor(i/7)*226

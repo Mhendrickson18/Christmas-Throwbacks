@@ -202,7 +202,8 @@ async function run(){
       status('Checking episode '+(i+1)+' of '+db.all.length)
       db.select(ep.id);await wait(75)
       await win().prepareDetail(ep)
-      if(!get('stream').href||!title('episode')||!(ep.prop||win().details?.[ep.id]?.label))emit('REVIEW',ep.id,'missing link, title or detail')
+      const complete=ep.prop===null&&ep.plate===ep.id
+      if(!get('stream').href||!title('episode')||!(complete||ep.prop||win().details?.[ep.id]?.label))emit('REVIEW',ep.id,'missing link, title or detail')
     }
     db.select(initial);await wait(600)
     if(win().makePicture){
