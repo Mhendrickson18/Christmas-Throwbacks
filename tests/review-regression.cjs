@@ -60,7 +60,7 @@ check('Complete R3 episode identity, title, season, year, description, pairing, 
   const {d,writes}=tab()
   assert.equal(d.shows.length,12);assert.equal(d.all.length,rows.length+37)
   assert.equal(d.all.reduce((n,e)=>n+e.n,0),86)
-  assert.equal(d.pick.id,office);assert.equal(d.previous,null);same(writes.map(([k])=>k),[key('tonight'),key('offers')])
+  assert(d.pool().includes(d.pick));assert.equal(d.previous,null);same(writes.map(([k])=>k),[key('tonight'),key('offers')])
   for(const {s,row,id} of rows){
     const ep=d.all.find(x=>x.id===id)
     same([ep.show.title,ep.s,ep.e,ep.title,ep.year,ep.line,ep.pair,ep.note,ep.n],
@@ -120,7 +120,7 @@ check('Malformed records remain byte-identical through retry, readable IDs still
 })
 check('Storage unavailable at boot leaves a functional, explicitly temporary session',()=>{
   const b=tab({},{denied:true})
-  assert(b.d.warning);assert.equal(b.d.pick.id,office);b.d.shake();assert.notEqual(b.d.pick.id,office)
+  assert(b.d.warning);const start=b.d.pick.id;assert(b.d.pool().includes(b.d.pick));b.d.shake();assert.notEqual(b.d.pick.id,start)
   b.d.mark(twice,true);assert(b.d.watched(twice));assert.equal(b.writes.length,0)
   b.args.denied=false;b.d.retry();same(b.read('watched'),[twice])
 })

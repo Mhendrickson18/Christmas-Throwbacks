@@ -158,7 +158,7 @@ async function run(){
     const check=(name,value)=>{emit(value?'PASS':'FAIL',name);if(!value)failures++}
     const initial=db.pick.id
     await doc().fonts?.ready
-    check('Opening pick',initial==='the-office-2-10')
+    check('Opening pick',db.pool().includes(db.pick)&&get('stream').href===db.links(db.pick)[0].url)
     check('Collection',db.shows.length===12&&db.all.reduce((n,e)=>n+e.n,0)===86)
     for(let i=0;i<sizes.length;i++){
       resize(i);status('Measuring viewport');await wait(290)
@@ -174,7 +174,7 @@ async function run(){
     emit('Shake callback sample',await frames(1800))
     check('Shake selects a different episode',db.pick.id!==initial)
     get('previous').click();await wait(330)
-    check('Previous restores selection',db.pick.id===initial&&title('episode').includes('Christmas Party'))
+    check('Previous restores selection',db.pick.id===initial&&title('episode')===db.pick.title)
     const twice=db.all.find(e=>e.n===2)
     db.select(twice.id);await wait(120)
     get('watch').click();await wait(60)

@@ -29,6 +29,8 @@ def run(browser, root):
 
     page=home()
     assert page.locator("h1").count()==1 and page.inner_text("h1")=="Christmas Throwbacks"
+    assert page.evaluate("db.pool().includes(db.pick) && stream.href===db.links(db.pick)[0].url")
+    page.evaluate("db.select('the-office-2-10')")
     assert page.inner_text("h2#episode")=="Christmas Party"
     assert page.inner_text("#meta")=="Season 2 · Episode 10 · 2005 · 21m"
     total=page.evaluate("season.lights.length")

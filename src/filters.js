@@ -2,6 +2,7 @@ window.createFilters=function({$,panel,esc,notify}){
  const label=(n,f)=>'Pool: '+n+(f.reruns?' picks':' unwatched')
  const active=f=>f.quick||f.kids||f.reruns||f.services.length>0
  function apply(filters){
+  if(!filters)window.cheer?.choose(0,'')
   db.setFilters(filters)
   if($('sheet').open)$('sheet').close()
   if(!db.pool().length)notify(db.all.length?'No matching picks. Change filters or include watched episodes.':'Add a show to your rotation in Browse shows.')
@@ -46,6 +47,12 @@ window.createFilters=function({$,panel,esc,notify}){
   $('resetFilters').hidden=!!n||!active(f)
   $('shake').hidden=!$('resetFilters').hidden
   $('shake').disabled=!n
+  if(!n&&window.cheer?.active()){
+   $('resetFilters').hidden=false
+   $('resetFilters').textContent='Clear mood'
+   $('shake').hidden=true
+   return
+  }
   if(!n&&!active(f)&&db.all.length){
    $('shake').hidden=true
    $('resetFilters').hidden=false
@@ -53,6 +60,12 @@ window.createFilters=function({$,panel,esc,notify}){
   }else $('resetFilters').textContent='Reset filters'
  }
  $('filters').onclick=open
- $('resetFilters').onclick=()=>apply(active(db.filters)?undefined:{...db.filters,reruns:true})
+ $('resetFilters').onclick=()=>{
+  if(window.cheer?.active()){
+   cheer.choose(0,'')
+   return apply(db.filters)
+  }
+  apply(active(db.filters)?undefined:{...db.filters,reruns:true})
+ }
  return {open,draw}
 }

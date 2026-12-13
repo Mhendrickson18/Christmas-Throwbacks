@@ -1,0 +1,54 @@
+.tuning {display:flex;align-items:center;gap:.55em;margin:.35em 0 -.35em}
+.tuning #vibes {margin:0;gap:.35em}
+.tuning #vibes span{padding-inline:.55em}
+.heirloom #tune,.heirloom #rule {font-size:.78em;min-height:2.65em;color:#f0ca87;gap:.32em}
+#tune svg:first-child {width:1.55em}
+#tune svg:last-child {width:.92em}
+#tune span{max-width:24em}
+#tune.active span {text-decoration:underline;text-underline-offset:4px}
+#tune.active~#vibes,.tuning:has(#rule:not([hidden])) #vibes {display:none}
+#rule {border-left:1px solid #ad905b77;padding-left:.7em;border-radius:0}
+#sheet[data-page="cheer"] {height:fit-content;max-height:94dvh;border-radius:18px;border:1px solid #a8895377;width:min(94vw,29rem);background:radial-gradient(ellipse at top,#1d4436,transparent 80%),#0a2019;text-align:center}
+#sheet[data-page="cheer"] .leaf{padding:0 5% .75rem}
+#sheet[data-page="cheer"] .rail {background:transparent;border:0;position:static;padding:.15rem 5% 0}
+#sheet[data-page="cheer"] h2{font-size:clamp(1.8rem,7vw,2.4rem);margin:-.45em 0 .45em}
+.dial{max-width:23rem;margin:auto;position:relative;touch-action:none;cursor:pointer;user-select:none;border-radius:1.1em;box-shadow:0 8px 18px #03110c88}
+.dial svg{display:block;width:100%}
+.dial .pointer{transform-origin:180px 175px;transform:rotate(var(--angle));transition:transform .33s cubic-bezier(.22,1.4,.43,1)}
+.dial.free .pointer{opacity:.28}
+#sheet .dial button{position:absolute;transform:translate(-50%,-50%);width:44px;display:grid;place-items:center;color:#43301e}
+#sheet .dial b{font:700 1.1rem/1.5 var(--serif);width:1.5em;border-radius:50%}
+#sheet .dial button:is(:hover,[aria-pressed=true]) b{background:#882c24;color:#ffffe2;box-shadow:0 0 0 2px #f7dca0}
+#sheet .dial button:focus-visible{outline-color:#13382b;border-radius:50%}
+.readout{margin:.85em 0 .8em}
+#station{font:400 1.5rem/1.18 var(--serif);color:#ffe0a4}
+#motto{font-size:.9rem;color:#e0d4bb;margin-top:.23rem}
+.tunerActions,.moods{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#sheet .tunerActions button,.moods button{border:1px solid #c8a57269;border-radius:8px;justify-content:center;display:flex;align-items:center}
+#sheet #spinCheer:disabled{opacity:.5}
+.moodHeading{font:italic 1.12rem/1.3 var(--serif);margin:1rem 0 .72rem;display:flex;align-items:center;gap:.7rem}
+.moodHeading::before,.moodHeading::after{content:'';height:1px;background:#caac7566;flex:1}
+#sheet .moods button{text-align:left;justify-content:flex-start;font-size:.9rem;gap:.6rem;line-height:1.18;padding:.5rem .7rem;background:#ffffff04}
+.moods svg{flex:none;width:1.4rem;fill:none;stroke:#ebc889;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#sheet .moods button:is(:hover,[aria-pressed=true]){background:#b8873e38;border-color:#f0ce8c}
+#sheet #tuningHint{font-size:.79rem;line-height:1.4;margin:.9rem auto 0;color:#d7c9ad}
+#sheet #tuningFilters{color:#f1ce92;font-size:.84rem}
+@media (max-width:534px),(max-aspect-ratio:11/10) and (min-height:541px){.tuning{justify-content:center}}
+@media (max-width:384px),(max-height:725px){
+ .tuning{margin:0 0 -.3em}
+ .heirloom #tune,.heirloom #rule{font-size:.8rem;min-height:2.3em}
+ #sheet .moods button{font-size:.84rem;padding:.4rem;gap:.4rem}
+}
+@media (max-height:365px) and (min-width:535px){.tuning{display:inline-flex}.tuning #vibes{display:none}}
+@media (prefers-reduced-motion:reduce){.dial .pointer{transition:none}}
+
+#sheet #clearMood{margin:-.5em 0 .4em;color:#ffda98}
+@media(max-height:745px){
+ #sheet[data-page="cheer"] .leaf{padding-bottom:.25rem}
+ #sheet[data-page="cheer"] h2{font-size:1.65rem}
+ .dial{max-width:17rem}
+ .readout{margin:.4rem auto}
+ #station{font-size:1.25rem}
+ .moodHeading{margin:.45rem 0}
+ #sheet #tuningHint{margin-top:.5rem}
+}

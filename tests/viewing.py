@@ -50,6 +50,7 @@ def flows(context, url):
     stream = page.locator("#stream")
     showing = lambda: stream.get_attribute("data-episode")
     progress = lambda: page.evaluate("db.all.filter(e=>db.watched(e.id)).map(e=>e.id)")
+    page.evaluate("db.select('the-office-2-10')")
     first = showing()
     assert first == "the-office-2-10"
     launch(page, stream)
@@ -221,6 +222,7 @@ def recovery(context, url):
         return original.call(this,k,v)
       }""")
     page.goto(url)
+    page.evaluate("db.select('the-office-2-10')")
     page.tap("#watch")
     assert page.locator(".mast #retry").is_visible()
     assert page.evaluate("notice.getBoundingClientRect().bottom<innerHeight")

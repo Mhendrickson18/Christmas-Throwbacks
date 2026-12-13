@@ -180,6 +180,17 @@ function update(reason){
  $('undo').textContent=continuation?(db.partWatched(e.id,continuation)?'Undo part '+continuation:'Back to part 1'):'Undo watched'
  $('undo').title=$('undo').textContent+' · '+(continuation?title:last?.title||'')
  $('undo').setAttribute('aria-label',$('undo').title)
+ const target=last&&!last.show.custom?last:null
+ $('rule').hidden=!target
+ if(target){
+  $('rule').textContent=christmasCourt.verdict(target)?'Last verdict':'Christmas Court'
+  $('rule').title='Christmas Court · '+target.title
+  $('rule').setAttribute('aria-label',$('rule').title)
+ }
+ $('tune').classList.toggle('active',cheer.active())
+ const nextOnly=cheer.active()&&e&&!cheer.matches(e)
+ $('tune').querySelector('span').textContent=(nextOnly?'Next shake · ':'')+cheer.label()
+ $('tune').setAttribute('aria-label','Cheer-O-Meter · '+(cheer.active()?$('tune').querySelector('span').textContent:'Surprise me'))
  lights.draw()
  filters.draw()
  if(reason==='shake'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -214,7 +225,7 @@ window.addEventListener('dbchange',ev=>update(ev.detail.reason))
 window.addEventListener('soundchange',sound)
 function shake(){
  if(!db.all.length)return $('browse').click()
- if(!db.pool().length)return filters.open()
+ if(!db.pool().length)return cheer.active()?tuner.open():filters.open()
  if(viewing.pending&&viewing.pending.id!==db.pick?.id&&db.pool().includes(db.pick)){skip();jazz.shake();return}
  viewing.pending=null
  if(db.shake())jazz.shake()
@@ -458,13 +469,14 @@ async function go(action,el){
  case 'next':case 'starters':{
  const list=a==='next'?db.shows.filter(v=>!v.off).map(v=>v.list.find(x=>!done(x))):db.starters.map(byId).filter(x=>x&&!x.show.off)
  return panel(a,a==='next'?'Up next':'Where to start',list.filter(Boolean).map(x=>row(x,true)).join('')||'<p>No unwatched picks left in your rotation.</p>')}
+ case 'court':if(e)ruleOn(e);return
  case 'bingo':cleanup=openBingo(panel('bingo','Christmas bingo'),notify);return
  case 'settings':return settings()
  case 'choose':viewing.pending=null;if(e.show.off)db.enable(e.show.id,true);if(!db.select(id))update('select');return sheet.close()
  case 'mark':if(e)mark(e,!done(e));return
  case 'favorite':if(s)db.favorite(s.id,!db.favorites.includes(id));return
  case 'enable':db.enable(id,s.off);return show(id)
- case 'detail':return panel('detail',e.show.title,row(e,true)+availability+actions(favoriteButton(e.show)+btn('show:'+e.show.id,'All episodes')+btn('bingo','Bingo')+btn('settings','Family settings')),'browse',e)
+ case 'detail':return panel('detail',e.show.title,row(e,true)+availability+actions((e.show.custom?'':btn('court:'+id,'Christmas Court · '+cheer.rating(e)+'/5'))+favoriteButton(e.show)+btn('show:'+e.show.id,'All episodes')+btn('bingo','Bingo')+btn('settings','Family settings')),'browse',e)
  case 'read':return speak(e,el)
  case 'remove':return confirmPanel('Delete '+s.title+'?', 'This removes this show and its watched history.',()=>{const err=db.remove(id,rev);if(err)notify(err);else browse()})
  case 'reset':return confirmPanel('Clear watched marks?','This turns off all watched lights, including shows outside the rotation.',()=>{const err=db.reset(rev);if(err)notify(err);else browse()})
@@ -578,6 +590,20 @@ function jump({id,part}){
 }
 const lights=createLights({$,panel,btn,esc,notify,byId,jump,finishImport:fn=>afterImport=fn})
 const filters=createFilters({$,panel,esc,notify})
+function ruleOn(e){
+ if(!e||e.show.custom)return
+ christmasCourt.open(e,()=>{
+  update('ruling')
+  const button=sheet.querySelector('[data-do^="court:"]')
+  if(button)button.textContent='Christmas Court · '+cheer.rating(e)+'/5'
+ })
+}
+$('rule').onclick=()=>ruleOn(resolve(viewing.recent))
+const tuner=createCheerPanel({$,panel,filters,draw:()=>{
+ viewing.pending=null
+ if(db.shake())jazz.shake()
+ else update('only')
+}})
 window.addEventListener('hashchange',()=>{if(!afterImport)route()})
 update('boot')
 if(!lights.importLink())route()

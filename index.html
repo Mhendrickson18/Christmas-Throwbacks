@@ -553,6 +553,111 @@ body:has(dialog[open]){overflow:hidden}
   .lookup .destination { text-align:left }
   .lookup button.primary { padding-inline:.85em }
 }
+
+.tuning {display:flex;align-items:center;gap:.55em;margin:.35em 0 -.35em}
+.tuning #vibes {margin:0;gap:.35em}
+.tuning #vibes span{padding-inline:.55em}
+.heirloom #tune,.heirloom #rule {font-size:.78em;min-height:2.65em;color:#f0ca87;gap:.32em}
+#tune svg:first-child {width:1.55em}
+#tune svg:last-child {width:.92em}
+#tune span{max-width:24em}
+#tune.active span {text-decoration:underline;text-underline-offset:4px}
+#tune.active~#vibes,.tuning:has(#rule:not([hidden])) #vibes {display:none}
+#rule {border-left:1px solid #ad905b77;padding-left:.7em;border-radius:0}
+#sheet[data-page="cheer"] {height:fit-content;max-height:94dvh;border-radius:18px;border:1px solid #a8895377;width:min(94vw,29rem);background:radial-gradient(ellipse at top,#1d4436,transparent 80%),#0a2019;text-align:center}
+#sheet[data-page="cheer"] .leaf{padding:0 5% .75rem}
+#sheet[data-page="cheer"] .rail {background:transparent;border:0;position:static;padding:.15rem 5% 0}
+#sheet[data-page="cheer"] h2{font-size:clamp(1.8rem,7vw,2.4rem);margin:-.45em 0 .45em}
+.dial{max-width:23rem;margin:auto;position:relative;touch-action:none;cursor:pointer;user-select:none;border-radius:1.1em;box-shadow:0 8px 18px #03110c88}
+.dial svg{display:block;width:100%}
+.dial .pointer{transform-origin:180px 175px;transform:rotate(var(--angle));transition:transform .33s cubic-bezier(.22,1.4,.43,1)}
+.dial.free .pointer{opacity:.28}
+#sheet .dial button{position:absolute;transform:translate(-50%,-50%);width:44px;display:grid;place-items:center;color:#43301e}
+#sheet .dial b{font:700 1.1rem/1.5 var(--serif);width:1.5em;border-radius:50%}
+#sheet .dial button:is(:hover,[aria-pressed=true]) b{background:#882c24;color:#ffffe2;box-shadow:0 0 0 2px #f7dca0}
+#sheet .dial button:focus-visible{outline-color:#13382b;border-radius:50%}
+.readout{margin:.85em 0 .8em}
+#station{font:400 1.5rem/1.18 var(--serif);color:#ffe0a4}
+#motto{font-size:.9rem;color:#e0d4bb;margin-top:.23rem}
+.tunerActions,.moods{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#sheet .tunerActions button,.moods button{border:1px solid #c8a57269;border-radius:8px;justify-content:center;display:flex;align-items:center}
+#sheet #spinCheer:disabled{opacity:.5}
+.moodHeading{font:italic 1.12rem/1.3 var(--serif);margin:1rem 0 .72rem;display:flex;align-items:center;gap:.7rem}
+.moodHeading::before,.moodHeading::after{content:'';height:1px;background:#caac7566;flex:1}
+#sheet .moods button{text-align:left;justify-content:flex-start;font-size:.9rem;gap:.6rem;line-height:1.18;padding:.5rem .7rem;background:#ffffff04}
+.moods svg{flex:none;width:1.4rem;fill:none;stroke:#ebc889;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#sheet .moods button:is(:hover,[aria-pressed=true]){background:#b8873e38;border-color:#f0ce8c}
+#sheet #tuningHint{font-size:.79rem;line-height:1.4;margin:.9rem auto 0;color:#d7c9ad}
+#sheet #tuningFilters{color:#f1ce92;font-size:.84rem}
+@media (max-width:534px),(max-aspect-ratio:11/10) and (min-height:541px){.tuning{justify-content:center}}
+@media (max-width:384px),(max-height:725px){
+ .tuning{margin:0 0 -.3em}
+ .heirloom #tune,.heirloom #rule{font-size:.8rem;min-height:2.3em}
+ #sheet .moods button{font-size:.84rem;padding:.4rem;gap:.4rem}
+}
+@media (max-height:365px) and (min-width:535px){.tuning{display:inline-flex}.tuning #vibes{display:none}}
+@media (prefers-reduced-motion:reduce){.dial .pointer{transition:none}}
+
+#sheet #clearMood{margin:-.5em 0 .4em;color:#ffda98}
+@media(max-height:745px){
+ #sheet[data-page="cheer"] .leaf{padding-bottom:.25rem}
+ #sheet[data-page="cheer"] h2{font-size:1.65rem}
+ .dial{max-width:17rem}
+ .readout{margin:.4rem auto}
+ #station{font-size:1.25rem}
+ .moodHeading{margin:.45rem 0}
+ #sheet #tuningHint{margin-top:.5rem}
+}
+
+/* A small family court order on warm stationery. */
+#christmasCourt {
+  --ink:#17352b; --wine:#862e36;
+  width:min(93vw,27rem); max-width:none; max-height:92dvh;
+  border:1px solid #c7ab72; border-radius:1rem;
+  padding:clamp(1.1rem,4vw,1.65rem); margin:auto;
+  background:radial-gradient(ellipse at top,#fff9e9,#f6ead1 85%);
+  box-shadow:inset 0 0 0 5px #f6ead1,inset 0 0 0 6px #c5a875,0 2rem 6rem #0009;
+  color:var(--ink); text-align:center; overflow-wrap:anywhere; overscroll-behavior:contain
+}
+#christmasCourt::backdrop {background:#02110dd6;backdrop-filter:blur(8px)}
+#christmasCourt h2,#christmasCourt h3,#christmasCourt p {margin:0}
+#christmasCourt header {display:flex;align-items:center;justify-content:center;gap:.55rem;color:var(--wine)}
+#christmasCourt header span {
+  display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:50%;
+  background:var(--wine);color:#fff0ca;box-shadow:inset 0 0 0 2px var(--wine),inset 0 0 0 3px #e9be89
+}
+#christmasCourt h2 {font:small-caps 600 1.23rem/1.1 var(--serif);letter-spacing:.04em}
+#christmasCourt .courtShow {
+  margin:.9rem 0 .35rem;border-top:1px solid #b89660;padding-top:1rem;
+  font-size:.73rem;text-transform:uppercase;font-weight:700;letter-spacing:.15em
+}
+#christmasCourt h3 {font:400 clamp(1.55rem,6vw,2.1rem)/1.06 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+#courtQuestion {padding:.66rem 0 .9rem;font:italic 1.14rem/1.25 var(--serif)}
+#christmasCourt button {min-height:44px;color:inherit;font-weight:600;font-size:.97rem;border-radius:.45rem}
+#christmasCourt button:focus-visible {outline:2px solid var(--wine);outline-offset:2px;box-shadow:none}
+#christmasCourt .courtChoices {display:grid;gap:.45rem}
+#christmasCourt [data-ruling] {position:relative;border:1px solid #bba67c;padding:.55rem 1.6rem;background:#ffffff4f}
+#christmasCourt [data-ruling] span {font-weight:400;font-size:.9rem}
+#christmasCourt [data-ruling]:hover {border-color:var(--ink)}
+#christmasCourt [aria-pressed=true] {background:var(--ink);color:#fff7e5;border-color:var(--ink)}
+#christmasCourt [aria-pressed=true]::before {content:'✓';position:absolute;left:.58em;top:50%;transform:translateY(-50%)}
+#courtStatus {padding:.85rem 0;font-size:.84rem;text-wrap:balance;line-height:1.35}
+#christmasCourt footer {display:flex;align-items:center;justify-content:flex-end;gap:.7rem;flex-wrap:wrap;border-top:1px solid #b89660;padding-top:.6rem}
+#christmasCourt [data-clear] {font-size:.9rem;margin-right:auto;text-decoration:underline;text-underline-offset:3px}
+#christmasCourt [data-done] {background:var(--wine);color:#fff7e5;padding:.5rem 1.3rem}
+@media(max-height:600px){
+  #christmasCourt .courtShow,#courtQuestion,#courtStatus {padding-block:.4rem}
+  #christmasCourt .courtShow {margin:.5rem 0 0}
+}
+@media(min-width:535px) and (max-height:460px) {
+  #christmasCourt {width:min(95vw,43rem);max-height:96dvh;padding:.9rem 1.05rem}
+  #christmasCourt .courtShow {margin-top:.32rem;padding-block:.24rem}
+  #christmasCourt h3 {font-size:1.4rem}
+  #christmasCourt .courtChoices {grid-template-columns:1fr 1fr 1.6fr}
+  #christmasCourt [data-ruling] {padding:.3rem .25rem}
+  #christmasCourt [aria-pressed=true]::before {position:static;display:inline;margin-right:.25em}
+  #christmasCourt footer {padding-top:.25rem}
+}
 </style></head><body>
 <div class="heirloom">
   <header class="mast">
@@ -585,7 +690,14 @@ body:has(dialog[open]){overflow:hidden}
         <h2 id="episode">Christmas Party</h2>
         <p id="hook" hidden></p>
         <p id="meta">Season 2 · Episode 10 · 2005 · 21m</p>
+      </div>
+      <div class="tuning">
+        <button id="tune" aria-haspopup="dialog" type="button">
+          <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15a10 10 0 0 1 20 0M12 5v3m-7 0 2 2m12-2-2 2M12 15l4-6"/><circle cx="12" cy="15" r="1.5"/></svg>
+          <span>Cheer-O-Meter</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 5 3 3 3-3"/></svg>
+        </button>
         <div id="vibes" hidden></div>
+        <button type="button" hidden id="rule" aria-haspopup="dialog">Christmas Court</button>
       </div>
       <div class="screening">
         <a id="stream" target="_blank" rel="noopener noreferrer">Open on Peacock</a>
@@ -906,52 +1018,54 @@ window.destinations=Object.freeze({services,resolve,rank})
 /* Order only the remaining offers. Rendering and Previous do not call the draw. */
 (() => {
 'use strict';
-function recommend({rows,current,previous,offered,watched,favorites,link,random}){
-  if(!rows.length)return null;
+function recommend({rows,current,previous,offered,watched,favorites,link,random,affinity}){
   const seen=new Set(offered);
   if(current)seen.add(current.id);
-  let pool=rows.filter(e=>!seen.has(e.id));
+  let pool=rows.filter(ep=>!seen.has(ep.id));
   const refill=!pool.length;
-  if(refill)pool=rows.filter(e=>e.id!==current?.id);
+  if(refill)pool=rows.filter(ep=>ep.id!==current?.id);
   if(!pool.length)return null;
 
-  function prefer(test){
-    const matches=pool.filter(test);
-    if(matches.length)pool=matches;
-  }
-  // Hard constraints were applied before checking the offer history. When
-  // reruns are allowed, finish unseen choices first within each pass.
-  prefer(e=>!watched.has(e.id));
-  if(refill){
-    // The most recent dismissal can differ from the navigation history.
-    prefer(e=>e.id!==offered.at(-2));
-    prefer(e=>e.id!==previous?.id);
-  }
+  // Finish fresh episodes before reruns, even if a favorite has been watched.
+  const fresh=pool.filter(ep=>!watched.has(ep.id));
+  if(fresh.length)pool=fresh;
 
-  // Allow a second episode of the same series when it is the only
-  // preferred service match. After two, vary the show when possible.
-  const routes=new Map(pool.map(ep=>[ep,link(ep)]));
-  if(current&&previous?.show.id===current.show.id)prefer(ep=>ep.show.id!==current.show.id);
-  prefer(ep=>{
-    const route=routes.get(ep);
-    return route?.verified&&route.preferred&&route.level<=3;
-  });
-  prefer(ep=>ep.show.id!==current?.show.id);
-
-  // Among those options favor favorite shows and precise episode links.
-  let top=-Infinity,choices=[];
-  for(const ep of pool){
-    const route=routes.get(ep);
+  if(rows.length===1)return {next:pool[0],refill};
+  const counts=new Map();
+  const choices=pool.map(ep=>{
+    const show=ep.show.id;
+    counts.set(show,(counts.get(show)||0)+1);
+    const route=link(ep);
     const level=route?.verified?route.level:6;
-    const score=(favorites.has(ep.show.id)?4:0)
-      +(6-level)+(level===1&&route.access==='subscription'?2:0);
-    if(score>top){top=score;choices=[]}
-    if(score===top)choices.push(ep);
+    // Soft preferences only. Filters and pass membership are handled above.
+    let score=level===1?(route.access==='subscription'?1.2:1):level<=3 ? .8 : .5;
+    if(route?.preferred&&level<=3)score*=5;
+    if(favorites.has(show))score*=2;
+    if(show===current?.show.id)score*=show===previous?.show.id ? .04 : .38;
+    if(refill&&(ep.id===offered.at(-2)||ep.id===previous?.id))score*=.1;
+    const boost=affinity?.(ep);
+    if(Number.isFinite(boost)&&boost>0)score*=boost;
+    return {ep,score};
+  });
+  // Stable order also gives callers without a random source a predictable pick.
+  const opening=choice=>!current&&choice.ep.id==='the-office-2-10'?1:0;
+  choices.sort((a,b)=>b.score-a.score||opening(b)-opening(a));
+  if(!random){
+    const best=choices[0];
+    const opener=choices.find(c=>c.score===best.score&&c.ep.id==='the-office-2-10');
+    return {next:(opener||best).ep,refill};
   }
-  // Keep the familiar opener only if it wins the same ranking as its peers.
-  const next=random?choices[Math.floor(random()*choices.length)]:
-    choices.find(e=>e.id==='the-office-2-10')||choices[0];
-  return {next,refill};
+
+  // A show with nine remaining stories gets three times the total weight
+  // of a one-story show, all else equal. Every story still gets a turn.
+  let total=0;
+  for(const choice of choices){
+    total+=choice.score/Math.sqrt(counts.get(choice.ep.show.id));
+    choice.end=total;
+  }
+  const draw=random()*total;
+  const winner=choices.find(c=>draw<c.end)||choices.at(-1);
+  return {next:winner.ep,refill};
 }
 window.episodeSelection=Object.freeze({recommend});
 })();
@@ -1097,6 +1211,262 @@ function unpack(token){
 }
 function decode(token){return unpack(token)?.bits??null}
 window.season=Object.freeze({lights,additions:Object.freeze(lights.slice(originals.length)),decorate,encode,decode,unpack})
+})()
+
+;
+// Editorial card-level ratings. Keep IDs stable across provider renumbering.
+// A two-part story shares one mood profile. See docs/cheer-ratings.md.
+(() => {
+  'use strict'
+  const cards = Object.create(null)
+  function rate(id, level, ...moods) {
+    cards[id] = Object.freeze({level, moods: Object.freeze(moods)})
+  }
+
+  rate('modern-family-1-10', 4, 'laugh', 'feels')
+  rate('modern-family-3-10', 4, 'laugh', 'feels')
+  rate('modern-family-5-10', 4, 'laugh', 'nostalgia')
+  rate('modern-family-7-9', 4, 'laugh')
+  rate('modern-family-10-10', 3, 'laugh')
+  rate('modern-family-11-9', 3, 'laugh', 'feels')
+
+  rate('raymond-1-12', 3, 'feels', 'nostalgia')
+  rate('raymond-2-12', 3, 'laugh', 'adults')
+  rate('raymond-3-12', 3, 'laugh', 'nostalgia')
+  rate('raymond-4-11', 3, 'laugh', 'kids', 'nostalgia')
+  rate('raymond-5-11', 3, 'laugh', 'adults')
+  rate('raymond-6-12', 3, 'laugh', 'adults')
+  rate('raymond-7-11', 3, 'laugh', 'adults')
+  rate('raymond-8-10', 2, 'feels', 'nostalgia')
+
+  rate('the-nanny-1-8', 4, 'laugh', 'feels', 'nostalgia')
+  rate('the-nanny-3-12', 1, 'laugh', 'nostalgia')
+  rate('the-nanny-3-14', 5, 'laugh', 'kids', 'nostalgia')
+
+  rate('coach-3-12', 3, 'feels', 'nostalgia')
+  rate('coach-5-12', 3, 'laugh', 'nostalgia')
+  rate('coach-6-12', 2, 'laugh', 'nostalgia')
+  rate('coach-9-8', 3, 'feels', 'kids', 'nostalgia')
+
+  rate('seinfeld-3-12', 2, 'laugh', 'adults', 'nostalgia')
+  rate('seinfeld-4-12', 2, 'laugh', 'adults')
+  rate('seinfeld-6-10', 2, 'laugh', 'nostalgia')
+  rate('seinfeld-7-10', 1, 'laugh', 'nostalgia')
+  rate('seinfeld-8-10', 1, 'laugh', 'adults')
+  rate('seinfeld-9-10', 2, 'laugh', 'nostalgia', 'adults')
+
+  rate('the-office-2-10', 3, 'laugh', 'adults', 'nostalgia')
+  rate('the-office-3-10', 3, 'laugh', 'adults')
+  rate('the-office-5-11', 3, 'laugh', 'adults')
+  rate('the-office-6-13', 3, 'laugh', 'adults')
+  rate('the-office-7-11', 3, 'laugh', 'feels', 'adults')
+  rate('the-office-8-10', 3, 'laugh', 'adults')
+  rate('the-office-9-9', 4, 'laugh', 'adults')
+
+  rate('the-west-wing-1-10', 4, 'feels', 'adults')
+  rate('the-west-wing-2-10', 3, 'feels', 'adults')
+  rate('the-west-wing-3-9', 1, 'feels', 'adults', 'nostalgia')
+  rate('the-west-wing-4-11', 3, 'feels', 'adults')
+  rate('the-west-wing-5-9', 2, 'adults')
+  rate('the-west-wing-6-9', 1, 'adults')
+
+  rate('psych-2-10', 2, 'laugh', 'adults')
+  rate('psych-3-9', 3, 'laugh')
+  rate('psych-5-14', 4, 'laugh', 'feels', 'nostalgia')
+  rate('monk-4-9', 3, 'laugh', 'adults')
+  rate('monk-5-9', 3, 'feels', 'adults')
+  rate('monk-6-10', 3, 'laugh', 'adults')
+  rate('monk-7-9', 2, 'feels', 'adults')
+
+  rate('christmas-classics-charlie-brown', 5, 'feels', 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-rudolph', 5, 'feels', 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-grinch', 5, 'laugh', 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-frosty', 5, 'feels', 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-santa-claus', 5, 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-year-without-santa', 5, 'laugh', 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-claymation', 5, 'laugh', 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-garfield', 5, 'laugh', 'feels', 'nostalgia', 'kids')
+  rate('christmas-classics-mickey', 5, 'feels', 'nostalgia', 'kids')
+  rate('christmas-classics-emmet-otter', 5, 'feels', 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-snowman', 5, 'feels', 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-drummer-boy', 5, 'feels', 'nostalgia', 'music')
+  rate('christmas-classics-twas-the-night', 5, 'nostalgia', 'kids', 'music')
+  rate('christmas-classics-magoo', 5, 'nostalgia', 'music')
+  rate('christmas-classics-charlie-brown-again', 5, 'laugh', 'nostalgia', 'kids')
+  rate('christmas-classics-muppets-letters', 5, 'laugh', 'kids', 'music')
+  rate('christmas-classics-prep-landing', 5, 'laugh', 'kids')
+  rate('christmas-classics-naughty-nice', 5, 'laugh', 'kids')
+
+  rate('doctor-who-2005', 3, 'nostalgia')
+  rate('doctor-who-2006', 2, 'laugh', 'nostalgia')
+  rate('doctor-who-2007', 2, 'feels', 'nostalgia')
+  rate('doctor-who-2008', 3, 'feels', 'nostalgia')
+  rate('doctor-who-2009', 1, 'nostalgia', 'adults')
+  rate('doctor-who-2010', 5, 'feels', 'music')
+  rate('doctor-who-2011', 5, 'feels', 'nostalgia')
+  rate('doctor-who-2012', 3, 'laugh', 'feels')
+  rate('doctor-who-2013', 3, 'feels', 'nostalgia')
+  rate('doctor-who-2014', 4, 'feels', 'adults')
+  rate('doctor-who-2015', 2, 'laugh', 'feels', 'adults')
+  rate('doctor-who-2016', 2, 'laugh')
+  rate('doctor-who-2017', 4, 'feels', 'nostalgia')
+  rate('doctor-who-2023', 4, 'music', 'laugh')
+  rate('doctor-who-2024', 5, 'feels')
+
+  rate('glee-2-10', 5, 'laugh', 'feels', 'music')
+  rate('glee-3-9', 5, 'nostalgia', 'music')
+  rate('glee-4-10', 4, 'feels', 'music')
+  rate('glee-5-8', 4, 'laugh', 'adults', 'music')
+
+  window.cheerData = Object.freeze(cards)
+})()
+
+;
+// One household ruling per story. Keeping each key independent avoids losing
+// other rulings when two tabs are open. This never modifies watched lights.
+;(() => {
+  'use strict'
+  const rulings = new Map([
+    ['yes', {label:'Absolutely', effect:base=>Math.max(4,base)}],
+    ['allow', {label:'I’ll allow it', effect:()=>3}],
+    ['no', {label:'Objection!', effect:base=>Math.min(2,base)}]
+  ])
+  const key = ep => 'xmas-episodes-court-v1:' + ep.id
+  function read(ep) {
+    try {
+      const value = window.localStorage.getItem(key(ep))
+      return rulings.has(value) ? value : null
+    } catch { return undefined }
+  }
+  function level(ep) {
+    return rulings.get(read(ep))?.effect(window.cheerData?.[ep.id]?.level ?? 3) ?? null
+  }
+  function verdict(ep) {
+    return rulings.get(read(ep))?.label ?? null
+  }
+
+  function open(ep,onChange) {
+    if (!ep?.id || document.getElementById('christmasCourt')?.open) return
+    const dialog = document.createElement('dialog')
+    dialog.id = 'christmasCourt'
+    dialog.setAttribute('aria-labelledby','courtTitle courtEpisode')
+    dialog.setAttribute('aria-describedby','courtQuestion')
+    dialog.innerHTML = `
+      <header><span aria-hidden="true"><svg width="22" height="22" viewBox="-11 -11 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.3">
+        <path d="M0 -10V10 M-3 -8L0 -6L3 -8 M-3 8L0 6L3 8"/>
+        <path transform="rotate(60)" d="M0 -10V10 M-3 -8L0 -6L3 -8 M-3 8L0 6L3 8"/>
+        <path transform="rotate(-60)" d="M0 -10V10 M-3 -8L0 -6L3 -8 M-3 8L0 6L3 8"/>
+      </svg></span><h2 id="courtTitle">Christmas Court</h2></header>
+      <p class="courtShow"></p>
+      <h3 id="courtEpisode"></h3>
+      <p id="courtQuestion">Does this count as Christmas?</p>
+      <div class="courtChoices" role="group" aria-labelledby="courtQuestion">
+        <button data-ruling="yes">Absolutely</button>
+        <button data-ruling="allow">I’ll allow it</button>
+        <button data-ruling="no">Objection! <span>December is not a plot.</span></button>
+      </div>
+      <p id="courtStatus" role="status"></p>
+      <footer><button data-clear hidden>Clear verdict</button><button data-done>Done</button></footer>`
+    const find = selector => dialog.querySelector(selector)
+    find('.courtShow').textContent = ep.show.title
+    find('#courtEpisode').textContent = ep.title
+    const choices = [...dialog.querySelectorAll('[data-ruling]')]
+    const clear = find('[data-clear]'), status = find('#courtStatus')
+    function refresh(message) {
+      const value = read(ep)
+      for (const b of choices) b.setAttribute('aria-pressed',String(b.dataset.ruling === value))
+      clear.hidden = !value
+      status.textContent = message || (value === undefined
+        ? 'Storage unavailable. Allow local storage to save a verdict.'
+        : value ? 'Family ruling on this device · Christmas level ' + level(ep) + ' of 5'
+        : 'Your verdict tunes the Cheer-O-Meter on this device.')
+    }
+    function save(value) {
+      try {
+        if (value) window.localStorage.setItem(key(ep),value)
+        else window.localStorage.removeItem(key(ep))
+        if (read(ep)!==value) throw Error('Write not confirmed')
+      } catch {
+        refresh('Couldn’t save your change. Check this browser’s storage and try again.')
+        return
+      }
+      refresh(value ? null : 'Verdict cleared. Original Christmas level restored.')
+      if (!value) choices[0].focus()
+      onChange?.(ep)
+    }
+    choices.forEach(b=>b.onclick=()=>save(b.dataset.ruling))
+    clear.onclick = ()=>save(null)
+    find('[data-done]').onclick = ()=>dialog.close()
+    dialog.onkeydown = event => {
+      // Native Escape, Enter, Space and Tab still work, but the globe’s
+      // keyboard shortcuts should never fire in court.
+      event.stopPropagation()
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return
+      event.preventDefault()
+      const buttons = [...dialog.querySelectorAll('button:not([hidden])')]
+      const delta = ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 1
+      buttons[(buttons.indexOf(document.activeElement)+delta+buttons.length)%buttons.length].focus()
+    }
+    const sync = event => {
+      if (event.key === key(ep) || event.key === null) {
+        refresh()
+        onChange?.(ep)
+      }
+    }
+    dialog.onclose = () => {
+      window.removeEventListener('storage',sync)
+      dialog.remove()
+    }
+    document.body.append(dialog)
+    refresh()
+    dialog.showModal()
+    window.addEventListener('storage',sync)
+  }
+  window.christmasCourt = Object.freeze({open,level,verdict})
+})()
+
+;
+// Tonight's controls live in this tab. Saved family settings still define the outer pool.
+(() => {
+'use strict'
+const key='xmas-cheer-v1'
+const levels=[
+ ['Surprise me','A little of everything.'],
+ ['Die Hard','It’s December. The defense rests.'],
+ ['Festivus','Christmas, with a few grievances.'],
+ ['Office Christmas Party','The holiday gets the plot moving.'],
+ ['It’s a Wonderful Life','A little Christmas changes everything.'],
+ ['Miracle on 34th Street','Christmas all the way down.']
+]
+const moods={
+ laugh:['Make Us Laugh','Comedy','M3 9Q12 2 21 9L20 16Q12 26 4 16Z M6 12q2-3 4 0m4 0q2-3 4 0M8 15q4 5 8 0'],
+ feels:['Give Us the Feels','Heart','M12 21L4 13C-2 6 7 1 12 7C17 1 26 6 20 13Z'],
+ nostalgia:['Take Me Back','Nostalgia','M3 7H21V20H3Z M8 3l4 4 4-4 M6 10h9v7H6Z M18 11v.5M18 15v.5'],
+ music:['Sing Along','Music','M8 17V6L20 3V15 M8 10l12-3 M8 17a3 2.5 0 1 0 0 .2 M20 15a3 2.5 0 1 0 0 .2'],
+ kids:['Kids Are Still Awake','Kids awake','M12 2l3 7 7 .5-5.5 5 1.5 7-6-4-6 4 1.5-7-5.5-5L9 9Z'],
+ adults:['Kids Are Finally Asleep','After hours','M19 16A9 9 0 0 1 8 4a9 9 0 1 0 11 12Z M17 3v6m-3-3h6']
+}
+const rating=e=>window.christmasCourt?.level(e)??window.cheerData[e.id]?.level
+let state={level:0,mood:''}
+try{
+ const saved=JSON.parse(sessionStorage.getItem(key))
+ if(saved&&Number.isInteger(saved.level)&&levels[saved.level]&&(saved.mood===''||Object.hasOwn(moods,saved.mood)))state=saved
+}catch{}
+const active=()=>!!(state.level||state.mood)
+function choose(level,mood){
+ state={level,mood}
+ try{sessionStorage.setItem(key,JSON.stringify(state))}catch{}
+}
+function matches(ep,{level,mood}=state){
+ const info=window.cheerData[ep.id]
+ return (!mood||info?.moods.includes(mood))&&(!level||Math.abs(rating(ep)-level)<=1)
+}
+function affinity(ep){
+ return !state.level||rating(ep)===state.level?1:.18
+}
+const label=()=>[state.level&&levels[state.level][0],state.mood&&moods[state.mood][1]].filter(Boolean).join(' · ')||'Cheer-O-Meter'
+window.cheer={matches,affinity,active,choose,label,levels,moods,rating,get state(){return {...state}}}
 })()
 
 ;
@@ -1565,10 +1935,11 @@ function partWatched(id,part=1,marks=watched){
 function nextPart(ep){
   return ep.n===2&&!watched.has(ep.id)&&partWatched(ep.id,1)?2:1;
 }
-function pool(filters=project(KFILTERS)){
+function pool(filters=project(KFILTERS),tuning=window.cheer?.state){
   const omitted=new Set(catalog.duplicates.keys());
   if(!filters.reruns)for(const [local,builtin] of catalog.duplicates)if(watched.has(local))omitted.add(builtin);
   return catalog.all.filter(ep=>{
+    if(window.cheer&&!window.cheer.matches(ep,tuning))return false;
     if(omitted.has(ep.id)||(!filters.reruns&&watched.has(ep.id)))return false;
     const part=nextPart(ep),item=ep.parts[part-1]||ep;
     if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
@@ -1580,7 +1951,7 @@ function pool(filters=project(KFILTERS)){
 }
 function recommend(current,random){
   return window.episodeSelection.recommend({
-    rows:pool(),current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
+    affinity:window.cheer?.affinity,rows:pool(),current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
     favorites:new Set(project(KFAVORITES)),link:ep=>links(ep,nextPart(ep))[0]
   });
 }
@@ -1592,7 +1963,9 @@ function visits(ids,current){
   return result;
 }
 function place(next,{back=false,refill=false,temporary=false}={}){
-  const ids=refill?[]:offered(pick).filter(id=>id!==next.id);
+  // Recycling a small themed pool must not clear offers from other moods.
+  const recycled=refill?new Set(pool().map(e=>e.id)):null;
+  const ids=offered(pick).filter(id=>id!==next.id&&!recycled?.has(id));
   ids.push(next.id);
   trail=visits(back?trail.slice(0,-1):pick?[...trail,pick.id]:trail,next);
   pick=next;
@@ -1618,7 +1991,9 @@ function rebuild(){
   }
   // The day changed, or the selection became unavailable. A singleton
   // remains usable even when there is no alternative to shake to.
-  const result=recommend(last);
+  // Draw on first visit and on a new day. A restored pick above consumes no draw.
+  // Repairing a missing or disabled pick keeps the deterministic recovery path.
+  const result=recommend(last,last||!history.ids.length?Math.random:undefined);
   if(result||last)place(result?.next||last,{refill:result?.refill,temporary:blocked.size||recovery});
 }
 function commit(k){
@@ -3875,6 +4250,7 @@ window.createFilters=function({$,panel,esc,notify}){
  const label=(n,f)=>'Pool: '+n+(f.reruns?' picks':' unwatched')
  const active=f=>f.quick||f.kids||f.reruns||f.services.length>0
  function apply(filters){
+  if(!filters)window.cheer?.choose(0,'')
   db.setFilters(filters)
   if($('sheet').open)$('sheet').close()
   if(!db.pool().length)notify(db.all.length?'No matching picks. Change filters or include watched episodes.':'Add a show to your rotation in Browse shows.')
@@ -3919,6 +4295,12 @@ window.createFilters=function({$,panel,esc,notify}){
   $('resetFilters').hidden=!!n||!active(f)
   $('shake').hidden=!$('resetFilters').hidden
   $('shake').disabled=!n
+  if(!n&&window.cheer?.active()){
+   $('resetFilters').hidden=false
+   $('resetFilters').textContent='Clear mood'
+   $('shake').hidden=true
+   return
+  }
   if(!n&&!active(f)&&db.all.length){
    $('shake').hidden=true
    $('resetFilters').hidden=false
@@ -3926,7 +4308,13 @@ window.createFilters=function({$,panel,esc,notify}){
   }else $('resetFilters').textContent='Reset filters'
  }
  $('filters').onclick=open
- $('resetFilters').onclick=()=>apply(active(db.filters)?undefined:{...db.filters,reruns:true})
+ $('resetFilters').onclick=()=>{
+  if(window.cheer?.active()){
+   cheer.choose(0,'')
+   return apply(db.filters)
+  }
+  apply(active(db.filters)?undefined:{...db.filters,reruns:true})
+ }
  return {open,draw}
 }
 
@@ -4068,6 +4456,106 @@ window.createLights = function({$,panel,btn,esc,notify,byId,jump,finishImport}){
   progress:()=>progress(),lit:()=>progress(true),unlit:()=>progress(false),
   light:id=>jump(lights[Number(id)]),sync:share,seasonReset:reset
  }}
+}
+
+;
+window.createCheerPanel=function({$,panel,filters,draw}){
+ const {levels,moods}=cheer
+ const ticks=Array.from({length:41},(_,i)=>{
+  const angle=-64+i*3.2
+  return '<path transform="rotate('+angle+' 180 175)" d="M180 42v'+(i%10===0?17:i%5===0?12:7)+'"/>'
+ }).join('')
+ const gauge=`<div class="dial">
+  <svg aria-hidden="true" viewBox="0 0 360 199">
+   <defs>
+    <radialGradient id="vellum" cy=".78" r=".82"><stop stop-color="#fff6d3"/><stop offset=".77" stop-color="#efd298"/><stop offset="1" stop-color="#af7e48"/></radialGradient>
+    <linearGradient id="brass"><stop stop-color="#997043"/><stop offset=".3" stop-color="#fff2b6"/><stop offset=".62" stop-color="#bf8b45"/><stop offset="1" stop-color="#edd799"/></linearGradient>
+   </defs>
+   <rect x="2" y="2" width="356" height="195" rx="19" fill="url(#brass)"/>
+   <rect x="6" y="6" width="348" height="187" rx="15" fill="url(#vellum)" stroke="#4e3622" stroke-width="2"/>
+   <g stroke="#654728" fill="none" stroke-width="1.4">${ticks}
+    <path d="M59 116A135 135 0 0 1 301 116" stroke-width="3" stroke="#285749"/>
+    <path d="M251 60A135 135 0 0 1 301 116" stroke-width="3" stroke="#9f3328"/>
+   </g>
+   <g fill="#715032" stroke="#fde4a3" stroke-width="1.2">
+    <circle cx="22" cy="22" r="4"/><circle cx="338" cy="22" r="4"/>
+    <circle cx="22" cy="177" r="4"/><circle cx="338" cy="177" r="4"/>
+   </g>
+   <g fill="#492b18" font-size="14" font-weight="bold" text-anchor="middle" font-family="Georgia,serif">
+    <text x="62" y="151">Die Hard</text><text x="288" y="151">Miracle on</text><text x="288" y="167">34th Street</text>
+   </g>
+   <text x="180" y="96" fill="#865634" text-anchor="middle" font-size="18">✦</text>
+   <g class="pointer"><path d="M180 38l4 139h-8z" fill="#a12724" stroke="#75201c" stroke-width=".6"/></g>
+   <circle cx="180" cy="175" r="13" stroke="#332218" stroke-width="2" fill="url(#brass)"/>
+   <circle cx="180" cy="175" r="8" fill="#493326"/>
+  </svg>
+  ${levels.slice(1).map(([name],i)=>{
+   const angle=(i-2)*Math.PI*32/180
+   return '<button type="button" data-level="'+(i+1)+'" aria-label="'+(i+1)+' · '+name+'" title="'+name+'" style="left:'+((180+149*Math.sin(angle))/3.6)+'%;top:'+((175-149*Math.cos(angle))/1.99)+'%"><b>'+(i+1)+'</b></button>'
+  }).join('')}
+ </div>`
+ function open(){
+  const draft=cheer.state
+  const host=panel('cheer','Cheer-O-Meter',`
+    <div class="meterFace">${gauge}
+     <div class="readout" aria-live="polite"><strong id="station"></strong><div id="motto"></div></div>
+    </div>
+    <div class="tunerActions"><button id="anyCheer">Surprise me</button><button class="primary" id="spinCheer"></button></div>
+    <div class="moodHeading">Tap a mood to shake</div>
+    <button type="button" id="clearMood" hidden></button>
+    <div class="moods">${Object.entries(moods).map(([id,[name,,path]])=>
+     '<button data-mood="'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span>'+name+'</span></button>').join('')}</div>
+    <p id="tuningHint" role="status"></p>
+    <button type="button" id="tuningFilters">Leave meter &amp; edit filters</button>`,'')
+  const face=host.querySelector('.dial')
+  function render(){
+   const n=db.pool(db.filters,draft).length
+   face.style.setProperty('--angle',((draft.level||3)-3)*32+'deg')
+   face.classList.toggle('free',!draft.level)
+   for(const b of host.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',+b.dataset.level===draft.level)
+   for(const b of host.querySelectorAll('[data-mood]'))b.setAttribute('aria-pressed',b.dataset.mood===draft.mood)
+   $('clearMood').hidden=!draft.mood
+   if(draft.mood)$('clearMood').textContent='Clear '+moods[draft.mood][0]+' ×'
+   $('station').textContent=levels[draft.level][0]
+   $('motto').textContent=draft.level?levels[draft.level][1]:'Tap a number from 1 to 5, or try them all.'
+   $('spinCheer').textContent=n?'Shake · '+n+' pick'+(n===1?'':'s'):'No picks'
+   $('spinCheer').disabled=!n
+   $('tuningHint').textContent=!n?'No matches. Try another mood, a different number or Surprise me.':
+    (draft.mood?moods[draft.mood][0]+' · ':'')+(draft.level?'Also draws from neighboring levels. ':'')+
+    'Your filters still apply. Kids’ picks are suggestions for watching together.'
+  }
+  function apply(){
+   if(!db.pool(db.filters,draft).length){render();return}
+   cheer.choose(draft.level,draft.mood)
+   $('sheet').close()
+   draw()
+   $('stream').focus({preventScroll:true})
+  }
+  function setLevel(n){draft.level=n;render()}
+  for(const b of host.querySelectorAll('[data-level]'))b.onclick=()=>setLevel(+b.dataset.level===draft.level?0:+b.dataset.level)
+  // The painted scale also responds to taps and drags between the five detents.
+  function point(ev){
+   const r=face.getBoundingClientRect()
+   const a=Math.atan2(ev.clientX-r.left-r.width/2,r.top+r.height*175/199-ev.clientY)
+   setLevel(Math.max(1,Math.min(5,3+Math.round(a*180/Math.PI/32))))
+  }
+  face.onpointerdown=ev=>{
+   if(ev.target.closest('button')||ev.button!==0)return
+   face.setPointerCapture(ev.pointerId);point(ev)
+  }
+  face.onpointermove=ev=>{if(face.hasPointerCapture(ev.pointerId))point(ev)}
+  for(const b of host.querySelectorAll('[data-mood]'))b.onclick=()=>{
+   draft.mood=b.dataset.mood
+   apply()
+  }
+  $('clearMood').onclick=()=>{draft.mood='';render()}
+  $('anyCheer').onclick=()=>{draft.level=0;draft.mood='';apply()}
+  $('spinCheer').onclick=apply
+  $('tuningFilters').onclick=filters.open
+  render()
+ }
+ $('tune').onclick=open
+ return {open}
 }
 
 ;
@@ -4253,6 +4741,17 @@ function update(reason){
  $('undo').textContent=continuation?(db.partWatched(e.id,continuation)?'Undo part '+continuation:'Back to part 1'):'Undo watched'
  $('undo').title=$('undo').textContent+' · '+(continuation?title:last?.title||'')
  $('undo').setAttribute('aria-label',$('undo').title)
+ const target=last&&!last.show.custom?last:null
+ $('rule').hidden=!target
+ if(target){
+  $('rule').textContent=christmasCourt.verdict(target)?'Last verdict':'Christmas Court'
+  $('rule').title='Christmas Court · '+target.title
+  $('rule').setAttribute('aria-label',$('rule').title)
+ }
+ $('tune').classList.toggle('active',cheer.active())
+ const nextOnly=cheer.active()&&e&&!cheer.matches(e)
+ $('tune').querySelector('span').textContent=(nextOnly?'Next shake · ':'')+cheer.label()
+ $('tune').setAttribute('aria-label','Cheer-O-Meter · '+(cheer.active()?$('tune').querySelector('span').textContent:'Surprise me'))
  lights.draw()
  filters.draw()
  if(reason==='shake'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -4287,7 +4786,7 @@ window.addEventListener('dbchange',ev=>update(ev.detail.reason))
 window.addEventListener('soundchange',sound)
 function shake(){
  if(!db.all.length)return $('browse').click()
- if(!db.pool().length)return filters.open()
+ if(!db.pool().length)return cheer.active()?tuner.open():filters.open()
  if(viewing.pending&&viewing.pending.id!==db.pick?.id&&db.pool().includes(db.pick)){skip();jazz.shake();return}
  viewing.pending=null
  if(db.shake())jazz.shake()
@@ -4531,13 +5030,14 @@ async function go(action,el){
  case 'next':case 'starters':{
  const list=a==='next'?db.shows.filter(v=>!v.off).map(v=>v.list.find(x=>!done(x))):db.starters.map(byId).filter(x=>x&&!x.show.off)
  return panel(a,a==='next'?'Up next':'Where to start',list.filter(Boolean).map(x=>row(x,true)).join('')||'<p>No unwatched picks left in your rotation.</p>')}
+ case 'court':if(e)ruleOn(e);return
  case 'bingo':cleanup=openBingo(panel('bingo','Christmas bingo'),notify);return
  case 'settings':return settings()
  case 'choose':viewing.pending=null;if(e.show.off)db.enable(e.show.id,true);if(!db.select(id))update('select');return sheet.close()
  case 'mark':if(e)mark(e,!done(e));return
  case 'favorite':if(s)db.favorite(s.id,!db.favorites.includes(id));return
  case 'enable':db.enable(id,s.off);return show(id)
- case 'detail':return panel('detail',e.show.title,row(e,true)+availability+actions(favoriteButton(e.show)+btn('show:'+e.show.id,'All episodes')+btn('bingo','Bingo')+btn('settings','Family settings')),'browse',e)
+ case 'detail':return panel('detail',e.show.title,row(e,true)+availability+actions((e.show.custom?'':btn('court:'+id,'Christmas Court · '+cheer.rating(e)+'/5'))+favoriteButton(e.show)+btn('show:'+e.show.id,'All episodes')+btn('bingo','Bingo')+btn('settings','Family settings')),'browse',e)
  case 'read':return speak(e,el)
  case 'remove':return confirmPanel('Delete '+s.title+'?', 'This removes this show and its watched history.',()=>{const err=db.remove(id,rev);if(err)notify(err);else browse()})
  case 'reset':return confirmPanel('Clear watched marks?','This turns off all watched lights, including shows outside the rotation.',()=>{const err=db.reset(rev);if(err)notify(err);else browse()})
@@ -4651,6 +5151,20 @@ function jump({id,part}){
 }
 const lights=createLights({$,panel,btn,esc,notify,byId,jump,finishImport:fn=>afterImport=fn})
 const filters=createFilters({$,panel,esc,notify})
+function ruleOn(e){
+ if(!e||e.show.custom)return
+ christmasCourt.open(e,()=>{
+  update('ruling')
+  const button=sheet.querySelector('[data-do^="court:"]')
+  if(button)button.textContent='Christmas Court · '+cheer.rating(e)+'/5'
+ })
+}
+$('rule').onclick=()=>ruleOn(resolve(viewing.recent))
+const tuner=createCheerPanel({$,panel,filters,draw:()=>{
+ viewing.pending=null
+ if(db.shake())jazz.shake()
+ else update('only')
+}})
 window.addEventListener('hashchange',()=>{if(!afterImport)route()})
 update('boot')
 if(!lights.importLink())route()

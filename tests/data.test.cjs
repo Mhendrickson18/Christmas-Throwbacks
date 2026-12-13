@@ -89,7 +89,7 @@ test('Off discards current, retains eligible previous and allows one-tap recover
  const {db,state:a}=app();
  db.select(first);db.enable('modern-family',false);
  assert(db.pick);assert.notEqual(db.pick.show.id,'modern-family');assert.equal(a.read(T).id,db.pick.id);assert.equal(db.previous.id,office);
- assert(db.back());assert.equal(a.count(T),4);assert.equal(a.draws,0);assert.equal(db.pick.id,office);
+ assert(db.back());assert.equal(a.count(T),4);assert.equal(a.draws,1);assert.equal(db.pick.id,office);
  db.enable(show,false);assert.notEqual(db.pick.show.id,show);assert.notEqual(db.previous?.show.id,show);
 });
 test('Unwatched are required by default, reruns require opt-in, all off and singleton are no-ops',()=>{
@@ -344,7 +344,7 @@ test('Dismiss a sheet result without changing tonight, the Previous stack, progr
  assert(control.shake());assert.equal(control.pick.id,first);
  const a=app().state;
  assert(a.db.dismiss(first));assert(!a.db.dismiss(first));assert(!a.db.dismiss(office));
- assert(!a.db.dismiss('not-an-episode'));assert.equal(a.draws,0);assert.equal(a.count(W),0);
+ assert(!a.db.dismiss('not-an-episode'));assert.equal(a.draws,1);assert.equal(a.count(W),0);
  assert.equal(a.count(T),1);assert.equal(a.db.pick.id,office);assert.equal(a.db.previous,null);
  const b=app({},a.records).state,seen=new Set([office,first]);
  for(let i=0;i<82;i++){

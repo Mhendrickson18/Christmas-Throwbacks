@@ -463,10 +463,11 @@ function partWatched(id,part=1,marks=watched){
 function nextPart(ep){
   return ep.n===2&&!watched.has(ep.id)&&partWatched(ep.id,1)?2:1;
 }
-function pool(filters=project(KFILTERS)){
+function pool(filters=project(KFILTERS),tuning=window.cheer?.state){
   const omitted=new Set(catalog.duplicates.keys());
   if(!filters.reruns)for(const [local,builtin] of catalog.duplicates)if(watched.has(local))omitted.add(builtin);
   return catalog.all.filter(ep=>{
+    if(window.cheer&&!window.cheer.matches(ep,tuning))return false;
     if(omitted.has(ep.id)||(!filters.reruns&&watched.has(ep.id)))return false;
     const part=nextPart(ep),item=ep.parts[part-1]||ep;
     if(filters.quick&&!(item.runtime>0&&item.runtime<30))return false;
@@ -478,7 +479,7 @@ function pool(filters=project(KFILTERS)){
 }
 function recommend(current,random){
   return window.episodeSelection.recommend({
-    rows:pool(),current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
+    affinity:window.cheer?.affinity,rows:pool(),current,previous:eligible(trail.at(-1)),offered:offered(current),watched,random,
     favorites:new Set(project(KFAVORITES)),link:ep=>links(ep,nextPart(ep))[0]
   });
 }
@@ -490,7 +491,9 @@ function visits(ids,current){
   return result;
 }
 function place(next,{back=false,refill=false,temporary=false}={}){
-  const ids=refill?[]:offered(pick).filter(id=>id!==next.id);
+  // Recycling a small themed pool must not clear offers from other moods.
+  const recycled=refill?new Set(pool().map(e=>e.id)):null;
+  const ids=offered(pick).filter(id=>id!==next.id&&!recycled?.has(id));
   ids.push(next.id);
   trail=visits(back?trail.slice(0,-1):pick?[...trail,pick.id]:trail,next);
   pick=next;
@@ -516,7 +519,9 @@ function rebuild(){
   }
   // The day changed, or the selection became unavailable. A singleton
   // remains usable even when there is no alternative to shake to.
-  const result=recommend(last);
+  // Draw on first visit and on a new day. A restored pick above consumes no draw.
+  // Repairing a missing or disabled pick keeps the deterministic recovery path.
+  const result=recommend(last,last||!history.ids.length?Math.random:undefined);
   if(result||last)place(result?.next||last,{refill:result?.refill,temporary:blocked.size||recovery});
 }
 function commit(k){
